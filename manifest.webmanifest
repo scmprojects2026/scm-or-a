@@ -1,13 +1,13 @@
 {
-  "name": "SCM Orça — Orçamentação 3D",
-  "short_name": "SCM Orça",
+  "name": "SCM Projects OrçaPrint3D",
+  "short_name": "OrçaPrint3D",
   "description": "Orçamentação de impressão 3D pelo custo real de produção",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0D0F10",
-  "theme_color": "#0D0F10",
+  "background_color": "#01112A",
+  "theme_color": "#01112A",
   "lang": "pt-PT",
   "icons": [
     {

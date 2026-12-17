@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#01112A">
+<title>Estado da encomenda · SCM Projects OrçaPrint3D</title>
+<link rel="icon" href="icone-192.png">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff;background:radial-gradient(1200px 600px at 20% -10%,#0A3A7A 0,#01112A 60%) fixed;padding:22px 14px 40px}
+main{max-width:520px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:12px;margin:6px 2px 18px}
+.marca img{width:46px;height:46px;border-radius:50%;background:#fff}
+.marca b{display:block;font-size:17px;letter-spacing:-.01em}
+.marca span{font-size:13px;color:#A9BCD8}
+h1{font-size:22px;margin:0 0 6px}
+p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:200px;font:700 18px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;padding:13px 14px;border-radius:12px;border:2px solid #2A4F85;background:#0A2147;color:#fff;outline:none}
+input:focus{border-color:#4C9BFF}
+input::placeholder{color:#5C7BAA;letter-spacing:.08em}
+button{font:700 15px Inter,system-ui,sans-serif;padding:13px 20px;border-radius:12px;border:0;background:#0362C9;color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button.sec{background:transparent;border:1.5px solid #2A4F85;color:#CFE0F8;margin-top:14px}
+#msg{margin:14px 2px 0;font-size:14px;color:#FFB4A8;min-height:20px}
+#msg.info{color:#A9BCD8}
+#res{margin-top:16px}
+.rodape{margin:22px 2px 0;font-size:12.5px;color:#7F97BB;line-height:1.5}
+.rodape a{color:#9CC4FF}
+</style>
+<style>
+.ec{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0B1B33;background:#fff;border-radius:18px;padding:20px 20px 18px;box-shadow:0 10px 30px rgba(1,17,42,.18);text-align:left}
+.ec *{box-sizing:border-box}
+.ec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ec-ref{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5B6B85}
+.ec-tit{font-size:20px;font-weight:800;line-height:1.2;margin:4px 0 2px;word-break:break-word}
+.ec-sub{font-size:13px;color:#5B6B85}
+.ec-badge{display:inline-block;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;background:#E3EEFB;color:#0362C9;white-space:nowrap}
+.ec-badge.orc{background:#FFF1D6;color:#8A6100}
+.ec-badge.enc{background:#E3EEFB;color:#0362C9}
+.ec-badge.prod{background:#E4F4EF;color:#0E5B52}
+.ec-badge.pronto{background:#DDF3E4;color:#17703A}
+.ec-badge.fim{background:#E7E8EC;color:#3B4658}
+.ec-badge.exp{background:#FBE3E0;color:#A33427}
+.ec-preco{margin:16px 0 4px;padding:14px 16px;border-radius:14px;background:linear-gradient(180deg,#F2F7FE,#E8F1FC);border:1px solid #D4E4F8}
+.ec-preco .t{font-size:12px;font-weight:700;color:#5B6B85;text-transform:uppercase;letter-spacing:.06em}
+.ec-preco .v{font-size:30px;font-weight:800;color:#01112A;line-height:1.15}
+.ec-preco .v small{font-size:14px;font-weight:700;color:#5B6B85}
+.ec-preco .n{font-size:12.5px;color:#5B6B85;margin-top:2px}
+.ec-etapas{list-style:none;margin:16px 0 0;padding:0}
+.ec-etapas li{position:relative;display:flex;gap:12px;align-items:flex-start;padding:0 0 14px 0}
+.ec-etapas li:last-child{padding-bottom:0}
+.ec-etapas li::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#D9E1EE}
+.ec-etapas li:last-child::before{display:none}
+.ec-etapas li.ok::before{background:#0362C9}
+.ec-dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #C3CFE2;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;z-index:1}
+.ec-etapas li.ok .ec-dot{background:#0362C9;border-color:#0362C9}
+.ec-etapas li.agora .ec-dot{box-shadow:0 0 0 5px rgba(3,98,201,.18)}
+.ec-etapas .n{font-size:14.5px;font-weight:700;color:#8793A8;line-height:24px}
+.ec-etapas li.ok .n{color:#0B1B33}
+.ec-etapas .q{font-size:12.5px;color:#5B6B85;margin-left:6px;font-weight:500}
+.ec-nota{font-size:12.5px;color:#5B6B85;margin-top:14px;padding-top:12px;border-top:1px solid #E3E9F2}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="marca"><img src="icone-192.png" alt=""><div><b id="marcaNome">SCM Projects</b><span>OrçaPrint3D · impressão 3D</span></div></div>
+  <section id="pesq">
+    <h1>Estado da sua encomenda</h1>
+    <p class="sub">Escreva o código que recebeu para ver em que ponto está o seu orçamento ou encomenda.</p>
+    <form id="f" autocomplete="off">
+      <input id="cod" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXXX-XXXXX" aria-label="Código">
+      <button id="ok" type="submit">Ver estado</button>
+    </form>
+  </section>
+  <div id="msg" class="info" role="status"></div>
+  <div id="res"></div>
+  <button id="outro" class="sec" type="button" hidden>Ver outro código</button>
+  <div class="rodape" id="rodape"></div>
+</main>
+<script>
+// ---- Estado para clientes: cifra, leitura e cartão (partilhado entre a app e estado.html) ----
+const EC_ITER = 120000;
+const EC_ALF = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function ecNorm(c){ return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function ecB64(u8){ let s=""; for(let i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]); return btoa(s); }
+function ecDeB64(t){ const s=atob(t), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+async function ecDerivar(codigo, sal){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(ecNorm(codigo)), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2", salt:sal, iterations:EC_ITER, hash:"SHA-256"}, base, 384));
+  let id=""; for(let i=0;i<16;i++) id += bits[i].toString(16).padStart(2,"0");
+  const chave = await crypto.subtle.importKey("raw", bits.slice(16,48), "AES-GCM", false, ["encrypt","decrypt"]);
+  return {id, chave};
+}
+async function ecCifrar(obj, codigo, sal){
+  const k = await ecDerivar(codigo, sal), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, k.chave, new TextEncoder().encode(JSON.stringify(obj))));
+  return {i:k.id, n:ecB64(iv), c:ecB64(ct)};
+}
+async function ecAbrir(ficheiro, codigo){
+  const k = await ecDerivar(codigo, ecDeB64(ficheiro.sal));
+  const it = (ficheiro.itens||[]).find(x=>x.i===k.id); if(!it) return null;
+  try{ const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:ecDeB64(it.n)}, k.chave, ecDeB64(it.c));
+       return JSON.parse(new TextDecoder().decode(pt)); }catch(e){ return null; }
+}
+function ecCodigoNovo(){
+  let c=""; const lim = 256 - (256 % EC_ALF.length);
+  while(c.length<10){ const b=crypto.getRandomValues(new Uint8Array(16)); for(const x of b){ if(x<lim && c.length<10) c += EC_ALF[x % EC_ALF.length]; } }
+  return c;
+}
+function ecFmtCodigo(c){ c=ecNorm(c); return c.length>5 ? c.slice(0,5)+"-"+c.slice(5) : c; }
+function ecEsc(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+// Cartão que o cliente vê. Só estado e custo total por peça: nada de lucro, material ou custos internos.
+function htmlEstadoCliente(o){
+  const eur = n => (isFinite(n)?n:0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
+  const et = o.etapas||[]; let atual=-1; et.forEach((e,i)=>{ if(e.ok) atual=i; });
+  const cls = o.classe||"enc";
+  const notas = [];
+  if(!o.oferta){ notas.push(o.iva>0 ? "IVA incluído" : "sem IVA"); if(o.envio) notas.push("envio incluído"); }
+  const preco = o.oferta
+    ? `<div class="v">Oferta <small>sem custo</small></div>`
+    : `<div class="v">${eur(o.preco)} <small>por peça</small></div><div class="n">${ecEsc(notas.join(" · "))}${o.qtd>1?` · ${ecEsc(o.qtd)} peças`:""}</div>`;
+  return `<div class="ec">
+    <div class="ec-top"><div><div class="ec-ref">${o.tipo==="encomenda"?"Encomenda":"Orçamento"} ${ecEsc(o.ref)}</div>
+      <div class="ec-tit">${ecEsc(o.desc||"A sua encomenda")}</div>
+      ${o.orc?`<div class="ec-sub">Orçamento ${ecEsc(o.orc)}</div>`:""}</div>
+      <span class="ec-badge ${ecEsc(cls)}">${ecEsc(o.estado)}</span></div>
+    <div class="ec-preco"><div class="t">Custo total</div>${preco}</div>
+    <ol class="ec-etapas">${et.map((e,i)=>`<li class="${e.ok?"ok":""}${i===atual?" agora":""}"><span class="ec-dot">${e.ok?"✓":""}</span><span class="n">${ecEsc(e.n)}${e.q?`<span class="q">${ecEsc(e.q)}</span>`:""}</span></li>`).join("")}</ol>
+    ${o.validoAte?`<div class="ec-nota">${o.expirado?"A validade deste orçamento terminou a":"Orçamento válido até"} ${ecEsc(o.validoAte)}.</div>`:""}
+  </div>`;
+}
+
+(function(){
+  const $=s=>document.querySelector(s);
+  let dados=null;
+  function msg(t,info){ const m=$("#msg"); m.textContent=t||""; m.className=info?"info":""; }
+  async function carregar(){
+    if(dados) return dados;
+    const r=await fetch("estado.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error("sem ficheiro");
+    dados=await r.json(); return dados;
+  }
+  function rodape(){
+    if(!dados) return;
+    const m=dados.marca||{}, p=[];
+    if(m.nome) $("#marcaNome").textContent=m.nome;
+    if(m.tel) p.push("Telefone: "+ecEsc(m.tel));
+    if(m.email) p.push('E-mail: <a href="mailto:'+ecEsc(m.email)+'">'+ecEsc(m.email)+'</a>');
+    let g=""; if(dados.gerado){ const d=new Date(dados.gerado); if(!isNaN(d)) g="Informação atualizada a "+d.toLocaleDateString("pt-PT")+" às "+d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+"."; }
+    $("#rodape").innerHTML=[g,p.join(" · ")].filter(Boolean).join("<br>");
+  }
+  async function ver(cod){
+    cod=ecNorm(cod);
+    if(cod.length<10){ msg("O código tem 10 letras e números (por exemplo K7MQ2-X9PTH)."); return; }
+    if(!(window.crypto&&crypto.subtle)){ msg("Este navegador não permite abrir a página de forma segura. Use o Chrome, Safari ou Firefox atualizados."); return; }
+    $("#ok").disabled=true; msg("A procurar…",true); $("#res").innerHTML="";
+    try{
+      await carregar(); rodape();
+      const o=await ecAbrir(dados,cod);
+      if(!o){ msg("Não encontrámos esse código. Confirme-o ou contacte-nos."); return; }
+      msg(""); $("#res").innerHTML=htmlEstadoCliente(o);
+      $("#pesq").hidden=true; $("#outro").hidden=false;
+      try{ history.replaceState(null,"",location.pathname+"#"+ecFmtCodigo(cod)); }catch(e){}
+    }catch(e){
+      msg("Ainda não há informação publicada ou não foi possível carregá-la. Tente mais tarde ou contacte-nos.");
+    }finally{ $("#ok").disabled=false; }
+  }
+  $("#f").addEventListener("submit",e=>{ e.preventDefault(); ver($("#cod").value); });
+  $("#cod").addEventListener("input",e=>{ const v=ecNorm(e.target.value).slice(0,10); e.target.value=ecFmtCodigo(v); });
+  $("#outro").addEventListener("click",()=>{ $("#res").innerHTML=""; $("#pesq").hidden=false; $("#outro").hidden=true; $("#cod").value=""; msg(""); try{history.replaceState(null,"",location.pathname);}catch(e){} $("#cod").focus(); });
+  const h=decodeURIComponent((location.hash||"").slice(1));
+  if(ecNorm(h).length>=10){ $("#cod").value=ecFmtCodigo(h); ver(h); }
+})();
+</script>
+</body>
+</html>

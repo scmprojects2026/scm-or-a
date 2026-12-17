@@ -1,10 +1,12 @@
-# SCM Orça
+# SCM Projects OrçaPrint3D
+
+**Versão atual: 2.2** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.2`, `scm-orca-2.3`, ...).
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
-Aplicação de página única, sem servidor e sem base de dados. Os dados ficam
-guardados no navegador do dispositivo onde é usada, e não sincronizam entre
-dispositivos (usar Exportar / Importar em Parâmetros para os transferir).
+Os dados (materiais, stock, parâmetros, emitente, histórico) ficam guardados no
+navegador do dispositivo, não neste ficheiro. Não sincronizam entre dispositivos:
+usar Exportar / Importar em Parâmetros para os transferir.
 
 ## Ficheiros
 
@@ -17,10 +19,28 @@ dispositivos (usar Exportar / Importar em Parâmetros para os transferir).
 
 ## Publicar
 
-Com GitHub Pages: Settings → Pages → Source: `main`, pasta `/ (root)`.
+GitHub Pages: Settings -> Pages -> Source: `main`, pasta `/ (root)`.
 
 ## Atualizar
 
 Substituir `index.html` e incrementar o número em `CACHE`, dentro de `sw.js`
 (de `scm-orca-v1` para `scm-orca-v2`). Sem isso, os dispositivos que já
 instalaram continuam a ver a versão antiga.
+
+
+## Estado para clientes (estado.html)
+
+A página `estado.html` mostra a cada cliente, com o seu código, o estado do orçamento ou da encomenda e o custo total por peça (sem lucro, material nem custos internos).
+
+1. Na app, aba **Estado**, indica o endereço do site e carrega em **Gerar estado.json**.
+2. No GitHub, no repositório do site: *Add file → Upload files*, arrasta o `estado.json` (substitui o anterior) e faz *Commit*.
+3. Copia a mensagem de cada cliente (link + código) e envia-lha.
+
+O `estado.json` vai cifrado: sem o código de cada cliente não se lê nada. Repete os passos 1 e 2 sempre que o estado mudar.
+
+## Histórico de versões
+
+- **2.2** — Aba Estado e página online para clientes; histórico de versões.
+- **2.1** — Novo nome: SCM Projects OrçaPrint3D.
+- **2.0** — A app passa a mostrar a versão.
+- **1.9** — Todas as versões anteriores à numeração.
