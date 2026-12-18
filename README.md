@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 2.7** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.7`, `scm-orca-2.8`, ...).
+**Versão atual: 2.8** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.8`, `scm-orca-2.9`, ...).
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,7 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 ## Histórico de versões
 
+- **2.8** — Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site.
 - **2.7** — Sincronização entre dispositivos (Parâmetros): cópia cifrada (AES‑GCM) num repositório privado do GitHub, com deteção de conflitos.
 - **2.6** — Importar cópia de segurança com aviso em janela, deteção de ficheiros errados e confirmação antes de substituir; avisos visíveis no telemóvel.
 - **2.5** — Aba Portes: atualizar preços de envio (portes.json).

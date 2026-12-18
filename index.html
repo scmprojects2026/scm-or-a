@@ -823,7 +823,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <h1 style="color:var(--sheet)"><span class="mk">SCM</span><span>Projects</span><span class="o3d">OrçaPrint<i>3D</i></span></h1>
     <div class="hint" style="margin-top:6px;color:#9BA29A">Orçamentação de impressão 3D pelo custo real de produção</div>
   </div>
-  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v2.7</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
+  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v2.8</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
 </header>
 
 <nav class="tabs noprint" role="tablist">
@@ -1033,7 +1033,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="foot">
       Margem calculada sobre o preço de venda, não sobre o custo.<br>
       Consumo elétrico e custo de máquina são estimativas até teres medições reais.<br>
-      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 2.7</span>
+      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 2.8</span>
     </div>
   </div>
 </div>
@@ -1233,6 +1233,23 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="row"><button class="btn" id="estGerar" type="button">Gerar estado.json</button></div>
     <div class="hint" id="estEstado" style="margin-top:10px"></div>
     <div class="hint" style="margin-top:10px"><b>Como publicar:</b> 1) Gera o <b>estado.json</b>. 2) No GitHub, abre o repositório do site, <i>Add file → Upload files</i>, arrasta o estado.json (substitui o anterior) e faz <i>Commit</i>. 3) Passado um minuto a página mostra o estado novo. 4) Copia a mensagem de cada cliente e envia-lha. O ficheiro vai <b>cifrado</b>: sem o código de cada cliente ninguém lê os dados. A página <b>estado.html</b> vem no pacote do site e publica-se uma só vez.</div>
+  </div>
+  <div class="card" id="puCard">
+    <p class="eyebrow">Publicar no GitHub · sem carregar ficheiros à mão</p>
+    <div class="hint" style="margin-bottom:12px">Envia o <b>estado.json</b> e o <b>historico.json</b> diretamente para o repositório <b>do site</b> (o público, com o GitHub Pages). Precisas de um token <b>só para esse repositório</b>, com a permissão <i>Contents: Read and write</i>. O token fica só neste dispositivo e nunca entra nas cópias de segurança. <b>Não uses o mesmo token nem o repositório privado da sincronização.</b></div>
+    <div class="g2">
+      <div class="f"><label>Repositório do site (dono/nome)</label><input id="puRepo" placeholder="o-teu-utilizador/o-teu-repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f"><label>Pasta no repositório (deixa vazio se o site está na raiz)</label><input id="puPasta" placeholder="" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f"><label>Token do GitHub (repositório do site)</label><input id="puToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" id="puTudo" type="button">Publicar estado e histórico</button>
+      <button class="btn ghost" id="puEstadoBtn" type="button">Só estado</button>
+      <button class="btn ghost" id="puHistBtn" type="button">Só histórico</button>
+      <button class="btn danger" id="puEsquecer" type="button">Esquecer token</button>
+    </div>
+    <div class="hint" id="puInfo" style="margin-top:10px"></div>
+    <div class="hint" style="margin-top:6px">O <b>portes.json</b> e a própria app (versões novas) continuam a ser carregados à mão. O estado dos clientes vai cifrado, como antes.</div>
   </div>
   <div class="card">
     <p class="eyebrow">Orçamentos e encomendas em curso</p>
@@ -1552,7 +1569,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "2.7";
+const APP_VERSAO = "2.8";
 (function(){ const a=document.getElementById("appVersao"), b=document.getElementById("appVersaoRodape");
   if(a) a.textContent="v"+APP_VERSAO; if(b) b.textContent="SCM Projects OrçaPrint3D · versão "+APP_VERSAO; })();
 function save(){
@@ -2920,6 +2937,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"2.8", t:"Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site, sem carregar ficheiros à mão."},
   {v:"2.7", t:"Sincronização entre dispositivos (Parâmetros): cópia cifrada num repositório privado do GitHub, com deteção de conflitos."},
   {v:"2.6", t:"Importar cópia de segurança com aviso em janela (visível no telemóvel), deteção de ficheiros errados e confirmação antes de substituir dados. Avisos já não ficam atrás da barra do telemóvel."},
   {v:"2.5", t:"Aba Portes: botão «Atualizar preços online» (portes.json) com pré-visualização do que muda."},
@@ -3002,18 +3020,22 @@ function renderEst(){
         <button type="button" class="btn ghost sm" data-est="novo">Novo código</button></div></div>`;
   }).join("") : `<div class="hint">Não há orçamentos nem encomendas em curso.</div>`;
   renderHistPub();
+  if(typeof puRender==="function") puRender();
+}
+async function construirEstado(){
+  const L=listaEstado().filter(h=>!h.semPublicar), sal=crypto.getRandomValues(new Uint8Array(16)), itens=[];
+  for(const h of L) itens.push(await ecCifrar(dadosPublicos(h), codigoDe(h), sal));
+  const ficheiro={v:1, gerado:new Date().toISOString(), sal:ecB64(sal), marca:marcaPublica(), itens};
+  return {texto:JSON.stringify(ficheiro), n:itens.length, hash:hashEstado()};
 }
 async function gerarEstado(){
   if(!(window.crypto && crypto.subtle)){ toast("Este navegador não permite cifrar. Abre a app no Chrome, Safari ou Firefox."); return; }
   const b=$("#estGerar"); b.disabled=true; const t0=b.textContent; b.textContent="A gerar…";
   try{
-    const L=listaEstado().filter(h=>!h.semPublicar), sal=crypto.getRandomValues(new Uint8Array(16)), itens=[];
-    for(const h of L) itens.push(await ecCifrar(dadosPublicos(h), codigoDe(h), sal));
-    const ficheiro={v:1, gerado:new Date().toISOString(), sal:ecB64(sal), marca:marcaPublica(), itens};
-    const P=pub(); P.hash=hashEstado(); P.n=itens.length;
+    const r=await construirEstado(), P=pub(); P.hash=r.hash; P.n=r.n;
     P.geradoEm=new Date().toLocaleDateString("pt-PT")+" "+new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
-    save(); descarregar("estado.json","application/json",JSON.stringify(ficheiro)); renderEst();
-    toast(`estado.json gerado com ${itens.length} item${itens.length!==1?"s":""}. Carrega-o no GitHub.`);
+    save(); descarregar("estado.json","application/json",r.texto); renderEst();
+    toast(`estado.json gerado com ${r.n} item${r.n!==1?"s":""}. Carrega-o no GitHub.`);
   }catch(e){ toast("Não foi possível gerar o ficheiro."); }
   finally{ b.disabled=false; b.textContent=t0; }
 }
@@ -3083,12 +3105,15 @@ function renderHistPub(){
     return `<label class="est-hr${h.semHistPub?" off":""}"><input type="checkbox" data-hp="${esc(h.id)}"${h.semHistPub?"":" checked"}><b>${esc(o.ref||"—")}</b><span class="d">${esc(o.desc||"—")}</span><span class="ec-badge ${o.classe==="pronto"?"pronto":o.classe}">${esc(o.estado)}</span></label>`;
   }).join("") : `<div class="hint">O histórico está vazio.</div>`;
 }
-function gerarHistorico(){
+function construirHistorico(){
   const itens=itensHistPub(), ficheiro={v:1, gerado:new Date().toISOString(), marca:marcaPublica(), itens};
-  const P=pub(); P.hashH=hashTxt(JSON.stringify(itens)+JSON.stringify(marcaPublica())); P.nH=itens.length;
+  return {texto:JSON.stringify(ficheiro), n:itens.length, hash:hashTxt(JSON.stringify(itens)+JSON.stringify(marcaPublica()))};
+}
+function gerarHistorico(){
+  const r=construirHistorico(), P=pub(); P.hashH=r.hash; P.nH=r.n;
   P.geradoH=new Date().toLocaleDateString("pt-PT")+" "+new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
-  save(); descarregar("historico.json","application/json",JSON.stringify(ficheiro)); renderHistPub();
-  toast(`historico.json gerado com ${itens.length} item${itens.length!==1?"s":""}. Carrega-o no GitHub.`);
+  save(); descarregar("historico.json","application/json",r.texto); renderHistPub();
+  toast(`historico.json gerado com ${r.n} item${r.n!==1?"s":""}. Carrega-o no GitHub.`);
 }
 $("#histGerar").onclick = gerarHistorico;
 $("#histPrev").onclick = ()=>{ $("#epTitulo").textContent="Histórico público"; $("#epSub").textContent="Assim vê quem abre a página historico.html";
@@ -3103,6 +3128,102 @@ $("#histLista").addEventListener("change", e=>{
   save(); renderHistPub();
 });
 const btnHO=$("#btnHistOnline"); if(btnHO) btnHO.onclick = ()=>{ trocarTab("est"); const el=$("#histCard"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); };
+// ---- Publicar no GitHub: envia estado.json e historico.json para o repositório do site (público) ----
+// Token e repositório ficam numa chave à parte do localStorage: nunca entram nas cópias de segurança.
+function pubKey(){ return "orcamentador3d.pub"; }
+function puCfg(){ try{ return JSON.parse(localStorage.getItem(pubKey())||"{}") || {}; }catch(_){ return {}; } }
+function puGuardar(c){ try{ localStorage.setItem(pubKey(), JSON.stringify(c)); return true; }catch(_){ return false; } }
+function repoDeUrl(){
+  const m=String(pub().url||"").trim().match(/^https?:\/\/([\w-]+)\.github\.io(?:\/([\w.-]+))?/i);
+  return m ? m[1]+"/"+(m[2] || m[1]+".github.io") : "";
+}
+function ghApi(c){ const a=c&&c.api; return (a && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(a)) ? a.replace(/\/+$/,"") : "https://api.github.com"; }
+async function ghPedido(c, caminho, op){
+  op=op||{};
+  try{
+    return await fetch(ghApi(c)+caminho, Object.assign({cache:"no-store"}, op, {headers:Object.assign({Authorization:"Bearer "+c.token, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}, op.headers||{})}));
+  }catch(_){ throw new Error("rede"); }
+}
+function puErroHttp(r){
+  if(r.status===409||r.status===422) return "O ficheiro mudou no GitHub entretanto. Tenta outra vez.";
+  return syncErroHttp(r);
+}
+function puPasta(t){ return String(t||"").trim().replace(/^\/+|\/+$/g,""); }
+function puLer(){
+  const c=puCfg();
+  c.repo=String($("#puRepo").value||"").trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,"");
+  const tk=String($("#puToken").value||"").trim(); if(tk) c.token=tk;
+  c.pasta=puPasta($("#puPasta").value);
+  puGuardar(c); return c;
+}
+function puValidar(c){
+  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) throw new Error("Escreve o repositório do site no formato dono/nome, por exemplo joao/orca-site.");
+  if(!c.token) throw new Error("Falta o token do GitHub para publicar.");
+  if(c.pasta && !/^[\w.\-\/]+$/.test(c.pasta) || /(^|\/)\.\.(\/|$)/.test(c.pasta||"")) throw new Error("A pasta só pode ter letras, números, ponto, hífen e barras.");
+}
+function puAgora(){ const d=new Date(); return d.toLocaleDateString("pt-PT")+" "+d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}); }
+async function puEnviarFicheiro(c, nome, texto){
+  const caminho="/repos/"+c.repo+"/contents/"+(c.pasta?c.pasta.split("/").map(encodeURIComponent).join("/")+"/":"")+nome;
+  for(let tentativa=0; tentativa<2; tentativa++){
+    let sha=null; const g=await ghPedido(c, caminho);
+    if(g.ok){ sha=(await g.json()).sha; } else if(g.status!==404) throw new Error(puErroHttp(g));
+    const corpo={message:"Atualizar "+nome+" (SCM OrçaPrint3D)", content:u8b64(new TextEncoder().encode(texto))}; if(sha) corpo.sha=sha;
+    const r=await ghPedido(c, caminho, {method:"PUT", body:JSON.stringify(corpo), headers:{"Content-Type":"application/json"}});
+    if(r.ok) return true;
+    if((r.status===409||r.status===422) && tentativa===0) continue;
+    throw new Error(puErroHttp(r));
+  }
+}
+function puPendentes(){
+  const c=puCfg(), P=pub(), r={estado:false, hist:false};
+  r.estado = !c.hE || c.hE!==hashEstado();
+  r.hist = !c.hH || c.hH!==hashTxt(JSON.stringify(itensHistPub())+JSON.stringify(marcaPublica()));
+  return r;
+}
+function puRender(){
+  try{
+    const c=puCfg(), p=puPendentes(), el=$("#puInfo"); if(!el) return;
+    const falta=[p.estado?"estado.json":"", p.hist?"historico.json":""].filter(Boolean);
+    el.textContent = !c.ultima ? "Ainda não publicaste a partir deste dispositivo."
+      : (falta.length ? "⚠ Por publicar: "+falta.join(" e ")+". " : "✓ Tudo publicado. ")+"Última publicação: "+c.ultima+".";
+  }catch(_){}
+}
+let puOcupado=false;
+async function puExecutar(quais){
+  if(puOcupado) return;
+  const c=puLer();
+  try{ puValidar(c); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))); return; }
+  if(!(window.crypto && crypto.subtle)){ aviso("Não foi possível", esc(syncMsgErro(new Error("semcrypto")))); return; }
+  puOcupado=true; ["puTudo","puEstadoBtn","puHistBtn"].forEach(id=>{ $("#"+id).disabled=true; });
+  try{
+    const rr=await ghPedido(c,"/repos/"+c.repo); if(!rr.ok) throw new Error(puErroHttp(rr));
+    const info=await rr.json();
+    if(info.permissions && info.permissions.push===false) throw new Error("O token não tem permissão de escrita neste repositório («Contents: Read and write»).");
+    const feitos=[];
+    if(quais==="tudo"||quais==="estado"){
+      const r=await construirEstado(); await puEnviarFicheiro(c,"estado.json",r.texto);
+      const P=pub(); P.hash=r.hash; P.n=r.n; P.geradoEm=puAgora(); const c2=puCfg(); c2.hE=r.hash; puGuardar(c2);
+      feitos.push("estado.json ("+r.n+" item"+(r.n!==1?"s":"")+")");
+    }
+    if(quais==="tudo"||quais==="hist"){
+      const r=construirHistorico(); await puEnviarFicheiro(c,"historico.json",r.texto);
+      const P=pub(); P.hashH=r.hash; P.nH=r.n; P.geradoH=puAgora(); const c2=puCfg(); c2.hH=r.hash; puGuardar(c2);
+      feitos.push("historico.json ("+r.n+" item"+(r.n!==1?"s":"")+")");
+    }
+    const c3=puCfg(); c3.ultima=puAgora(); puGuardar(c3); save(); renderEst();
+    aviso("Publicado no GitHub", "Enviado para <b>"+esc(c.repo)+"</b>: "+esc(feitos.join(" e "))+".<br><br>O site demora cerca de um minuto a mostrar as alterações.");
+  }catch(e){ aviso("Publicação não concluída", esc(syncMsgErro(e))); }
+  finally{ puOcupado=false; ["puTudo","puEstadoBtn","puHistBtn"].forEach(id=>{ $("#"+id).disabled=false; }); puRender(); }
+}
+(function(){
+  const c=puCfg();
+  $("#puRepo").value=c.repo||repoDeUrl(); $("#puPasta").value=c.pasta||"";
+  $("#puToken").placeholder = c.token ? "•••••• (guardado neste dispositivo)" : "github_pat_…";
+  ["puRepo","puPasta"].forEach(id=> $("#"+id).addEventListener("change", puLer));
+  $("#puTudo").onclick=()=>puExecutar("tudo"); $("#puEstadoBtn").onclick=()=>puExecutar("estado"); $("#puHistBtn").onclick=()=>puExecutar("hist");
+  $("#puEsquecer").onclick=()=>{ const c=puCfg(); delete c.token; puGuardar(c); $("#puToken").value=""; $("#puToken").placeholder="github_pat_…"; toast("Token esquecido neste dispositivo."); };
+  puRender();
+})();
 // ---- Portes: atualizar preços a partir do ficheiro portes.json (publicado com o site ou carregado à mão) ----
 let portesPend=null;
 function urlPortes(){
