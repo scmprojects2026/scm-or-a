@@ -1,6 +1,6 @@
 // Guarda a aplicação no dispositivo para funcionar sem internet.
 // Ao publicar uma versão nova, incrementa o número da CACHE.
-const CACHE = "scm-orca-2.8";
+const CACHE = "scm-orca-2.9";
 const FICHEIROS = ["./", "./index.html", "./manifest.webmanifest",
                    "./icone-192.png", "./icone-512.png", "./scm-orca.ico"];
 

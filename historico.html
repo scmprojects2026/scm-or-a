@@ -54,6 +54,11 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
 .hp-card.prod::before{content:"";position:absolute;left:0;top:0;height:3px;width:40%;background:linear-gradient(90deg,transparent,#1FB5D6,#6FB4FF,transparent);animation:hpFaixa 2.4s ease-in-out infinite}
 .hp-card.pronto{border-left-color:#17A05A}
 .hp-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hp-foto{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#EEF3FA;border:1px solid #D9E1EE}
+.hp-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.hp-foto.sf{width:84px;height:84px;background:none;border:0;border-radius:0;overflow:visible}
+.hp-foto.sf img{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(10,40,90,.28))}
+.hp-id{flex:1;min-width:0}
 .hp-ref{font-size:16px;font-weight:800;letter-spacing:-.01em}
 .hp-orc{font-size:12px;color:#5B6B85;margin-top:1px}
 .hp-desc{font-size:14.5px;font-weight:600;margin-top:5px;word-break:break-word}
@@ -108,13 +113,15 @@ const HP_ICONE = `<svg class="imp3d" viewBox="0 0 64 56" role="img" aria-label="
   <g class="gan"><rect x="8" y="14" width="48" height="4" rx="2" fill="#0A3F8F"/>
     <g class="noz"><rect x="26" y="16" width="12" height="7" rx="2" fill="#01112A"/><path d="M29 23h6l-3 6z" fill="#FFB020"/><circle class="bril" cx="32" cy="30" r="2.2" fill="#FFD36B"/></g></g>
 </svg>`;
+const HP_FOTO = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+function hpFoto(u){ return (typeof u==="string" && u.length<=90000 && HP_FOTO.test(u)) ? `<div class="hp-foto${u.indexOf("data:image/jpeg")===0?"":" sf"}"><img src="${u}" alt="" loading="lazy"></div>` : ""; }
 function hpEsc(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function htmlHistPublico(itens){
   if(!itens || !itens.length) return `<div class="hp-vazio">Ainda não há encomendas para mostrar.</div>`;
   return itens.map((o,n)=>{
     const et=o.etapas||[]; let atual=-1; et.forEach((e,i)=>{ if(e.ok) atual=i; });
     return `<article class="hp-card ${hpEsc(o.classe)}" data-c="${hpEsc(o.classe)}" style="--n:${Math.min(n,14)}">
-      <div class="hp-top"><div class="hp-id"><div class="hp-ref">${hpEsc(o.ref||"—")}</div>${o.orc?`<div class="hp-orc">Orçamento ${hpEsc(o.orc)}</div>`:""}
+      <div class="hp-top">${hpFoto(o.foto)}<div class="hp-id"><div class="hp-ref">${hpEsc(o.ref||"—")}</div>${o.orc?`<div class="hp-orc">Orçamento ${hpEsc(o.orc)}</div>`:""}
         <div class="hp-desc">${hpEsc(o.desc||"—")}</div><div class="hp-meta">${hpEsc(o.qtd)} un.${o.data?" · "+hpEsc(o.data):""}</div></div>
         <div class="hp-st">${o.classe==="prod"?HP_ICONE:""}<span class="hp-badge ${hpEsc(o.classe)}">${hpEsc(o.estado)}</span></div></div>
       <ol class="hp-flow">${et.map((e,i)=>`<li class="${e.ok?"ok":""}${i===atual?" agora":""}" style="--i:${i}"><span class="hp-dot">${e.ok?"✓":""}</span>${hpEsc(e.n)}${e.q?`<span class="q">${hpEsc(e.q)}</span>`:""}</li>`).join("")}</ol>
