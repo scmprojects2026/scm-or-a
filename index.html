@@ -610,6 +610,8 @@ tr.of-row td{background:#FFFBF0}
 .pt-tag.n{background:#DDF3E4;color:#17703A}
 .pt-nota{font-size:13px;color:#3B4658;padding:6px 0;border-bottom:1px dashed #E1E9F5}
 .pt-nota b{color:#0B1B33}
+.toast{z-index:100000;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+@media(max-width:640px){.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:92vw;text-align:center}}
 /* Caixa de produção */
 .dlg{position:fixed;inset:0;z-index:90;background:rgba(1,17,42,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .dlg[hidden]{display:none}
@@ -821,7 +823,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <h1 style="color:var(--sheet)"><span class="mk">SCM</span><span>Projects</span><span class="o3d">OrçaPrint<i>3D</i></span></h1>
     <div class="hint" style="margin-top:6px;color:#9BA29A">Orçamentação de impressão 3D pelo custo real de produção</div>
   </div>
-  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v2.5</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
+  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v2.7</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
 </header>
 
 <nav class="tabs noprint" role="tablist">
@@ -1031,7 +1033,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="foot">
       Margem calculada sobre o preço de venda, não sobre o custo.<br>
       Consumo elétrico e custo de máquina são estimativas até teres medições reais.<br>
-      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 2.5</span>
+      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 2.7</span>
     </div>
   </div>
 </div>
@@ -1169,10 +1171,39 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="row">
       <button class="btn ghost" id="btnExport">Exportar cópia de segurança</button>
       <button class="btn ghost" id="btnImport">Importar</button>
-      <input type="file" id="fileImport" accept="application/json" hidden>
+      <input type="file" id="fileImport" accept=".json,application/json,text/plain" hidden>
       <button class="btn danger" id="btnWipe">Apagar tudo</button>
     </div>
-    <div class="hint" style="margin-top:12px">Tudo fica gravado só neste computador. Se formatares o PC ou mudares de máquina, exporta primeiro.</div>
+    <div class="hint" style="margin-top:12px">Tudo fica gravado só neste dispositivo. Se formatares ou mudares de máquina, exporta primeiro, ou usa a sincronização abaixo.</div>
+  </div>
+
+  <div class="card" id="syncCard">
+    <p class="eyebrow">Sincronizar entre dispositivos · GitHub privado</p>
+    <div class="hint" style="margin-bottom:12px">Guarda uma cópia <b>cifrada</b> dos teus dados num repositório <b>privado</b> do GitHub, para teres os mesmos orçamentos no telemóvel e no computador. Sem a tua palavra-passe, ninguém lê o ficheiro, nem o GitHub. O token e a palavra-passe ficam só neste dispositivo e <b>nunca</b> entram nas cópias de segurança.</div>
+    <div class="g2">
+      <div class="f"><label>Repositório privado (dono/nome)</label><input id="syRepo" placeholder="joao/orca-dados" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f"><label>Nome deste dispositivo</label><input id="syDisp" placeholder="Telemóvel" maxlength="30" autocomplete="off"></div>
+      <div class="f"><label>Token do GitHub</label><input id="syToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f"><label>Palavra-passe de cifra (a mesma em todos os dispositivos)</label><input id="syPass" type="password" autocomplete="off" placeholder="mínimo 8 caracteres"></div>
+    </div>
+    <label class="est-sw" style="margin:10px 0"><input type="checkbox" id="syLembrar"> Lembrar a palavra-passe neste dispositivo <span class="hint">(fica guardada sem cifra neste navegador)</span></label>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn" id="syAuto" type="button">Sincronizar agora</button>
+      <button class="btn ghost" id="syTestar" type="button">Testar ligação</button>
+      <button class="btn ghost" id="syEnviar" type="button">Enviar</button>
+      <button class="btn ghost" id="syReceber" type="button">Receber</button>
+      <button class="btn danger" id="syEsquecer" type="button">Esquecer token</button>
+    </div>
+    <div class="hint" id="syEstado" style="margin-top:10px"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:13px">Como configurar, passo a passo</summary>
+      <div class="hint" style="margin-top:8px;line-height:1.6">
+        <b>1.</b> No GitHub, cria um repositório <b>privado</b> novo (por exemplo <i>orca-dados</i>), diferente do repositório do site.<br>
+        <b>2.</b> Em <i>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</i>: em <i>Repository access</i> escolhe <i>Only select repositories</i> e o repositório privado; em <i>Permissions → Repository permissions</i> põe <b>Contents: Read and write</b>; define uma validade (por exemplo 1 ano).<br>
+        <b>3.</b> Cola aqui o token, escreve o repositório e uma palavra-passe de cifra. Usa a <b>mesma</b> em todos os dispositivos. <b>Se a perderes, os dados no GitHub não se recuperam.</b><br>
+        <b>4.</b> Carrega em <i>Testar ligação</i> e depois em <i>Sincronizar agora</i>. No outro dispositivo repete e carrega em <i>Sincronizar agora</i>.<br>
+        <b>Como funciona:</b> <i>Sincronizar agora</i> envia se só este dispositivo mudou, recebe se só o GitHub mudou, e pergunta o que fazer se mudaram os dois. A app recusa repositórios públicos. Não sincroniza sozinha: carrega no botão sempre que quiseres passar o trabalho de um dispositivo para o outro.
+      </div>
+    </details>
   </div>
 </section>
 
@@ -1292,6 +1323,14 @@ table.doc-t + .doc-nota{margin-top:9pt}
       <div id="dpRes" class="dp-res"></div>
     </div>
     <div class="dlg-f"><button class="btn ghost" id="dpCancel">Cancelar</button><button class="btn" id="dpOk">Confirmar produção</button></div>
+  </div>
+</div>
+
+<div id="dlgAviso" class="dlg noprint" hidden role="alertdialog" aria-modal="true" aria-labelledby="avTitulo" style="z-index:100001">
+  <div class="dlg-box" style="max-width:460px">
+    <div class="dlg-h"><div><div class="dlg-t" id="avTitulo"></div></div></div>
+    <div class="dlg-b" id="avCorpo" style="font-size:14.5px;line-height:1.5"></div>
+    <div class="dlg-f" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" id="avCancel" type="button" hidden>Cancelar</button><span style="flex:1"></span><button class="btn ghost" id="avAlt" type="button" hidden></button><button class="btn" id="avOk" type="button">OK</button></div>
   </div>
 </div>
 
@@ -1513,7 +1552,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "2.5";
+const APP_VERSAO = "2.7";
 (function(){ const a=document.getElementById("appVersao"), b=document.getElementById("appVersaoRodape");
   if(a) a.textContent="v"+APP_VERSAO; if(b) b.textContent="SCM Projects OrçaPrint3D · versão "+APP_VERSAO; })();
 function save(){
@@ -2881,6 +2920,8 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"2.7", t:"Sincronização entre dispositivos (Parâmetros): cópia cifrada num repositório privado do GitHub, com deteção de conflitos."},
+  {v:"2.6", t:"Importar cópia de segurança com aviso em janela (visível no telemóvel), deteção de ficheiros errados e confirmação antes de substituir dados. Avisos já não ficam atrás da barra do telemóvel."},
   {v:"2.5", t:"Aba Portes: botão «Atualizar preços online» (portes.json) com pré-visualização do que muda."},
   {v:"2.4", t:"Histórico público (historico.html): estado animado das encomendas e orçamentos, sem preços nem botões."},
   {v:"2.3", t:"Ficha de encomenda em PDF (com detalhes, sem lucro), no histórico e no resumo."},
@@ -4100,22 +4141,222 @@ $("#btnExport").onclick = ()=>{
   descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 };
 $("#btnImport").onclick = ()=> $("#fileImport").click();
+// Aviso numa janela (não numa mensagem que pode ficar escondida atrás da barra do telemóvel).
+let avOk=null;
+let avAlt=null;
+function aviso(titulo, corpoHtml, okTxt, comCancelar, aoOk, altTxt, aoAlt){
+  $("#avTitulo").textContent=titulo; $("#avCorpo").innerHTML=corpoHtml;
+  $("#avOk").textContent=okTxt||"OK"; $("#avCancel").hidden=!comCancelar; $("#avCancel").textContent="Cancelar"; $("#avCancel").onclick=fecharAviso;
+  avOk=aoOk||null; avAlt=aoAlt||null; $("#avAlt").hidden=!altTxt; if(altTxt) $("#avAlt").textContent=altTxt; $("#dlgAviso").hidden=false;
+}
+function fecharAviso(){ $("#dlgAviso").hidden=true; avOk=null; avAlt=null; }
+$("#avOk").onclick=()=>{ const f=avOk; fecharAviso(); if(f) f(); };
+$("#avAlt").onclick=()=>{ const f=avAlt; fecharAviso(); if(f) f(); };
+$("#avCancel").onclick=fecharAviso;
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#dlgAviso").hidden) fecharAviso(); });
+function lerBackup(texto){
+  texto=String(texto||"").replace(/^\uFEFF/,"").trim();
+  let d; try{ d=JSON.parse(texto); }catch(_){ throw "O ficheiro não é um JSON válido. Se o enviaste por WhatsApp, a extensão pode ter sido alterada: envia-o por e-mail ou pela Drive/iCloud."; }
+  if(d && Array.isArray(d.operadoras) && !d.params) throw "Este é o ficheiro de preços de envio (portes.json), não a cópia de segurança. A cópia chama-se scm-orca-backup.json e exporta-se no computador, em Parâmetros → Exportar cópia de segurança.";
+  if(d && Array.isArray(d.itens)) throw "Este ficheiro é de uma das páginas públicas (estado ou histórico), não a cópia de segurança. A cópia chama-se scm-orca-backup.json e exporta-se no computador, em Parâmetros → Exportar cópia de segurança.";
+  if(!d || !d.params || !d.materiais) throw "Este ficheiro não é uma cópia de segurança desta aplicação. Usa o scm-orca-backup.json exportado em Parâmetros → Exportar cópia de segurança.";
+  return d;
+}
 $("#fileImport").onchange = e=>{
-  const file = e.target.files[0]; if(!file) return;
+  const file = e.target.files && e.target.files[0]; e.target.value=""; if(!file) return;
   const fr = new FileReader();
+  fr.onerror = ()=> aviso("Não foi possível ler o ficheiro", "O telemóvel não deixou ler o ficheiro. Se está no iCloud ou na Drive, abre-o primeiro para o descarregar, ou guarda-o em Ficheiros / Transferências e tenta outra vez.");
   fr.onload = ()=>{
-    try{
-      const d = JSON.parse(fr.result);
-      if(!d.params||!d.materiais) throw new Error("formato");
-      S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d);
-      save(); fillMatSelect(); fillForm(); pintarLogo();
-$$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
-render(); renderMats(); renderHis();
-      toast("Dados importados.");
-    }catch(err){ toast("Ficheiro inválido. Usa uma cópia exportada por esta aplicação."); }
+    let d; try{ d=lerBackup(fr.result); }catch(m){ aviso("Ficheiro não aceite", esc(String(m))); return; }
+    const novos=(d.historico||[]).length, atuais=(S.historico||[]).length;
+    const aplicar=()=>{
+      try{
+        aplicarDadosImportados(d);
+        aviso("Dados importados", `<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""} no histórico e <b>${(S.materiais||[]).length}</b> materiais.${(S.historico||[]).length?"":"<br><br>O ficheiro não tinha orçamentos. Confirma que o exportaste a partir do computador onde os criaste."}`);
+      }catch(err){ aviso("Erro ao importar", "Não foi possível aplicar o ficheiro: "+esc(String(err&&err.message||err))); }
+    };
+    if(atuais>novos) aviso("Substituir os dados desta app?", `O ficheiro tem <b>${novos}</b> orçamento${novos!==1?"s":""} e esta app já tem <b>${atuais}</b>. Importar <b>substitui</b> tudo o que está aqui.`, "Importar mesmo assim", true, aplicar);
+    else aplicar();
   };
-  fr.readAsText(file); e.target.value="";
+  fr.readAsText(file);
 };
+// ---- Sincronizar entre dispositivos: cópia cifrada num repositório PRIVADO do GitHub ----
+// O token e a palavra-passe ficam numa chave à parte do localStorage: nunca entram nas cópias de segurança.
+const SYNC_KEY = "orcamentador3d.sync", SYNC_ITER = 310000, SYNC_CAMINHO = "scm-orca-sync.enc";
+function syncCfg(){ try{ return JSON.parse(localStorage.getItem(SYNC_KEY)||"{}") || {}; }catch(_){ return {}; } }
+function syncGuardar(c){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(c)); return true; }catch(_){ return false; } }
+function syncNomeDisp(){ return syncCfg().disp || (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Telemóvel" : "Computador"); }
+function u8b64(u){ let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+function b64u8(t){ const s=atob(t), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+async function syncFluxo(u8, fluxo){ const r=new Response(u8).body.pipeThrough(fluxo); return new Uint8Array(await new Response(r).arrayBuffer()); }
+async function syncChave(pass, sal, usos, iter){
+  const base=await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:sal, iterations:iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, usos);
+}
+async function syncCifrar(texto, pass){
+  const sal=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  let dados=new TextEncoder().encode(texto), z=0;
+  if(typeof CompressionStream!=="undefined"){ dados=await syncFluxo(dados, new CompressionStream("gzip")); z=1; }
+  const chave=await syncChave(pass, sal, ["encrypt"], SYNC_ITER);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, chave, dados));
+  return {v:1, kdf:"PBKDF2-SHA256", iter:SYNC_ITER, z, sal:u8b64(sal), iv:u8b64(iv), c:u8b64(ct),
+          meta:{atualizado:new Date().toISOString(), disp:syncNomeDisp(), app:APP_VERSAO}};
+}
+async function syncAbrir(f, pass){
+  if(!f || f.v!==1 || !f.c || !f.sal || !f.iv) throw new Error("formato");
+  const iter=Math.min(Math.max(num(f.iter,SYNC_ITER),1000),2000000);
+  const chave=await syncChave(pass, b64u8(f.sal), ["decrypt"], iter);
+  let dados;
+  try{ dados=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64u8(f.iv)}, chave, b64u8(f.c))); }
+  catch(_){ throw new Error("senha"); }
+  if(f.z){ if(typeof DecompressionStream==="undefined") throw new Error("gz"); dados=await syncFluxo(dados, new DecompressionStream("gzip")); }
+  return new TextDecoder().decode(dados);
+}
+function syncApi(){ const a=syncCfg().api; return (a && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(a)) ? a.replace(/\/+$/,"") : "https://api.github.com"; }
+async function syncGh(caminho, op){
+  const c=syncCfg(); op=op||{};
+  try{
+    return await fetch(syncApi()+caminho, Object.assign({cache:"no-store"}, op, {headers:Object.assign({Authorization:"Bearer "+c.token, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}, op.headers||{})}));
+  }catch(_){ throw new Error("rede"); }
+}
+function syncErroHttp(r){
+  if(r.status===401) return "O token é inválido ou expirou. Cria um token novo no GitHub e cola-o outra vez.";
+  if(r.status===403) return "O GitHub recusou o acesso (403). Confirma que o token tem a permissão «Contents: Read and write» neste repositório.";
+  if(r.status===404) return "Repositório não encontrado, ou o token não tem acesso a ele. Confirma o nome (dono/nome) e o acesso do token.";
+  if(r.status===409||r.status===422) return "Outro dispositivo atualizou o GitHub entretanto. Sincroniza outra vez para receber essas alterações.";
+  return "O GitHub respondeu com o erro "+r.status+".";
+}
+function syncMsgErro(e){
+  const m=String(e&&e.message||e);
+  if(m==="rede") return "Não foi possível falar com o GitHub. Verifica a ligação à internet.";
+  if(m==="senha") return "Palavra-passe errada, ou o ficheiro está danificado. Usa a mesma palavra-passe em todos os dispositivos.";
+  if(m==="gz") return "Este navegador não consegue descomprimir o ficheiro. Atualiza o navegador.";
+  if(m==="formato") return "O ficheiro no GitHub não é um ficheiro de sincronização válido.";
+  if(m==="semcrypto") return "Este navegador não permite cifrar. Abre a app no Chrome, Safari ou Firefox atualizados.";
+  return m;
+}
+function syncLer(){
+  const c=syncCfg(), repo=String($("#syRepo").value||"").trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,"");
+  const tok=String($("#syToken").value||"").trim(), pass=String($("#syPass").value||"");
+  Object.assign(c,{repo, token:tok||c.token||"", disp:String($("#syDisp").value||"").trim().slice(0,30), lembrar:$("#syLembrar").checked});
+  if(c.lembrar) c.pass=pass; else delete c.pass;
+  syncGuardar(c); return {c, pass};
+}
+function syncValidar(c, pass){
+  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) throw new Error("Escreve o repositório no formato dono/nome, por exemplo joao/orca-dados.");
+  if(!c.token) throw new Error("Falta o token do GitHub.");
+  if(!pass || pass.length<8) throw new Error("A palavra-passe de cifra tem de ter pelo menos 8 caracteres.");
+  if(!(window.crypto && crypto.subtle)) throw new Error("semcrypto");
+}
+async function syncRepoPrivado(c){
+  const r=await syncGh("/repos/"+c.repo); if(!r.ok) throw new Error(syncErroHttp(r));
+  const j=await r.json();
+  if(j.private!==true) throw new Error("O repositório «"+c.repo+"» é PÚBLICO. Os teus dados ficariam à vista de todos (mesmo cifrados). Usa um repositório privado.");
+  if(j.permissions && j.permissions.push===false) throw new Error("O token não tem permissão de escrita neste repositório («Contents: Read and write»).");
+  return j;
+}
+async function syncRemoto(c){
+  const url="/repos/"+c.repo+"/contents/"+SYNC_CAMINHO;
+  const r=await syncGh(url); if(r.status===404) return null; if(!r.ok) throw new Error(syncErroHttp(r));
+  const j=await r.json(); let txt;
+  if(j.encoding==="base64" && j.content){ txt=new TextDecoder().decode(b64u8(String(j.content).replace(/\s/g,""))); }
+  else { const r2=await syncGh(url,{headers:{Accept:"application/vnd.github.raw+json"}}); if(!r2.ok) throw new Error(syncErroHttp(r2)); txt=await r2.text(); }
+  let ficheiro; try{ ficheiro=JSON.parse(txt); }catch(_){ throw new Error("formato"); }
+  return {sha:j.sha, ficheiro};
+}
+async function syncGravar(c, ficheiro, sha){
+  const corpo={message:"Sincronização SCM OrçaPrint3D", content:u8b64(new TextEncoder().encode(JSON.stringify(ficheiro)))};
+  if(sha) corpo.sha=sha;
+  const r=await syncGh("/repos/"+c.repo+"/contents/"+SYNC_CAMINHO,{method:"PUT", body:JSON.stringify(corpo), headers:{"Content-Type":"application/json"}});
+  if(!r.ok) throw new Error(syncErroHttp(r));
+  return (await r.json()).content.sha;
+}
+function syncHashLocal(){ const t=JSON.stringify(Object.assign({},S,{backupEm:null})); return hashTxt(t)+":"+t.length; }
+function syncEstado(){
+  const c=syncCfg(); let t;
+  if(!c.ultimaSync) t="Ainda não sincronizaste este dispositivo.";
+  else { const d=new Date(c.ultimaSync); t=`Última sincronização: ${d.toLocaleDateString("pt-PT")} às ${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})}.`;
+    t += (c.localHash && c.localHash!==syncHashLocal()) ? " ⚠ Há alterações neste dispositivo por enviar." : " ✓ Sem alterações por enviar."; }
+  $("#syEstado").textContent=t;
+}
+let syncOcupado=false;
+function syncBotoes(on){ syncOcupado=!on; ["syTestar","syAuto","syEnviar","syReceber"].forEach(id=>{ $("#"+id).disabled=!on; }); }
+function aplicarDadosImportados(d){
+  S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d);
+  save(); fillMatSelect(); fillForm(); pintarLogo();
+  $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
+  render(); renderMats(); trocarTab("his");
+}
+function pergunta(titulo, html, ok, alt, cancel){
+  return new Promise(res=>{
+    aviso(titulo, html, ok, true, ()=>res("ok"), alt, ()=>res("alt"));
+    $("#avCancel").textContent=cancel||"Cancelar"; $("#avCancel").onclick=()=>{ fecharAviso(); res("cancel"); };
+  });
+}
+async function syncEnviar(c, pass, remoto){
+  S.backupEm=new Date().toISOString(); save(); atualizarFlag();
+  const ficheiro=await syncCifrar(JSON.stringify(S), pass);
+  const sha=await syncGravar(c, ficheiro, remoto&&remoto.sha);
+  const c2=syncCfg(); c2.ultimoSha=sha; c2.localHash=syncHashLocal(); c2.ultimaSync=new Date().toISOString(); syncGuardar(c2); syncEstado();
+  aviso("Enviado para o GitHub", `Os dados deste dispositivo (<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""}) estão guardados, cifrados, no teu repositório privado.`);
+}
+async function syncReceber(c, pass, remoto, localAlterado){
+  const txt=await syncAbrir(remoto.ficheiro, pass); let d;
+  try{ d=lerBackup(txt); }catch(m){ throw new Error(String(m)); }
+  const m=remoto.ficheiro.meta||{}, n=(d.historico||[]).length, aqui=(S.historico||[]).length;
+  const quando=m.atualizado ? new Date(m.atualizado).toLocaleDateString("pt-PT")+" às "+new Date(m.atualizado).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}) : "data desconhecida";
+  const r=await pergunta("Receber do GitHub?", `O GitHub tem <b>${n}</b> orçamento${n!==1?"s":""} (enviados a ${esc(quando)}${m.disp?" por "+esc(m.disp):""}). Este dispositivo tem <b>${aqui}</b>.<br><br>Receber <b>substitui</b> os dados deste dispositivo.${localAlterado&&aqui?"<br><br>Como há alterações por enviar, vou descarregar antes uma cópia de segurança destes dados.":""}`, "Receber");
+  if(r!=="ok") return false;
+  if(localAlterado && aqui) descarregar("scm-orca-backup-antes-de-sincronizar.json","application/json",JSON.stringify(S,null,2));
+  aplicarDadosImportados(d);
+  const c2=syncCfg(); c2.ultimoSha=remoto.sha; c2.localHash=syncHashLocal(); c2.ultimaSync=new Date().toISOString(); syncGuardar(c2); syncEstado();
+  aviso("Recebido do GitHub", `<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""} neste dispositivo.`);
+  return true;
+}
+async function syncExecutar(modo){
+  if(syncOcupado) return;
+  const {c, pass}=syncLer();
+  try{ syncValidar(c, pass); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))); return; }
+  syncBotoes(false);
+  try{
+    await syncRepoPrivado(c);
+    if(modo==="testar"){ aviso("Ligação ok", `O repositório <b>${esc(c.repo)}</b> é privado e o token tem acesso.`); return; }
+    const remoto=await syncRemoto(c);
+    if(remoto) await syncAbrir(remoto.ficheiro, pass);          // confirma já a palavra-passe
+    const localAlt = !c.localHash || c.localHash!==syncHashLocal();
+    const remotoAlt = !!remoto && remoto.sha!==c.ultimoSha;
+    const temDados = (S.historico||[]).length>0;
+    if(!remoto){
+      if(modo==="receber"){ aviso("Nada para receber", "Ainda não há ficheiro de sincronização no repositório. Envia primeiro os dados do outro dispositivo."); return; }
+      const r=await pergunta("Primeira sincronização", `Vou guardar os dados deste dispositivo (<b>${(S.historico||[]).length}</b> orçamentos), cifrados, no repositório <b>${esc(c.repo)}</b>. Guarda bem a palavra-passe: sem ela não se recuperam.`, "Enviar");
+      if(r==="ok") await syncEnviar(c, pass, null); return;
+    }
+    if(modo==="receber"){ await syncReceber(c, pass, remoto, localAlt && temDados); return; }
+    if(modo==="enviar"){
+      if(remotoAlt){ const r=await pergunta("Substituir o que está no GitHub?", "O GitHub tem alterações feitas noutro dispositivo que este não tem. Enviar vai <b>substituí-las</b>.", "Enviar mesmo assim"); if(r!=="ok") return; }
+      await syncEnviar(c, pass, remoto); return;
+    }
+    // automático
+    if(!remotoAlt && !localAlt){ aviso("Tudo sincronizado", "Não há alterações nem aqui nem no GitHub."); syncEstado(); return; }
+    if(!remotoAlt){ await syncEnviar(c, pass, remoto); return; }
+    if(!localAlt || !temDados){ await syncReceber(c, pass, remoto, false); return; }
+    const r=await pergunta("Há alterações nos dois lados", "Este dispositivo e o GitHub (outro dispositivo) foram alterados desde a última sincronização. Só um dos dois pode ficar.", "Usar o do GitHub", "Usar o deste dispositivo");
+    if(r==="ok") await syncReceber(c, pass, remoto, true);
+    else if(r==="alt") await syncEnviar(c, pass, remoto);
+  }catch(e){ aviso("Sincronização não concluída", esc(syncMsgErro(e))); }
+  finally{ syncBotoes(true); }
+}
+(function(){
+  const c=syncCfg();
+  $("#syRepo").value=c.repo||""; $("#syDisp").value=c.disp||""; $("#syLembrar").checked=!!c.lembrar; if(c.lembrar&&c.pass) $("#syPass").value=c.pass;
+  $("#syToken").placeholder = c.token ? "•••••• (guardado neste dispositivo)" : "github_pat_…";
+  ["syRepo","syDisp","syLembrar"].forEach(id=> $("#"+id).addEventListener("change", syncLer));
+  $("#syTestar").onclick=()=>syncExecutar("testar"); $("#syAuto").onclick=()=>syncExecutar("auto");
+  $("#syEnviar").onclick=()=>syncExecutar("enviar"); $("#syReceber").onclick=()=>syncExecutar("receber");
+  $("#syEsquecer").onclick=()=>{ const c=syncCfg(); delete c.token; delete c.pass; delete c.ultimoSha; delete c.localHash; delete c.ultimaSync; syncGuardar(c);
+    $("#syToken").value=""; $("#syPass").value=""; $("#syLembrar").checked=false; $("#syToken").placeholder="github_pat_…"; syncEstado(); toast("Token e palavra-passe esquecidos neste dispositivo."); };
+  syncEstado();
+})();
 $("#btnWipe").onclick = ()=>{
   if(!confirm("Apagar materiais, parâmetros e histórico? Não há como voltar atrás.")) return;
   S = JSON.parse(JSON.stringify(DEFAULTS));
