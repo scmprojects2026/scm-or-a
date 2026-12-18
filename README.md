@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 2.2** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.2`, `scm-orca-2.3`, ...).
+**Versão atual: 2.4** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.4`, `scm-orca-2.5`, ...).
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -38,8 +38,19 @@ A página `estado.html` mostra a cada cliente, com o seu código, o estado do or
 
 O `estado.json` vai cifrado: sem o código de cada cliente não se lê nada. Repete os passos 1 e 2 sempre que o estado mudar.
 
+## Histórico público (historico.html)
+
+A página `historico.html` mostra a toda a gente o histórico da SCM Projects: referência, peça, quantidade e estado animado. Sem preços, sem nomes de clientes e sem botões.
+
+1. Na app, aba **Estado**, cartão **Histórico público**: escolhe o que aparece e carrega em **Gerar historico.json**.
+2. No GitHub, no repositório do site: *Add file → Upload files*, arrasta o `historico.json` (substitui o anterior) e faz *Commit*.
+
+Este ficheiro não é cifrado: é público por desenho.
+
 ## Histórico de versões
 
+- **2.4** — Histórico público (historico.html): estado animado, sem preços nem botões.
+- **2.3** — Ficha de encomenda em PDF (com detalhes, sem lucro).
 - **2.2** — Aba Estado e página online para clientes; histórico de versões.
 - **2.1** — Novo nome: SCM Projects OrçaPrint3D.
 - **2.0** — A app passa a mostrar a versão.

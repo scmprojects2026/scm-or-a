@@ -1,6 +1,6 @@
 // Guarda a aplicação no dispositivo para funcionar sem internet.
 // Ao publicar uma versão nova, incrementa o número da CACHE.
-const CACHE = "scm-orca-2.2";
+const CACHE = "scm-orca-2.4";
 const FICHEIROS = ["./", "./index.html", "./manifest.webmanifest",
                    "./icone-192.png", "./icone-512.png", "./scm-orca.ico"];
 
@@ -18,8 +18,8 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  // O estado dos clientes nunca vem da cache: tem de ser sempre o ficheiro mais recente.
-  if (new URL(e.request.url).pathname.endsWith("/estado.json")) return;
+  // O estado dos clientes e o histórico público nunca vêm da cache: têm de ser sempre os ficheiros mais recentes.
+  if (/\/(estado|historico)\.json$/.test(new URL(e.request.url).pathname)) return;
   // Rede primeiro para apanhar versões novas; sem rede, serve o que está guardado.
   e.respondWith(
     fetch(e.request)
