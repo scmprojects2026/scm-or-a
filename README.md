@@ -53,7 +53,7 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 ## Histórico de versões
 
-- **2.9** — Histórico público com a foto da peça (miniatura, sem fundo quando o fundo é liso) e opção de a esconder por orçamento. **Atualiza também o historico.html.**
+- **2.9** — Histórico público com a foto da peça (miniatura) e opção de a esconder por orçamento. **Atualiza também o historico.html.**
 - **2.8** — Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site.
 - **2.7** — Sincronização entre dispositivos (Parâmetros): cópia cifrada (AES‑GCM) num repositório privado do GitHub, com deteção de conflitos.
 - **2.6** — Importar cópia de segurança com aviso em janela, deteção de ficheiros errados e confirmação antes de substituir; avisos visíveis no telemóvel.

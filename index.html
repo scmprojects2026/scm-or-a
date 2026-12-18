@@ -565,8 +565,6 @@ tr.of-row td{background:#FFFBF0}
 .hp-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .hp-foto{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#EEF3FA;border:1px solid #D9E1EE}
 .hp-foto img{display:block;width:100%;height:100%;object-fit:cover}
-.hp-foto.sf{width:84px;height:84px;background:none;border:0;border-radius:0;overflow:visible}
-.hp-foto.sf img{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(10,40,90,.28))}
 .hp-id{flex:1;min-width:0}
 .hp-ref{font-size:16px;font-weight:800;letter-spacing:-.01em}
 .hp-orc{font-size:12px;color:#5B6B85;margin-top:1px}
@@ -1267,11 +1265,6 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="histGerar" type="button">Gerar historico.json</button><button class="btn ghost" id="histPrev" type="button">Pré-visualizar</button><button class="btn ghost" id="histLink" type="button">Copiar link da página</button></div>
     <div class="hint" id="histEstado" style="margin-top:10px"></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" id="histTodos" type="button">Mostrar todos</button><button class="btn ghost sm" id="histNenhum" type="button">Esconder todos</button></div>
-    <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px">
-      <label class="est-sw"><input type="checkbox" id="histSemFundo"> Tirar o fundo às fotos</label>
-      <select id="histTol" aria-label="Força da remoção do fundo"><option value="28">Fundo: suave</option><option value="45">Fundo: normal</option><option value="65">Fundo: forte</option></select>
-    </div>
-    <div class="hint" style="margin-top:4px">A remoção do fundo funciona melhor com fundo <b>liso e claro</b> (folha branca, mesa lisa). Se o fundo for complexo, a app mantém a foto normal. Usa <b>Pré-visualizar</b> para ver o resultado; se cortar demais, escolhe «suave», se deixar restos de fundo, «forte».</div>
     <div class="est-hl" id="histLista"></div>
     <div class="hint"><b>Como publicar:</b> igual ao estado dos clientes. Gera o <b>historico.json</b> e, no GitHub, faz <i>Add file → Upload files</i> no repositório do site (substitui o anterior). A página <b>historico.html</b> vem no pacote do site. Este ficheiro <b>não é cifrado</b>: é público por desenho.</div>
   </div>
@@ -2948,7 +2941,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
-  {v:"2.9", t:"Histórico público com a foto da peça (miniatura) sem fundo, e opção de a esconder por orçamento."},
+  {v:"2.9", t:"Histórico público com a foto da peça (miniatura) e opção de a esconder por orçamento."},
   {v:"2.8", t:"Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site, sem carregar ficheiros à mão."},
   {v:"2.7", t:"Sincronização entre dispositivos (Parâmetros): cópia cifrada num repositório privado do GitHub, com deteção de conflitos."},
   {v:"2.6", t:"Importar cópia de segurança com aviso em janela (visível no telemóvel), deteção de ficheiros errados e confirmação antes de substituir dados. Avisos já não ficam atrás da barra do telemóvel."},
@@ -3077,7 +3070,7 @@ const HP_ICONE = `<svg class="imp3d" viewBox="0 0 64 56" role="img" aria-label="
     <g class="noz"><rect x="26" y="16" width="12" height="7" rx="2" fill="#01112A"/><path d="M29 23h6l-3 6z" fill="#FFB020"/><circle class="bril" cx="32" cy="30" r="2.2" fill="#FFD36B"/></g></g>
 </svg>`;
 const HP_FOTO = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
-function hpFoto(u){ return (typeof u==="string" && u.length<=90000 && HP_FOTO.test(u)) ? `<div class="hp-foto${u.indexOf("data:image/jpeg")===0?"":" sf"}"><img src="${u}" alt="" loading="lazy"></div>` : ""; }
+function hpFoto(u){ return (typeof u==="string" && u.length<=90000 && HP_FOTO.test(u)) ? `<div class="hp-foto"><img src="${u}" alt="" loading="lazy"></div>` : ""; }
 function hpEsc(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function htmlHistPublico(itens){
   if(!itens || !itens.length) return `<div class="hp-vazio">Ainda não há encomendas para mostrar.</div>`;
@@ -3105,64 +3098,20 @@ function historicoPublico(h){
     desc:h.desc||"", qtd:Math.max(1,num(h.qtd,1)), data:h.data||"", estado, classe, etapas:et,
     fid:(!h.semFotoPub && fotoUrl(h.form&&h.form.fotoId)) ? h.form.fotoId : ""};
 }
-// Miniatura da foto para a página pública. Com «tirar o fundo», o fundo liso ligado às margens fica transparente.
-const MINIS={}, FOTO_MAX=88000;
-function tirarFundo(c, tol){
-  const w=c.width, h=c.height, g=c.getContext("2d"), im=g.getImageData(0,0,w,h), d=im.data, N=w*h;
-  const R=[],G=[],B=[], marg=[];
-  for(let x=0;x<w;x++){ marg.push(x, (h-1)*w+x); } for(let y=1;y<h-1;y++){ marg.push(y*w, y*w+w-1); }
-  marg.forEach(p=>{ const i=p*4; R.push(d[i]); G.push(d[i+1]); B.push(d[i+2]); });
-  const med=a=>{ a.sort((p,q)=>p-q); return a[a.length>>1]; }, br=med(R), bg=med(G), bb=med(B);
-  const dist=i=>{ const a=d[i]-br, b=d[i+1]-bg, e=d[i+2]-bb; return Math.sqrt(a*a+b*b+e*e); };
-  let perto=0; marg.forEach(p=>{ if(dist(p*4)<=tol) perto++; });
-  if(perto/marg.length<0.7) return null;                          // fundo não é liso: não mexe
-  const fundo=new Uint8Array(N), fila=new Int32Array(N); let a=0, z=0;
-  const ver=p=>{ if(!fundo[p] && dist(p*4)<=tol){ fundo[p]=1; fila[z++]=p; } };
-  marg.forEach(ver);
-  while(a<z){ const p=fila[a++], x=p%w, y=(p/w)|0; if(x>0) ver(p-1); if(x<w-1) ver(p+1); if(y>0) ver(p-w); if(y<h-1) ver(p+w); }
-  if(z<N*0.03 || z>N*0.96) return null;                           // quase nada ou tudo: não serve
-  let x0=w, y0=h, x1=-1, y1=-1;
-  for(let p=0;p<N;p++){
-    const i=p*4;
-    if(fundo[p]){ d[i+3]=0; continue; }
-    const x=p%w, y=(p/w)|0;
-    const borda=(x>0&&fundo[p-1])||(x<w-1&&fundo[p+1])||(y>0&&fundo[p-w])||(y<h-1&&fundo[p+w]);
-    if(borda) d[i+3]=Math.min(255, Math.round(255*dist(i)/(tol*1.6)));
-    if(d[i+3]>20){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
-  }
-  if(x1<0) return null;
-  g.putImageData(im,0,0);
-  const m=3; x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(w-1,x1+m); y1=Math.min(h-1,y1+m);
-  const out=document.createElement("canvas"); out.width=x1-x0+1; out.height=y1-y0+1;
-  out.getContext("2d").drawImage(c,x0,y0,out.width,out.height,0,0,out.width,out.height);
-  return out;
-}
-function codificarFoto(c, transparente, k0){
-  let k=k0||1;
-  for(let t=0;t<8;t++){
-    const o=document.createElement("canvas"); o.width=Math.max(1,Math.round(c.width*k)); o.height=Math.max(1,Math.round(c.height*k));
-    const g=o.getContext("2d"); if(!transparente){ g.fillStyle="#fff"; g.fillRect(0,0,o.width,o.height); }
-    g.drawImage(c,0,0,o.width,o.height);
-    let u=transparente ? o.toDataURL("image/webp",0.82) : o.toDataURL("image/jpeg",0.72);
-    if(transparente && u.indexOf("data:image/webp")!==0) u=o.toDataURL("image/png");
-    if(u.length<=FOTO_MAX) return u;
-    k*=0.82;
-  }
-  return "";
-}
+// Miniatura da foto (≈220 px, JPEG) para a página pública: leve e sem a foto completa.
+const MINIS={};
 async function miniFoto(id){
   const u=fotoUrl(id); if(!u) return "";
-  const k=id+":"+u.length+":"+optFoto(); if(MINIS[k]!==undefined) return MINIS[k];
+  const k=id+":"+u.length; if(MINIS[k]!==undefined) return MINIS[k];
   let out="";
   try{
     out=await new Promise((ok,no)=>{
       const im=new Image();
       im.onload=()=>{ try{
-        const lado=pub().semFundo===false?220:320, f=Math.min(1,lado/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas");
+        const f=Math.min(1,220/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas");
         c.width=Math.max(1,Math.round(im.naturalWidth*f)); c.height=Math.max(1,Math.round(im.naturalHeight*f));
         const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
-        let r=null; if(pub().semFundo!==false){ try{ r=tirarFundo(c, num(pub().tol,45)); }catch(_){ r=null; } }
-        ok(r ? codificarFoto(r,true) : codificarFoto(c,false,Math.min(1,220/Math.max(c.width,c.height))));
+        ok(c.toDataURL("image/jpeg",0.72));
       }catch(e){ no(e); } };
       im.onerror=()=>no(new Error("img")); im.src=u;
     });
@@ -3174,7 +3123,6 @@ async function itensHistPubFoto(){
   for(const o of L){ const {fid,...resto}=o; r.push(fid ? Object.assign(resto,{foto:await miniFoto(fid)}) : resto); }
   return r;
 }
-function optFoto(){ const P=pub(); return (P.semFundo===false?"c":"s")+num(P.tol,45); }
 function listaHistPub(){ return S.historico.filter(h=>!h.rejeitado).reverse(); }
 function itensHistPub(){ return listaHistPub().filter(h=>!h.semHistPub).map(historicoPublico); }
 function linkHist(){ const b=linkBase(); return b ? b.replace(/estado\.html?$/i,"historico.html") : ""; }
@@ -3182,7 +3130,7 @@ function renderHistPub(){
   const P=pub(), L=listaHistPub(), n=L.filter(h=>!h.semHistPub).length;
   let st;
   if(!P.geradoH) st="Ainda não geraste o ficheiro historico.json.";
-  else if(P.hashH!==hashTxt(JSON.stringify(itensHistPub())+JSON.stringify(marcaPublica())+optFoto())) st=`⚠ Há alterações por publicar. Último ficheiro: ${P.geradoH}.`;
+  else if(P.hashH!==hashTxt(JSON.stringify(itensHistPub())+JSON.stringify(marcaPublica()))) st=`⚠ Há alterações por publicar. Último ficheiro: ${P.geradoH}.`;
   else st=`✓ O historico.json está atualizado (${P.geradoH} · ${P.nH} item${P.nH!==1?"s":""}).`;
   $("#histEstado").textContent = `${n} a mostrar de ${L.length}. ${st}`;
   $("#histLista").innerHTML = L.length ? L.map(h=>{
@@ -3192,7 +3140,7 @@ function renderHistPub(){
 }
 async function construirHistorico(){
   const base=itensHistPub(), itens=await itensHistPubFoto(), ficheiro={v:1, gerado:new Date().toISOString(), marca:marcaPublica(), itens};
-  return {texto:JSON.stringify(ficheiro), n:itens.length, hash:hashTxt(JSON.stringify(base)+JSON.stringify(marcaPublica())+optFoto())};
+  return {texto:JSON.stringify(ficheiro), n:itens.length, hash:hashTxt(JSON.stringify(base)+JSON.stringify(marcaPublica()))};
 }
 async function gerarHistorico(){
   const r=await construirHistorico(), P=pub(); P.hashH=r.hash; P.nH=r.n;
@@ -3203,9 +3151,6 @@ async function gerarHistorico(){
 $("#histGerar").onclick = gerarHistorico;
 $("#histPrev").onclick = async ()=>{ $("#epTitulo").textContent="Histórico público"; $("#epSub").textContent="Assim vê quem abre a página historico.html";
   $("#epCorpo").innerHTML=`<div class="hp-lista">${htmlHistPublico(await itensHistPubFoto())}</div>`; $("#dlgEstPrev").hidden=false; };
-(function(){ const sf=$("#histSemFundo"), tl=$("#histTol"); sf.checked=pub().semFundo!==false; tl.value=String(num(pub().tol,45));
-  sf.onchange=()=>{ pub().semFundo=sf.checked; save(); renderHistPub(); };
-  tl.onchange=()=>{ pub().tol=num(tl.value,45); save(); renderHistPub(); }; })();
 $("#histLink").onclick = ()=>{ const l=linkHist(); if(l) copiarTexto(l,"Link copiado."); else toast("Define primeiro o endereço do site."); };
 $("#histTodos").onclick = ()=>{ S.historico.forEach(h=>{ delete h.semHistPub; }); save(); renderHistPub(); };
 $("#histNenhum").onclick = ()=>{ S.historico.forEach(h=>{ h.semHistPub=true; }); save(); renderHistPub(); };
@@ -3267,7 +3212,7 @@ async function puEnviarFicheiro(c, nome, texto){
 function puPendentes(){
   const c=puCfg(), P=pub(), r={estado:false, hist:false};
   r.estado = !c.hE || c.hE!==hashEstado();
-  r.hist = !c.hH || c.hH!==hashTxt(JSON.stringify(itensHistPub())+JSON.stringify(marcaPublica())+optFoto());
+  r.hist = !c.hH || c.hH!==hashTxt(JSON.stringify(itensHistPub())+JSON.stringify(marcaPublica()));
   return r;
 }
 function puRender(){
