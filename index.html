@@ -600,6 +600,16 @@ tr.of-row td{background:#FFFBF0}
 .est-hr input{width:auto;flex:none}
 .est-hr b{flex:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
 .est-hr .d{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5B6B85}
+.pt-op{border:1px solid #D4E2F5;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.pt-op label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}
+.pt-op input[type=checkbox]{width:auto}
+.pt-op table{width:100%;font-size:13px;margin-top:6px;border-collapse:collapse}
+.pt-op th,.pt-op td{padding:4px 6px;text-align:right;border-bottom:1px solid #EEF3FA}
+.pt-op th:first-child,.pt-op td:first-child{text-align:left}
+.pt-tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#E3EEFB;color:#0A4FA3}
+.pt-tag.n{background:#DDF3E4;color:#17703A}
+.pt-nota{font-size:13px;color:#3B4658;padding:6px 0;border-bottom:1px dashed #E1E9F5}
+.pt-nota b{color:#0B1B33}
 /* Caixa de produção */
 .dlg{position:fixed;inset:0;z-index:90;background:rgba(1,17,42,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .dlg[hidden]{display:none}
@@ -811,7 +821,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <h1 style="color:var(--sheet)"><span class="mk">SCM</span><span>Projects</span><span class="o3d">OrçaPrint<i>3D</i></span></h1>
     <div class="hint" style="margin-top:6px;color:#9BA29A">Orçamentação de impressão 3D pelo custo real de produção</div>
   </div>
-  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v2.4</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
+  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v2.5</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
 </header>
 
 <nav class="tabs noprint" role="tablist">
@@ -1021,7 +1031,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="foot">
       Margem calculada sobre o preço de venda, não sobre o custo.<br>
       Consumo elétrico e custo de máquina são estimativas até teres medições reais.<br>
-      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 2.4</span>
+      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 2.5</span>
     </div>
   </div>
 </div>
@@ -1054,10 +1064,13 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <p class="eyebrow">Portes por transportadora</p>
     <div class="row" style="align-items:center;margin-bottom:14px">
       <div class="hint" id="portesData" style="flex:1"></div>
-      <button class="btn" id="btnPortesHoje">Marcar como atualizado hoje</button>
+      <button class="btn" id="btnPortesNet" title="Vai buscar a tabela de preços mais recente publicada com o site">Atualizar preços online</button>
+      <button class="btn ghost" id="btnPortesFicheiro" title="Carrega um ficheiro portes.json guardado no computador">Carregar ficheiro…</button>
+      <input type="file" id="ptFicheiro" accept=".json,application/json" hidden>
+      <button class="btn ghost" id="btnPortesHoje">Marcar como atualizado hoje</button>
     </div>
     <div class="alert a-warn" style="margin-bottom:14px">
-      <b>Confirmar</b><span>Os valores a laranja são estimativas minhas, não tarifários confirmados. Abre o site de cada transportadora, corrige o que estiver errado e marca como atualizado. Um ficheiro local não consegue ir buscar preços à internet sozinho.</span>
+      <b>Confirmar</b><span>Os valores a laranja são estimativas, não tarifários confirmados. O botão <b>Atualizar preços online</b> lê o ficheiro <b>portes.json</b> publicado com o site (preparado a partir dos tarifários das transportadoras) e mostra o que muda antes de aplicar. A app não lê os sites das transportadoras diretamente, porque os navegadores não o permitem. Confirma sempre no site de cada uma.</span>
     </div>
     <div id="portesBody"></div>
     <div style="height:14px"></div>
@@ -1282,6 +1295,17 @@ table.doc-t + .doc-nota{margin-top:9pt}
   </div>
 </div>
 
+<div id="dlgPortes" class="dlg noprint" hidden role="dialog" aria-modal="true" aria-labelledby="ptTitulo">
+  <div class="dlg-box" style="max-width:720px">
+    <div class="dlg-h">
+      <div><div class="dlg-t" id="ptTitulo">Atualizar preços de envio</div><div class="hint" id="ptSub"></div></div>
+      <button class="btn ghost sm" id="ptX" aria-label="Fechar">✕</button>
+    </div>
+    <div class="dlg-b" id="ptCorpo"></div>
+    <div class="dlg-f"><button class="btn ghost" id="ptCancelar">Cancelar</button><span style="flex:1"></span><button class="btn" id="ptAplicar">Aplicar selecionadas</button></div>
+  </div>
+</div>
+
 <div id="dlgEstPrev" class="dlg noprint" hidden role="dialog" aria-modal="true" aria-labelledby="epTitulo">
   <div class="dlg-box" style="max-width:520px">
     <div class="dlg-h">
@@ -1489,7 +1513,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "2.4";
+const APP_VERSAO = "2.5";
 (function(){ const a=document.getElementById("appVersao"), b=document.getElementById("appVersaoRodape");
   if(a) a.textContent="v"+APP_VERSAO; if(b) b.textContent="SCM Projects OrçaPrint3D · versão "+APP_VERSAO; })();
 function save(){
@@ -2255,6 +2279,7 @@ function renderPortes(){
         ${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener" class="btn ghost" style="text-decoration:none">Abrir</a>`:""}
         <button class="btn danger" data-opdel="${esc(o.id)}" style="padding:5px 9px">Remover</button>
       </div>
+      ${o.fonte?`<div class="hint" style="margin:-4px 0 8px">Fonte: ${esc(o.fonte)}</div>`:""}
       <table><thead><tr><th style="width:34%">Até (g)</th><th style="width:34%">Preço (€)</th><th>Confirmado</th><th></th></tr></thead><tbody>
       ${o.escaloes.map((e,i)=>`<tr>
         <td><input type="number" min="0" step="100" data-op="${esc(o.id)}" data-esc="${i}" data-campo="ate" value="${esc(e.ate)}"></td>
@@ -2856,6 +2881,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"2.5", t:"Aba Portes: botão «Atualizar preços online» (portes.json) com pré-visualização do que muda."},
   {v:"2.4", t:"Histórico público (historico.html): estado animado das encomendas e orçamentos, sem preços nem botões."},
   {v:"2.3", t:"Ficha de encomenda em PDF (com detalhes, sem lucro), no histórico e no resumo."},
   {v:"2.2", t:"Aba «Estado»: página online para os clientes verem o estado das encomendas e orçamentos em curso e o custo total por peça (com código por cliente). Histórico de versões."},
@@ -3036,6 +3062,81 @@ $("#histLista").addEventListener("change", e=>{
   save(); renderHistPub();
 });
 const btnHO=$("#btnHistOnline"); if(btnHO) btnHO.onclick = ()=>{ trocarTab("est"); const el=$("#histCard"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); };
+// ---- Portes: atualizar preços a partir do ficheiro portes.json (publicado com o site ou carregado à mão) ----
+let portesPend=null;
+function urlPortes(){
+  if(/^https?:$/.test(location.protocol)) return new URL("portes.json", location.href).href;
+  const b=linkBase(); return b ? b.replace(/[^\/]*$/,"portes.json") : "";
+}
+function limparPortes(d){
+  if(!d || d.v!==1 || !Array.isArray(d.operadoras)) throw new Error("formato");
+  const txt=(v,n)=>String(v??"").slice(0,n), okUrl=u=>/^https?:\/\//i.test(String(u||"")) ? String(u).slice(0,300) : "";
+  const ops=d.operadoras.filter(o=>o && typeof o.id==="string" && o.id && o.id.length<=60).map(o=>{
+    const r={id:o.id, nome:txt(o.nome||o.id,80), url:okUrl(o.url), fonte:txt(o.fonte,300), nota:txt(o.nota,500)};
+    if(Array.isArray(o.escaloes) && o.escaloes.length){
+      r.escaloes=o.escaloes.map(e=>({ate:num(e&&e.ate,NaN), preco:num(e&&e.preco,NaN), est:!!(e&&e.est)}))
+        .filter(e=>isFinite(e.ate)&&e.ate>0&&e.ate<=1e6&&isFinite(e.preco)&&e.preco>=0&&e.preco<=1e4).sort((a,b)=>a.ate-b.ate);
+      if(!r.escaloes.length) delete r.escaloes;
+    }
+    return r; });
+  return {atualizado: ISO_OK.test(d.atualizado||"") ? d.atualizado : hojeISO(), fonte:txt(d.fonte,300), operadoras:ops,
+          notas:(Array.isArray(d.notas)?d.notas:[]).slice(0,10).map(n=>txt(n,500))};
+}
+function abrirPortesDlg(bruto, origem){
+  let d; try{ d=limparPortes(bruto); }catch(_){ toast("O ficheiro de preços não é válido."); return; }
+  const mudancas=[], notas=[];
+  d.operadoras.forEach(o=>{
+    const ex=S.portes.operadoras.find(x=>x.id===o.id);
+    if(o.escaloes){
+      const igual = ex && JSON.stringify(ex.escaloes.map(e=>[num(e.ate),num(e.preco),!!e.est])) === JSON.stringify(o.escaloes.map(e=>[e.ate,e.preco,e.est]));
+      if(!igual) mudancas.push({tipo:ex?"alterar":"novo", o, ex});
+    }
+    if(o.nota) notas.push([o.nome, o.nota]);
+  });
+  portesPend={d, mudancas};
+  $("#ptSub").textContent = `Preços de ${fmtISO(d.atualizado)}${d.fonte?" · "+d.fonte:""}`;
+  $("#ptCorpo").innerHTML =
+    (mudancas.length ? mudancas.map((c,i)=>{
+      const lin=c.o.escaloes.map(e=>{ const a=c.ex ? c.ex.escaloes.find(x=>num(x.ate)===e.ate) : null;
+        return `<tr><td>até ${e.ate} g</td><td>${a?eur(num(a.preco)):"—"}</td><td><b>${eur(e.preco)}</b>${e.est?" <span class=\"hint\">estimativa</span>":""}</td></tr>`; }).join("");
+      return `<div class="pt-op"><label><input type="checkbox" data-pt="${i}" checked> ${esc(c.o.nome)} <span class="pt-tag ${c.tipo==="novo"?"n":""}">${c.tipo==="novo"?"nova transportadora":"preços novos"}</span></label>
+        ${c.o.fonte?`<div class="hint">Fonte: ${esc(c.o.fonte)}</div>`:""}<table><thead><tr><th>Escalão</th><th>Tens agora</th><th>Novo</th></tr></thead><tbody>${lin}</tbody></table></div>`; }).join("")
+     : `<div class="hint" style="margin-bottom:10px">Os preços do ficheiro são iguais aos que já tens. Nada a alterar.</div>`)
+    + (notas.length||d.notas.length ? `<div style="margin-top:12px;font-weight:700;font-size:13px">Notas (não alteram nada)</div>`
+       + notas.map(([n,t])=>`<div class="pt-nota"><b>${esc(n)}:</b> ${esc(t)}</div>`).join("") + d.notas.map(t=>`<div class="pt-nota">${esc(t)}</div>`).join("") : "");
+  $("#ptAplicar").hidden = !mudancas.length;
+  $("#dlgPortes").hidden=false;
+}
+function aplicarPortes(){
+  if(!portesPend) return;
+  const marc=[...document.querySelectorAll("#ptCorpo [data-pt]:checked")].map(c=>+c.dataset.pt);
+  if(!marc.length){ toast("Escolhe pelo menos uma transportadora."); return; }
+  marc.forEach(i=>{ const {tipo,o,ex}=portesPend.mudancas[i], esc2=o.escaloes.map(e=>({ate:e.ate,preco:e.preco,est:e.est}));
+    if(tipo==="novo") S.portes.operadoras.push({id:o.id, nome:o.nome, url:o.url, fonte:o.fonte, escaloes:esc2});
+    else { ex.escaloes=esc2; if(o.fonte) ex.fonte=o.fonte; if(o.url && !ex.url) ex.url=o.url; } });
+  S.portes.atualizado = portesPend.d.atualizado;
+  portesPend=null; save(); renderPortes(); render(); fecharPortesDlg();
+  toast(`Preços atualizados em ${marc.length} transportadora${marc.length!==1?"s":""}.`);
+}
+function fecharPortesDlg(){ $("#dlgPortes").hidden=true; }
+async function atualizarPortesNet(){
+  const u=urlPortes();
+  if(!u){ toast("Define o endereço do site na aba Estado, ou carrega o ficheiro portes.json."); return; }
+  const b=$("#btnPortesNet"), t=b.textContent; b.disabled=true; b.textContent="A procurar…";
+  try{ const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(), {cache:"no-store"}); if(!r.ok) throw new Error("http "+r.status); abrirPortesDlg(await r.json()); }
+  catch(_){ toast("Não foi possível obter os preços. Confirma o endereço do site na aba Estado ou carrega o ficheiro à mão."); }
+  finally{ b.disabled=false; b.textContent=t; }
+}
+$("#btnPortesNet").onclick = atualizarPortesNet;
+$("#btnPortesFicheiro").onclick = ()=> $("#ptFicheiro").click();
+$("#ptFicheiro").addEventListener("change", e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
+  if(f.size>500000){ toast("Ficheiro demasiado grande."); return; }
+  const rd=new FileReader(); rd.onload=()=>{ try{ abrirPortesDlg(JSON.parse(rd.result)); }catch(_){ toast("O ficheiro de preços não é válido."); } }; rd.readAsText(f);
+});
+$("#ptX").onclick=fecharPortesDlg; $("#ptCancelar").onclick=fecharPortesDlg; $("#ptAplicar").onclick=aplicarPortes;
+$("#dlgPortes").addEventListener("click", e=>{ if(e.target===$("#dlgPortes")) fecharPortesDlg(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#dlgPortes").hidden) fecharPortesDlg(); });
 function fecharEstPrev(){ $("#dlgEstPrev").hidden=true; }
 $("#epX").onclick=fecharEstPrev; $("#epFechar").onclick=fecharEstPrev;
 $("#dlgEstPrev").addEventListener("click", e=>{ if(e.target===$("#dlgEstPrev")) fecharEstPrev(); });

@@ -1,0 +1,58 @@
+{
+  "v": 1,
+  "atualizado": "2026-12-18",
+  "fonte": "Pesquisa nos tarifários publicados (ctt.pt, gls-group.com) a 18/12/2026",
+  "operadoras": [
+    {
+      "id": "ctt-encomenda-postal",
+      "nome": "CTT Encomenda Postal (superfície)",
+      "url": "https://www.ctt.pt/particulares/enviar/para-portugal/encomenda-postal",
+      "fonte": "ctt.pt, página Encomenda Postal e Preçário CTT 2026 (zona T1; zona T2: 9,60 € / 12,10 € / 17,60 €)",
+      "escaloes": [
+        {
+          "ate": 2000,
+          "preco": 8.25,
+          "est": false
+        },
+        {
+          "ate": 5000,
+          "preco": 10.5,
+          "est": false
+        },
+        {
+          "ate": 10000,
+          "preco": 15.55,
+          "est": false
+        }
+      ]
+    },
+    {
+      "id": "ctt-normal",
+      "nome": "CTT Encomenda Normal",
+      "nota": "Sem alteração encontrada. Mantém os teus valores e confirma no tarifário oficial."
+    },
+    {
+      "id": "ctt-azul",
+      "nome": "CTT Azul Registado",
+      "nota": "Fonte secundária (Outvio, novembro de 2026) indica Correio Azul, pacote postal de 500 g a 2 kg, a 7,80 €, igual ao que tens. Mantido."
+    },
+    {
+      "id": "ctt-expresso",
+      "nome": "CTT Expresso 24h",
+      "nota": "Sem tarifário público único: fontes secundárias dão de 8,19 € a 14,79 € + IVA até 2 kg, conforme o serviço e o contrato. Mantido o teu valor; confirma com a tua conta CTT."
+    },
+    {
+      "id": "dpd",
+      "nome": "DPD",
+      "nota": "Não encontrei tarifário público para pequenos volumes (os preços dependem de contrato). Mantido o teu valor estimado."
+    },
+    {
+      "id": "gls",
+      "nome": "GLS",
+      "nota": "GLS Points, particulares (PVP, IVA incluído, por tamanho e não por peso): XS 6,50 € · S 7,05 € · M 9,55 € · L 15,00 € · XL 15,15 €. Os teus escalões por peso mantêm-se; com contrato empresarial os preços são outros."
+    }
+  ],
+  "notas": [
+    "Os preços mudam durante o ano e dependem do contrato. Confirma sempre no site de cada transportadora antes de fixar preços a clientes."
+  ]
+}

@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 2.4** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.4`, `scm-orca-2.5`, ...).
+**Versão atual: 2.5** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.5`, `scm-orca-2.6`, ...).
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -47,8 +47,13 @@ A página `historico.html` mostra a toda a gente o histórico da SCM Projects: r
 
 Este ficheiro não é cifrado: é público por desenho.
 
+## Preços de envio (portes.json)
+
+Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.json` publicado com o site e mostra o que muda antes de aplicar. Para atualizar os preços, substitui o `portes.json` no repositório (*Add file → Upload files*). Também se pode carregar o ficheiro à mão com **Carregar ficheiro…**.
+
 ## Histórico de versões
 
+- **2.5** — Aba Portes: atualizar preços de envio (portes.json).
 - **2.4** — Histórico público (historico.html): estado animado, sem preços nem botões.
 - **2.3** — Ficha de encomenda em PDF (com detalhes, sem lucro).
 - **2.2** — Aba Estado e página online para clientes; histórico de versões.
