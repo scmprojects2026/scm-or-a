@@ -155,6 +155,7 @@ nav.tabs button[data-tab=par]::before{content:"⚙️"}
 nav.tabs button[data-tab=his]::before{content:"🗂️"}
 nav.tabs button[data-tab=fat]::before{content:"💶"}
 nav.tabs button[data-tab=est]::before{content:"🔗"}
+nav.tabs button[data-tab=ref]::before{content:"🏷️"}
 nav.tabs button:hover{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
 nav.tabs button[aria-selected="true"]{background:#fff;color:var(--brand);border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(45,140,240,.45);outline-offset:2px}
@@ -637,6 +638,16 @@ tr.of-row td{background:#FFFBF0}
 .fg-leg span{display:inline-flex;align-items:center;gap:7px;font-size:13px}
 .fg-leg i{display:inline-block;width:12px;height:12px;border-radius:3px}
 .fg-leg b{font-variant-numeric:tabular-nums}
+/* Nota do CAE 22260 */
+.cae{margin-top:8px;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.4;border:1px solid;display:flex;gap:9px;align-items:flex-start}
+.cae b{font-weight:800}
+.cae .ic{flex:none;font-weight:800}
+.cae.ok{background:#E8F8EE;border-color:#14B35A;color:#0B5F2E}
+.cae.no{background:#FDECEA;border-color:#E5483A;color:#A3241A}
+.cae.vz{background:#F2F5FA;border-color:#D5DEEC;color:#5B6B8C}
+.caeInfo{margin-top:6px;font-size:12.5px}
+.caeInfo summary{cursor:pointer;color:#5B6B8C}
+.caeInfo div{margin-top:6px;color:#3C4A66}
 /* Caixa de produção */
 .dlg{position:fixed;inset:0;z-index:90;background:rgba(1,17,42,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .dlg[hidden]{display:none}
@@ -859,6 +870,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
   <button role="tab" data-tab="his" aria-selected="false">Histórico</button>
   <button role="tab" data-tab="fat" aria-selected="false">Faturação</button>
   <button role="tab" data-tab="est" aria-selected="false">Estado</button>
+  <button role="tab" data-tab="ref" aria-selected="false">Referências</button>
 </nav>
 
 <!-- ORÇAMENTO -->
@@ -868,7 +880,15 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="card">
       <p class="eyebrow"><span class="n">01</span> A peça</p>
       <div class="g2">
-        <div class="f span2"><label>Descrição</label><input data-f="desc" placeholder="Ex.: suporte de parede para router"></div>
+        <div class="f span2"><label>Descrição</label><input data-f="desc" placeholder="Ex.: suporte de parede para router">
+          <div class="cae vz" id="caeNota" role="status" aria-live="polite"></div>
+          <details class="caeInfo"><summary>O que cabe no CAE 22260?</summary><div>
+            <b>CAE 22260 – Fabricação de outros artigos de plástico</b> (CAE Rev. 4, Decreto-Lei n.º 9/2025). É a classe residual: artigos de plástico que não têm outra classe própria. A classificação depende da natureza, da função e do destino do artigo, e não de ser impresso em 3D.<br>
+            <b>Famílias abrangidas</b> (guia da SCM Projects): mesa, cozinha e uso doméstico; higiene e cuidado pessoal; escritório e escolares; acessórios para mobiliário e organização; decorativos, ornamentais e de oferta; festas e eventos; limpeza; técnicos e funcionais diversos; correias, isolamento, vestuário e outros; argila polimérica.<br>
+            <b>Verificar outro CAE</b>: chapas, folhas, tubos e perfis (22210); embalagens (22220); portas e janelas (22230); construção (22240); processamento e acabamento por conta de terceiros (22250); peças para veículos (divisão 29); serviços de engenharia e modelação CAD (71120); mobiliário (31006); desporto (32300); jogos e brinquedos (32400); material médico (32502); equipamento de proteção (32994); e ainda calçado, artigos de viagem, borracha, material ótico, material elétrico, embarcações e colchões.<br>
+            A verificação lê só a descrição e é indicativa. Em caso de dúvida, confirma com o contabilista antes de faturar.
+          </div></details>
+        </div>
         <div class="f span2"><label>Foto da peça (opcional)</label>
           <div class="row" style="align-items:center">
             <div id="fotoPrev" role="button" tabindex="0" title="Carregar foto" style="width:76px;height:76px;flex:none;border:1px dashed var(--rule);border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer"></div>
@@ -1252,7 +1272,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div style="height:14px"></div>
     <div class="row">
       <button class="btn ghost" id="btnRenum" title="Ordena o histórico por data e volta a numerar os orçamentos desde o início, reiniciando em cada ano">Renumerar / ordenar por data</button>
-      <button class="btn ghost" id="btnRenumRef" title="Volta a numerar as referências de produto (SCMPROD, SCMPROTO, SCMSERV) por ordem de data">Renumerar referências por data</button>
+      <button class="btn ghost" id="btnRenumRef" title="Volta a numerar as referências de produto (SCM-P, SCM-PROT, SCM-S) por ordem de data">Renumerar referências por data</button>
       <button class="btn ghost" id="btnCsv">Exportar CSV</button>
       <button class="btn ghost" id="btnHistOnline" title="Página pública do histórico, só com estados (sem preços)">Histórico online</button>
     </div>
@@ -1299,6 +1319,24 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" id="histTodos" type="button">Mostrar todos</button><button class="btn ghost sm" id="histNenhum" type="button">Esconder todos</button></div>
     <div class="est-hl" id="histLista"></div>
     <div class="hint"><b>Como publicar:</b> igual ao estado dos clientes. Gera o <b>historico.json</b> e, no GitHub, faz <i>Add file → Upload files</i> no repositório do site (substitui o anterior). A página <b>historico.html</b> vem no pacote do site. Este ficheiro <b>não é cifrado</b>: é público por desenho.</div>
+  </div>
+</section>
+
+<section id="tab-ref" class="noprint" hidden>
+  <div class="card">
+    <p class="eyebrow">Referências de produto · só para consulta</p>
+    <div class="hint" style="margin-bottom:10px">Cada tipo de artigo tem a sua referência, que se mantém sempre a mesma: <b>SCM-P</b> produtos, <b>SCM-PROT</b> protótipos e <b>SCM-S</b> prestações de serviço. A referência cria-se ao passar um orçamento a <b>Encomendado</b> e só muda a numeração quando o artigo é diferente.</div>
+    <div class="row" style="gap:12px;align-items:flex-end;margin-bottom:12px">
+      <div class="f" style="flex:1;min-width:200px"><label>Procurar</label><input id="rfBusca" type="search" placeholder="Referência, artigo ou família" autocomplete="off"></div>
+      <div class="f" style="min-width:160px"><label>Tipo</label><select id="rfFiltro"><option value="">Todos</option><option value="PROD">Produtos (SCM-P)</option><option value="PROTO">Protótipos (SCM-PROT)</option><option value="SERV">Serviços (SCM-S)</option></select></div>
+      <button class="btn ghost" id="rfCopiar" type="button">Copiar lista</button>
+    </div>
+    <div class="tscroll"><table class="his wide" style="min-width:640px" id="rfTab"></table></div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Famílias de produtos do CAE 22260 · guia</p>
+    <div class="hint" style="margin-bottom:10px">Lista alargada da SCM Projects (dezembro de 2026). É indicativa: a classificação depende da natureza, da função e do destino do artigo.</div>
+    <div id="rfFam"></div>
   </div>
 </section>
 
@@ -1385,9 +1423,10 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="dlg-h"><div><div class="dlg-t" id="rfTitulo">Referência do produto</div><div class="hint" id="rfSub"></div></div><button class="btn ghost sm" id="rfX" type="button" aria-label="Fechar">✕</button></div>
     <div class="dlg-b">
       <div class="hint" style="margin-bottom:8px">Tipo</div>
-      <div class="seg" id="rfTipo" style="margin-bottom:14px"><button type="button" data-v="PROD">Produto · SCMPROD</button><button type="button" data-v="PROTO">Protótipo · SCMPROTO</button><button type="button" data-v="SERV">Serviço · SCMSERV</button></div>
-      <div class="hint" style="margin-bottom:6px">Escolhe um produto que já existe ou cria uma referência nova</div>
+      <div class="seg" id="rfTipo" style="margin-bottom:14px"><button type="button" data-v="PROD">Produto · SCM-P</button><button type="button" data-v="PROTO">Protótipo · SCM-PROT</button><button type="button" data-v="SERV">Serviço · SCM-S</button></div>
+      <div class="hint" style="margin-bottom:6px">Escolhe o tipo de artigo que já existe, ou cria um novo. O mesmo tipo de artigo fica sempre com a mesma referência.</div>
       <div id="rfLista" class="rf-lista"></div>
+      <datalist id="rfSug"></datalist>
     </div>
     <div class="dlg-f"><button class="btn ghost" id="rfCancel" type="button">Cancelar</button><button class="btn" id="rfOk" type="button">Confirmar</button></div>
   </div>
@@ -1575,6 +1614,15 @@ if(S.form && S.form.cenario===undefined) S.form.cenario = "unica";
 // (a diluição das horas funciona da mesma forma; o número de unidades previstas mantém-se).
 if(S.form && S.form.cenario==="catalogo") S.form.cenario = "prototipo";
 (S.historico||[]).forEach(h=>{ if(h.form && h.form.cenario==="catalogo") h.form.cenario = "prototipo"; });
+// As referências de produto passaram de SCMPROD-00001 / SCMPROTO-00001 / SCMSERV-00001 para SCM-P0001 / SCM-PROT0001 / SCM-S0001.
+function migrarRefs(st){
+  const mp={PROD:["SCM-P","PROD"], PROTO:["SCM-PROT","PROTO"], SERV:["SCM-S","SERV"]}, rx=/^SCM(PROD|PROTO|SERV)-(\d{1,9})$/;
+  let mudou=false; const nova=r=>{ const m=rx.exec(String(r||"")); return m ? mp[m[1]][0]+String(+m[2]).padStart(4,"0") : null; };
+  (st.historico||[]).forEach(h=>{ const n=nova(h.refProd); if(n){ h.refProd=n; mudou=true; } });
+  if(mudou && st.renumRefAnterior) delete st.renumRefAnterior;
+  return mudou;
+}
+migrarRefs(S);
 if(S.form){
   if(S.form.oferta===undefined) S.form.oferta = false;
   if(!S.form.descTipo) S.form.descTipo = "nenhum";
@@ -1996,7 +2044,106 @@ function textoCliente(){
 }
 
 
+// ---- Nota do CAE 22260: lê a descrição da peça e diz se cabe na classe ----
+const CAE_MK = l => new RegExp("^(?:"+l.map(w=> w.endsWith("*") ? w.slice(0,-1)+"[a-z0-9]*" : w+"(?:s|es)?").join("|")+")$");
+const CAE_LIGA = new Set(["de","da","do","das","dos","para","em","na","no","nas","nos","por","sobre","com","sem","a","ao","suporte","caixa","estojo","porta","base","expositor","organizador","cabide","capa","tampa","pe","puxador","gancho","arrumacao","protecao","adaptador","apoio"]);
+// Famílias do guia «CAE 22260 · Lista alargada de famílias de produtos plásticos» (PDF da SCM Projects)
+const CAE_FAMILIAS = [
+  ["1","Artigos de mesa, cozinha e uso doméstico",["prato","taca","tigela","travessa","tabuleiro","copo","caneca","chavena","saladeira","guardanapo","palito","talher","garfo","colher","faca","cozinha","esponja","funil","doseador","medidor","utensilio","lavaloica","domestico","domestica","gaveta"],
+    "Pratos, taças, copos, canecas, suportes de cozinha, organizadores de gavetas, funis, doseadores e pequenos utensílios domésticos"],
+  ["2","Artigos de higiene e cuidado pessoal",["escova","saboneteira","sabonete","banho","higiene","pente","gancho","presilha","rolo","secador","mola"],
+    "Suportes de escovas e sabonete, organizadores de casa de banho, pentes, travessas, molas e rolos para cabelo"],
+  ["3","Artigos de escritório e escolares",["caneta","lapis","secretaria","escritorio","documento","telemovel","tablet","auscultador","monitor","cabo","clipe","regua","esquadro","escolar","escola","arquivo","etiqueta"],
+    "Porta-canetas, organizadores de secretária, suportes de telemóvel, tablet e monitor, réguas e acessórios escolares"],
+  ["4","Acessórios para mobiliário e organização",["pe","ponteira","calco","nivelador","espacador","separador","distanciador","puxador","batente","limitador","passa","armario"],
+    "Pés, ponteiras, calços, niveladores, espaçadores, puxadores, passa-cabos e organizadores de gavetas e armários"],
+  ["5","Artigos decorativos, ornamentais e de oferta",["estatueta","figura","escultura","miniatura","vaso","cachepot","moldura","placa","letreiro","letra","medalha","trofeu","decoracao","decorativo","decorativa","ornamento","enfeite","lembranca","oferta"],
+    "Estatuetas, figuras, miniaturas, vasos, molduras, letreiros, letras 3D, medalhas e lembranças"],
+  ["6","Artigos para festas e eventos",["festa","evento","aniversario","bolo","marcador","menu","natal","halloween","sinaletica"],
+    "Decorações de mesa, marcadores de lugar, topos de bolo, suportes de menus e sinalética de eventos"],
+  ["7","Artigos e acessórios de limpeza",["limpeza","vassoura","esfregona","raspador","balde","pano"],
+    "Suportes de vassouras e esfregonas, raspadores, organizadores de produtos de limpeza"],
+  ["8","Artigos técnicos e funcionais diversos",["gabarito","manipulo","botao","tampa","abracadeira","clip","grampo","fixador","involucro","protetor","resguardo","cablagem","componente","reposicao","prototipo"],
+    "Caixas técnicas genéricas, gabaritos, manípulos, botões, tampas, abraçadeiras, clipes e peças de reposição genéricas"],
+  ["9","Correias, isolamento, vestuário e outros artigos",["correia","polia","isolamento","isolador","chapeu","bone","cigarreira","cinzeiro","vestuario"],
+    "Correias transportadoras e de transmissão, isolamento, chapéus, cigarreiras e formas de sapato"],
+  ["10","Produtos em argila polimérica",["argila","fimo","polimerica","polimerico","iman","conta","pendente"],
+    "Contas, pendentes, figuras, ímanes decorativos e objetos ornamentais em argila polimérica"],
+];
+const CAE_FORA = [
+  // [código, o que é, palavras, ignora quando é só um acessório («suporte para capacete», «pé de mesa»)]
+  ["CAE 22210","chapas, folhas, tubos e perfis de plástico", ["chapa","folha","tubo","cano","perfil","tubagem"], true],
+  ["CAE 22220","embalagens", ["embalagem","embalagens","garrafa","frasco","garrafao","bidon"], false],
+  ["CAE 22230","portas e janelas", ["porta","janela","caixilho","persiana","estore"], true],
+  ["CAE 22240","artigos para a construção", ["telha","rodape","banheira","lavatorio","sanita","chuveiro","ladrilho","canalizacao","algeroz"], true],
+  ["CAE 22250","processamento e acabamento por conta de terceiros", ["acabamento","polimento","lixagem","maquinagem"], false],
+  ["divisão 29, avaliar 29300","peças e acessórios para veículos automóveis", ["automovel","carro","veiculo","choques","parachoques","retrovisor","jante","tablier"], false],
+  ["CAE 71120","serviços de engenharia, desenho técnico e modelação CAD", ["modelacao","modelagem","cad"], false],
+  ["CAE 14","vestuário de corte e costura", ["roupa","camisola","shirt","casaco","vestido"], false],
+  ["CAE 15120","artigos de viagem", ["mala","mochila","bagagem","carteira"], true],
+  ["CAE 15201","calçado", ["sapato","sapatilha","sandalia","chinelo","calcado","bota","sola"], true],
+  ["CAE 22120","artigos de borracha", ["borracha","pneu"], false],
+  ["CAE 2670","material ótico", ["lente","armacao","oculos","binoculos","telescopio","microscopio","objetiva","prisma"], true],
+  ["CAE 2712","material elétrico de distribuição", ["interruptor","tomada","disjuntor","fusivel"], false],
+  ["CAE 301","embarcações insufláveis", ["barco","bote","embarcacao","caiaque","insuflavel","insuflaveis"], true],
+  ["CAE 31003","colchões", ["colchao","colchoes"], false],
+  ["CAE 31006","mobiliário", ["mobiliario","movel","moveis","mesa","cadeira","estante","secretaria","armario","sofa","banco","cama","prateleira","comoda","banqueta","guarda-fatos"], true],
+  ["CAE 32300","artigos de desporto", ["bola","raquete","taco","haltere","skate","desportivo","desportivos","boxe"], true],
+  ["CAE 32400","jogos e brinquedos", ["brinquedo","jogo","puzzle","boneco","boneca","xadrez","damas","domino","peao","dado"], false],
+  ["CAE 32502","artigos médicos", ["protese","ortese","implante","cirurgico","cirurgica","dentario","dentaria","ortodontico","ortodontica","tala"], false],
+  ["CAE 32994 ou outro","equipamento de proteção e segurança", ["capacete","epi"], true],
+];
+const CAE_RX_FORA = CAE_FORA.map(x=>[x[0],x[1],x[2].length?CAE_MK(x[2]):null,x[3]]);
+const CAE_RX_DENTRO = CAE_FAMILIAS.map(x=>[x[1],CAE_MK(x[2])]);
+function caeAvaliar(desc){
+  const txt = String(desc||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const tk=[], comp=[];                    // palavras; comp = é a 1.ª parte de um composto com hífen («porta-canetas»)
+  const orig=String(desc||"").toLowerCase(), mostra=[];          // mostra: a palavra como o utilizador a escreveu (com acentos)
+  const RXT=/[a-z0-9]+(?:-[a-z0-9]+)*/g; let mt;
+  while((mt=RXT.exec(txt))){ const ps=mt[0].split("-"); let pos=mt.index; ps.forEach((x,i)=>{ tk.push(x); comp.push(i<ps.length-1); mostra.push(orig.length===txt.length ? orig.slice(pos,pos+x.length) : x); pos+=x.length+1; }); }
+  if(tk.join("").length < 3) return {estado:"vz", html:"Escreve a descrição da peça para verificar se cabe no CAE 22260."};
+  const fora=[];
+  tk.forEach((w,i)=>{ CAE_RX_FORA.forEach(([cod,nome,rx,acess])=>{
+    if(!rx || !rx.test(w)) return;
+    if(acess && (comp[i] || (i>0 && CAE_LIGA.has(tk[i-1])))) return;           // acessório ou suporte: não é o próprio artigo
+    if(!fora.some(f=>f.cod===cod)) fora.push({cod,nome,w:mostra[i]});
+  }); });
+  if(fora.length){
+    const a=fora.slice(0,2).map(f=>`«${esc(f.w)}» corresponde a ${esc(f.nome)} (${esc(f.cod)})`).join("; ");
+    return {estado:"no", familia:"Verificar outro CAE", html:`<b>Fora do CAE 22260.</b> ${a}. Confirma com o contabilista antes de faturar.`};
+  }
+  const dentro=[]; tk.forEach((w,i)=>CAE_RX_DENTRO.forEach(([nome,rx])=>{ if(rx.test(w) && !dentro.some(d=>d.nome===nome)) dentro.push({nome,w:mostra[i]}); }));
+  if(dentro.length){
+    const d=dentro[0];
+    return {estado:"ok", familia:d.nome, html:`<b>Cabe no CAE 22260</b> (Fabricação de outros artigos de plástico): «${esc(d.w)}» enquadra-se em ${esc(d.nome.toLowerCase())}.`};
+  }
+  return {estado:"ok", familia:"Outros artigos de plástico (classe residual)", html:`<b>Cabe no CAE 22260</b> (Fabricação de outros artigos de plástico): é um artigo de plástico que não pertence a outra classe e a descrição não toca em nenhuma exclusão.`};
+}
+const REF_ROTULO = {PROD:"Produto", PROTO:"Protótipo", SERV:"Serviço"};
+function renderRefs(){
+  if(!$("#rfTab")) return;
+  const q=normArtigo($("#rfBusca").value), tp=$("#rfFiltro").value;
+  const dt=iso=> iso ? iso.split("-").reverse().join("/") : "—";
+  const L=listaProdutos(tp).map(p=>Object.assign(p,{fam:caeAvaliar(p.desc).familia||"—"}))
+    .filter(p=>!q || normArtigo([p.ref,p.desc,p.fam].join(" ")).includes(q))
+    .sort((a,b)=> Object.keys(REF_TIPOS).indexOf(a.tipo)-Object.keys(REF_TIPOS).indexOf(b.tipo) || a.seq-b.seq);
+  $("#rfTab").innerHTML = L.length ? `<thead><tr><th>Referência</th><th>Artigo</th><th>Tipo</th><th>Família CAE 22260</th><th class="num">Encomendas</th><th>Última</th></tr></thead><tbody>
+    ${L.map(p=>`<tr><td><b>${esc(p.ref)}</b></td><td>${esc(p.desc)}</td><td>${REF_ROTULO[p.tipo]}</td><td>${esc(p.fam)}</td><td class="num">${p.n}</td><td>${dt(p.ultima)}</td></tr>`).join("")}</tbody>`
+    : `<tbody><tr><td class="hint">${artigosCat().length ? "Nenhuma referência corresponde à pesquisa." : "Ainda não há referências. Surgem quando um orçamento passa a Encomendado."}</td></tr></tbody>`;
+  window.__refsLista = L;
+  $("#rfFam").innerHTML = CAE_FAMILIAS.map(f=>`<div style="margin-bottom:8px"><b>${f[0]}. ${esc(f[1])}</b><div class="hint">${esc(f[3])}</div></div>`).join("")
+    + `<div style="margin-top:12px"><b>11. Produtos que exigem verificação de outro CAE</b><div class="hint">${CAE_FORA.map(x=>esc(x[1])+" ("+esc(x[0])+")").join(" · ")}</div></div>`;
+}
+$("#rfBusca").addEventListener("input", renderRefs); $("#rfFiltro").addEventListener("change", renderRefs);
+$("#rfCopiar").onclick = ()=>{ renderRefs(); const L=window.__refsLista||[]; copiarTexto(L.length ? L.map(p=>`${p.ref}\t${p.desc}\t${REF_ROTULO[p.tipo]}`).join("\n") : "", L.length ? "Lista de referências copiada." : "Não há referências para copiar."); };
+function renderCae(){
+  const el=document.getElementById("caeNota"); if(!el) return;
+  const r=caeAvaliar(S.form.desc);
+  el.className="cae "+r.estado;
+  el.innerHTML = (r.estado==="vz"?"":`<span class="ic">${r.estado==="ok"?"✔":"✖"}</span>`)+`<span>${r.html}</span>`;
+}
 function render(){
+  renderCae();
   const f=S.form, m=matAtual();
   const q = Math.max(1, Math.round(num(f.qtd,1)));
   const r = calc(q);
@@ -2394,12 +2541,13 @@ document.addEventListener("click", e=>{
 
 function trocarTab(t){
   $$("nav.tabs button").forEach(x=> x.setAttribute("aria-selected", String(x.dataset.tab===t)));
-  ["orc","mat","por","par","his","fat","est"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
+  ["orc","mat","por","par","his","fat","est","ref"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
   if(t==="mat") renderMats();
   if(t==="por") renderPortes();
   if(t==="his") renderHis();
   if(t==="fat") renderFat();
   if(t==="est") renderEst();
+  if(t==="ref") renderRefs();
 }
 
 // ---- portes
@@ -2668,7 +2816,7 @@ $("#dpSegFalha").addEventListener("click", e=>{ const b=e.target.closest("button
 let dlgR=null;
 function abrirRef(h, modo){
   const q=lerRef(h.refProd), tipo = q ? q.tipo : tipoRefDefault(h);
-  dlgR={h, modo, tipo, escolha:refDefault(h,tipo)};
+  dlgR={h, modo, tipo, escolha:refDefault(h,tipo), nome:String(h.desc||"").trim()};
   $("#rfTitulo").textContent = modo==="encomendar" ? "Passar a encomendado · referência do produto" : "Referência do produto";
   $("#rfSub").textContent = `${h.numero||"Orçamento"} · ${h.desc||"—"}`;
   $("#rfOk").textContent = modo==="encomendar" ? "Encomendar" : "Guardar";
@@ -2680,13 +2828,20 @@ function renderRef(){
   const L=listaProdutos(d.tipo), prox=proximaRef(d.tipo);
   if(d.escolha!=="novo" && !L.some(p=>p.ref===d.escolha)) d.escolha="novo";
   const op=(v,corpo)=>`<label class="rf-op${d.escolha===v?" on":""}"><input type="radio" name="rfEsc" value="${esc(v)}"${d.escolha===v?" checked":""}><span>${corpo}</span></label>`;
-  $("#rfLista").innerHTML = op("novo", `<b>Novo ${REF_TIPOS[d.tipo].nome}</b> · ${esc(prox)}`)
+  const campoNome = d.escolha==="novo" ? `<div class="f" style="margin:2px 0 4px 26px"><label for="rfNome">Nome do tipo de artigo</label><input id="rfNome" list="rfSug" value="${esc(d.nome||"")}" placeholder="Ex.: Porta-chaves" autocomplete="off"><div class="hint">Escreve o nome geral (ex.: «Porta-chaves»). Os próximos artigos com esse nome ficam com a mesma referência.</div></div>` : "";
+  $("#rfLista").innerHTML = op("novo", `<b>Novo tipo de artigo</b> · ${esc(prox)}`) + campoNome
     + L.map(p=>op(p.ref, `<b>${esc(p.ref)}</b> · ${esc(p.desc||"—")} <span class="hint">· ${p.n} ${p.n===1?"orçamento ou encomenda":"orçamentos ou encomendas"}</span>`)).join("");
+  if(!$("#rfSug").children.length) $("#rfSug").innerHTML = CAE_SUGESTOES.map(n=>`<option value="${esc(n)}"></option>`).join("");
 }
 function fecharRef(){ $("#dlgRef").hidden=true; dlgR=null; }
 function confirmarRef(){
   const d=dlgR; if(!d) return; const h=d.h, antiga=h.refProd;
-  const ref = d.escolha==="novo" ? proximaRef(d.tipo) : d.escolha;
+  let ref;
+  if(d.escolha==="novo"){
+    const nome=String(d.nome||"").trim()||String(h.desc||"").trim()||"Artigo";
+    const ex=listaProdutos(d.tipo).find(p=>normArtigo(p.desc)===normArtigo(nome));       // já existe um tipo com esse nome
+    ref = ex ? ex.ref : criarArtigo(d.tipo, nome);
+  } else ref = d.escolha;
   h.refProd=ref; h.refTipo=lerRef(ref).tipo; reservarRef(ref);
   if(antiga && antiga!==ref) libertarRefSeSemUso(antiga);
   const encomendar = d.modo==="encomendar";
@@ -2695,6 +2850,7 @@ function confirmarRef(){
   toast(encomendar ? `${h.numero||"Orçamento"} passou a encomenda ${h.encNumero} · produto ${ref}. O orçamento fica guardado por detrás.` : `Referência do produto: ${ref}.`, 5000);
 }
 $("#rfTipo").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b||!dlgR) return; dlgR.tipo=b.dataset.v; dlgR.escolha=refDefault(dlgR.h, dlgR.tipo); renderRef(); });
+$("#rfLista").addEventListener("input", e=>{ if(dlgR && e.target.id==="rfNome") dlgR.nome=e.target.value; });
 $("#rfLista").addEventListener("change", e=>{ if(dlgR && e.target.name==="rfEsc"){ dlgR.escolha=e.target.value; renderRef(); } });
 $("#rfOk").onclick=confirmarRef; $("#rfCancel").onclick=fecharRef; $("#rfX").onclick=fecharRef;
 $("#dlgRef").addEventListener("click", e=>{ if(e.target===$("#dlgRef")) fecharRef(); });
@@ -2722,10 +2878,35 @@ function falhasPorRecuperar(exceto){
   });
   return r;
 }
-// ---- Referência de produto: SCMPROD-00001 (produto), SCMPROTO-00001 (protótipo), SCMSERV-00001 (prestação de serviço) ----
-const REF_TIPOS = {PROD:{pref:"SCMPROD", nome:"produto"}, PROTO:{pref:"SCMPROTO", nome:"protótipo"}, SERV:{pref:"SCMSERV", nome:"serviço"}};
-function formatoRef(t, n){ return REF_TIPOS[t].pref+"-"+String(n).padStart(5,"0"); }
-function lerRef(r){ const m=/^SCM(PROD|PROTO|SERV)-(\d{1,9})$/.exec(String(r||"")); return m ? {tipo:m[1], seq:+m[2]} : null; }
+// ---- Referência de produto, por tipo: SCM-P0001 (produto), SCM-PROT0001 (protótipo), SCM-S0001 (prestação de serviço) ----
+// O mesmo artigo tem sempre a mesma referência; a numeração só avança quando o artigo é diferente.
+const REF_TIPOS = {PROD:{pref:"SCM-P", nome:"produto"}, PROTO:{pref:"SCM-PROT", nome:"protótipo"}, SERV:{pref:"SCM-S", nome:"serviço"}};
+function formatoRef(t, n){ return REF_TIPOS[t].pref+String(n).padStart(4,"0"); }
+function lerRef(r){
+  const t=String(r||""), m=/^SCM-(PROT|P|S)(\d{1,9})$/.exec(t);
+  return m ? {tipo:{P:"PROD",PROT:"PROTO",S:"SERV"}[m[1]], seq:+m[2]} : null;
+}
+const CAE_SUGESTOES = ["Prato","Taça","Tigela","Travessa","Tabuleiro","Copo","Caneca","Chávena","Suporte de copos","Saladeira","Suporte de guardanapos","Suporte de talheres","Organizador de gavetas","Suporte de esponja","Suporte de tampas","Funil","Doseador","Medidor","Suporte de escova de dentes","Saboneteira","Pente","Travessa de cabelo","Mola de cabelo","Porta-canetas","Porta-lápis","Organizador de secretária","Suporte de documentos","Suporte de telemóvel","Suporte de tablet","Suporte de auscultadores","Suporte de monitor","Organizador de cabos","Régua","Esquadro","Pé de móvel","Ponteira","Calço","Nivelador","Espaçador","Puxador","Passa-cabos","Proteção de canto","Estatueta","Figura","Escultura","Miniatura","Vaso","Cachepot","Moldura","Letreiro","Letra 3D","Medalha","Troféu","Porta-chaves","Marcador de mesa","Topo de bolo","Suporte de vassoura","Raspador","Gabarito","Manípulo","Botão","Tampa","Abraçadeira","Clip","Íman decorativo","Pendente","Correia","Forma de sapato"];
+function normArtigo(d){ return String(d||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+const tokensArt = d => normArtigo(d).split(" ").filter(Boolean);
+const palavraIgual = (a,b) => a===b || a+"s"===b || b+"s"===a || a+"es"===b || b+"es"===a;
+function contemSeq(desc, nome){                 // as palavras do nome do artigo aparecem seguidas na descrição (singular ou plural)
+  for(let i=0;i+nome.length<=desc.length;i++){ let ok=true; for(let j=0;j<nome.length;j++){ if(!palavraIgual(desc[i+j],nome[j])){ ok=false; break; } } if(ok) return true; }
+  return false;
+}
+// Catálogo: cada TIPO DE ARTIGO (porta-chaves, copos, …) tem uma referência fixa por tipo (produto, protótipo, serviço)
+function artigosCat(){
+  if(!Array.isArray(S.artigos)) S.artigos=[];
+  S.historico.forEach(h=>{ if(lerRef(h.refProd) && !S.artigos.some(a=>a.ref===h.refProd)) S.artigos.push({ref:h.refProd, nome:String(h.desc||"").trim()||h.refProd}); });
+  return S.artigos;
+}
+function criarArtigo(tipo, nome){ const ref=proximaRef(tipo); artigosCat().push({ref, nome:String(nome||"").trim()||"Artigo"}); reservarRef(ref); return ref; }
+function nomeArtigo(ref){ const a=artigosCat().find(x=>x.ref===ref); return a ? a.nome : ""; }
+function acharArtigo(tipo, desc){
+  const dt=tokensArt(desc); let best=null, bl=0;
+  listaProdutos(tipo).forEach(p=>{ const nt=tokensArt(p.desc); if(nt.length && nt.length>bl && contemSeq(dt,nt)){ best=p; bl=nt.length; } });
+  return best;
+}
 function numRefs(){
   if(!S.numeracao || typeof S.numeracao!=="object") S.numeracao={ano:new Date().getFullYear(),seq:0};
   if(!S.numeracao.ref || typeof S.numeracao.ref!=="object") S.numeracao.ref={PROD:0,PROTO:0,SERV:0};
@@ -2734,36 +2915,37 @@ function numRefs(){
 function proximaRef(t){
   let max=num(numRefs()[t]);
   S.historico.forEach(h=>{ const q=lerRef(h.refProd); if(q && q.tipo===t && q.seq>max) max=q.seq; });
+  (S.artigos||[]).forEach(a=>{ const q=lerRef(a.ref); if(q && q.tipo===t && q.seq>max) max=q.seq; });     // os tipos de artigo guardados mantêm o seu número
   return formatoRef(t, max+1);
 }
 function reservarRef(r){ const q=lerRef(r); if(q){ const n=numRefs(); if(q.seq>num(n[q.tipo])) n[q.tipo]=q.seq; } }
 function libertarRefSeSemUso(r){
   const q=lerRef(r); if(!q || S.historico.some(x=>x.refProd===r)) return;
+  if(Array.isArray(S.artigos)) S.artigos=S.artigos.filter(a=>a.ref!==r);
   const n=numRefs(); if(num(n[q.tipo])===q.seq) n[q.tipo]=q.seq-1;
 }
 function libertarRefH(h){ const r=h.refProd; delete h.refProd; delete h.refTipo; if(r) libertarRefSeSemUso(r); }
 function listaProdutos(t){
-  const m=new Map();
-  S.historico.forEach(h=>{
-    const q=lerRef(h.refProd); if(!q || (t && q.tipo!==t)) return;
-    const o=m.get(h.refProd)||{ref:h.refProd, tipo:q.tipo, seq:q.seq, desc:"", n:0};
-    o.desc=h.desc||o.desc; o.n++; m.set(h.refProd,o);
-  });
-  return [...m.values()].sort((a,b)=>b.seq-a.seq);
+  const cat=artigosCat(), uso=new Map();
+  S.historico.forEach(h=>{ if(!lerRef(h.refProd)) return;
+    const o=uso.get(h.refProd)||{n:0, ultima:""}; o.n++;
+    let iso = ISO_OK.test(h.encomendadoEm||"") ? h.encomendadoEm : ""; if(!iso){ const d=rnDia(h.data); iso = d!==null ? rnISO(d) : ""; }
+    if(iso>o.ultima) o.ultima=iso; uso.set(h.refProd,o); });
+  return cat.map(a=>{ const q=lerRef(a.ref); if(!q || (t && q.tipo!==t)) return null; const u=uso.get(a.ref)||{n:0,ultima:""};
+    return {ref:a.ref, tipo:q.tipo, seq:q.seq, desc:a.nome, n:u.n, ultima:u.ultima}; }).filter(Boolean).sort((a,b)=>a.seq-b.seq);
 }
 function tipoRefDefault(h){ return (h.form && h.form.cenario==="prototipo") ? "PROTO" : "PROD"; }
 function refDefault(h, tipo){
   const q0=lerRef(h.refProd); if(q0 && q0.tipo===tipo) return h.refProd;
   const cad = h.anteriorId ? cadeiaProduto(h.id).find(x=>{ const q=lerRef(x.refProd); return x!==h && q && q.tipo===tipo; }) : null;
   if(cad) return cad.refProd;                                    // repetição: fica com a referência do produto original
-  const alvo=String(h.desc||"").trim().toLowerCase();
-  const ex = alvo ? listaProdutos(tipo).find(p=>String(p.desc||"").trim().toLowerCase()===alvo) : null;
+  const ex = acharArtigo(tipo, h.desc);                           // mesmo tipo de artigo (o nome do artigo aparece na descrição)
   return ex ? ex.ref : "novo";
 }
 function refAuto(h){
   if(lerRef(h.refProd)) return h.refProd;
   const t=h.refTipo && REF_TIPOS[h.refTipo] ? h.refTipo : tipoRefDefault(h), e=refDefault(h,t);
-  h.refProd = e==="novo" ? proximaRef(t) : e; h.refTipo = lerRef(h.refProd).tipo; reservarRef(h.refProd);
+  h.refProd = e==="novo" ? criarArtigo(t, h.desc) : e; h.refTipo = lerRef(h.refProd).tipo; reservarRef(h.refProd);
   return h.refProd;
 }
 // ---- Encomendas: quando o cliente encomenda, o orçamento passa a encomenda (ENC AAAA/001) e o orçamento fica por detrás ----
@@ -3032,13 +3214,14 @@ async function renumerarRefs(){
   if(r==="alt" && podeAnular){
     const u=S.renumRefAnterior, por=new Map(S.historico.map(h=>[h.id,h]));
     u.itens.forEach(it=>{ const h=por.get(it.id); if(h) h.refProd=it.antes; });
-    S.numeracao.ref=JSON.parse(JSON.stringify(u.cont)); delete S.renumRefAnterior;
+    S.numeracao.ref=JSON.parse(JSON.stringify(u.cont)); if(Array.isArray(u.artigos)) S.artigos=u.artigos; delete S.renumRefAnterior;
     save(); renderHis(); toast("Renumeração das referências anulada."); return;
   }
   if(r!=="ok" || !pl.muda.length) return;
   const itens=S.historico.filter(h=>lerRef(h.refProd)).map(h=>({id:h.id, antes:h.refProd, depois:pl.mapa.get(h.refProd)}));
-  S.renumRefAnterior={em:new Date().toISOString(), itens, cont:JSON.parse(JSON.stringify(numRefs()))};
+  S.renumRefAnterior={em:new Date().toISOString(), itens, cont:JSON.parse(JSON.stringify(numRefs())), artigos:JSON.parse(JSON.stringify(artigosCat()))};
   S.historico.forEach(h=>{ const n=pl.mapa.get(h.refProd); if(n) h.refProd=n; });
+  S.artigos.forEach(a=>{ const n=pl.mapa.get(a.ref); if(n) a.ref=n; });
   S.numeracao.ref=Object.assign({PROD:0,PROTO:0,SERV:0}, pl.cont);
   save(); renderHis(); toast(`${pl.muda.length} referência${pl.muda.length!==1?"s":""} renumerada${pl.muda.length!==1?"s":""} por data.`, 5000);
 }
@@ -3188,7 +3371,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
-  {v:"3.0", t:"Falhas contadas em peças (peças falhadas × custo por peça) e diluição do prejuízo no orçamento seguinte; referência por produto ao passar a Encomendado (SCMPROD, SCMPROTO e SCMSERV); desfazer pagamento, produção e encomenda a partir de qualquer estado; gráfico de receitas, falhas e lucro na Faturação; no Produzido as falhas contam-se só em peças (peças falhadas × custo por peça do orçamento), sem placas; botão para renumerar as referências por data; botão «Faturar no FIZ» depois de produzido; falhas só se diluem em orçamentos com quantidade igual ou superior à da encomenda que falhou."},
+  {v:"3.0", t:"Falhas contadas em peças (peças falhadas × custo por peça) e diluição do prejuízo no orçamento seguinte; referência por tipo de produto ao passar a Encomendado (SCM-P0001 produto, SCM-PROT0001 protótipo e SCM-S0001 serviço; o mesmo artigo mantém sempre a mesma referência e a numeração só avança para artigos diferentes); desfazer pagamento, produção e encomenda a partir de qualquer estado; gráfico de receitas, falhas e lucro na Faturação; separador «Referências» só para consulta; nota verde/vermelha na peça a dizer se cabe no CAE 22260; no Produzido as falhas contam-se só em peças (peças falhadas × custo por peça do orçamento), sem placas; botão para renumerar as referências por data; botão «Faturar no FIZ» depois de produzido; falhas só se diluem em orçamentos com quantidade igual ou superior à da encomenda que falhou."},
   {v:"2.9", t:"Histórico público com a foto da peça (miniatura) e opção de a esconder por orçamento."},
   {v:"2.8", t:"Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site, sem carregar ficheiros à mão."},
   {v:"2.7", t:"Sincronização entre dispositivos (Parâmetros): cópia cifrada num repositório privado do GitHub, com deteção de conflitos."},
@@ -3738,7 +3921,7 @@ function renderHis(){
       btn("ghost","data-load",h.id,"Abrir","Abrir o orçamento no separador Orçamento"),
       ehEncomenda(h) ? btn("ghost","data-resumo",h.id,"Resumo","Resumo da encomenda") : "",
       ehEncomenda(h) ? btn("ghost","data-fenc",h.id,"Ficha encomenda","Ficha da encomenda em PDF, com detalhes e sem lucro") : "",
-      ehEncomenda(h) ? btn("ghost","data-ref",h.id,"Referência","Referência do produto (SCMPROD, SCMPROTO ou SCMSERV)") : "",
+      ehEncomenda(h) ? btn("ghost","data-ref",h.id,"Referência","Referência do produto (SCM-P, SCM-PROT ou SCM-S)") : "",
       btn("ghost","data-hcopy",h.id,"Copiar","Copiar o texto deste orçamento"),
       btn("ghost","data-rep",h.id,"Repetir","Nova encomenda igual a esta, ligada a ela (histórico do produto e diluição das falhas)"),
       (h.oferta || h.rejeitado) ? "" : `<button class="btn sm ${h.ofertado?"ofOn":"ofOff"}" data-ofer="${esc(h.id)}" aria-pressed="${!!h.ofertado}"${h.pago?" disabled":""} title="${h.pago?"Já está paga: passa a Não pago para marcar como oferta":(h.ofertado?"É uma oferta: conta para as amortizações, sem cobrança nem lucro. Clica para retirar":"Marcar como oferta: conta para as amortizações, mas não fatura nem dá lucro")}">${h.ofertado?"Oferta ativa":"Oferta"}</button>`,
@@ -3762,7 +3945,7 @@ function renderHis(){
             ? `<div class="hc-num">${esc(h.encNumero)} <span class="hint">· encomenda${h.encomendadoEm?" de "+esc(fmtISO(h.encomendadoEm)):""}</span></div><div class="hint hc-orc">📄 Orçamento ${esc(h.numero||"—")} · ${esc(h.data)}</div>`
             : `<div class="hc-num">${esc(h.numero||"—")} <span class="hint">· ${esc(h.data)}</span></div>`}
           <div class="hc-desc">${esc(h.desc||"—")}</div>
-          ${ehEncomenda(h) ? (h.refProd ? `<div class="hint">🏷 Produto ${esc(h.refProd)}</div>` : `<div class="hint">🏷 sem referência de produto</div>`) : ""}
+          ${ehEncomenda(h) ? (h.refProd ? `<div class="hint">🏷 ${esc(h.refProd)}${nomeArtigo(h.refProd)?" · "+esc(nomeArtigo(h.refProd)):""}</div>` : `<div class="hint">🏷 sem referência de produto</div>`) : ""}
           ${h.form&&h.form.cliente?`<div class="hint">${esc(h.form.cliente)}</div>`:""}
           ${(()=>{ const an=S.historico.find(x=>x.id===h.anteriorId); return an?`<div class="hint">🔁 repete ${esc(an.numero||"")}</div>`:""; })()}
           ${(()=>{ const x=_fpr.get(h.id); return x ? `<div class="hint">⚠ ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · ${x.resta>0.004?"por recuperar "+eur(x.resta):"recuperado"}${x.dil>0.004?" ("+eur(x.dil)+" já diluídos)":""}</div>` : ""; })()}</div></div>
@@ -4788,6 +4971,7 @@ let syncOcupado=false;
 function syncBotoes(on){ syncOcupado=!on; ["syTestar","syAuto","syEnviar","syReceber"].forEach(id=>{ $("#"+id).disabled=!on; }); }
 function aplicarDadosImportados(d){
   S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d);
+  migrarRefs(S);
   save(); fillMatSelect(); fillForm(); pintarLogo();
   $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
   render(); renderMats(); trocarTab("his");
