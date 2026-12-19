@@ -616,6 +616,27 @@ tr.of-row td{background:#FFFBF0}
 .pt-nota b{color:#0B1B33}
 .toast{z-index:100000;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 @media(max-width:640px){.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:92vw;text-align:center}}
+.rf-lista{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.rf-op{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border:1px solid #D9E1EE;border-radius:12px;cursor:pointer;font-size:14px;line-height:1.35}
+.rf-op:hover{border-color:#0362C9}
+.rf-op input{width:auto;margin-top:3px}
+.rf-op.on{border-color:#0362C9;background:#F1F7FF}
+/* Gráfico da faturação */
+.fgraf{position:relative}
+.fgraf svg{display:block;width:100%;height:auto;overflow:visible;max-width:860px}
+.fgraf text{font:600 11px Nunito,system-ui,sans-serif;fill:#5B6B8C}
+.fgraf .fg-hit{fill:transparent;outline:none;cursor:default}
+.fgraf .fg-hit:hover,.fgraf .fg-hit:focus{fill:rgba(3,98,201,.07)}
+.fg-tip{position:absolute;z-index:5;pointer-events:none;background:#fff;border:1px solid #CFE0F5;border-radius:12px;box-shadow:0 6px 18px rgba(10,63,143,.18);padding:8px 11px;font-size:12.5px;min-width:150px}
+.fg-tip b{display:block;margin-bottom:4px;color:#191919}
+.fg-tip .r{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.fg-tip .r span:first-child{display:flex;align-items:center;gap:6px;color:#5B6B8C}
+.fg-tip .r i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.fg-tip .r strong{color:#191919;font-variant-numeric:tabular-nums}
+.fg-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px}
+.fg-leg span{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+.fg-leg i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.fg-leg b{font-variant-numeric:tabular-nums}
 /* Caixa de produção */
 .dlg{position:fixed;inset:0;z-index:90;background:rgba(1,17,42,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .dlg[hidden]{display:none}
@@ -827,7 +848,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <h1 style="color:var(--sheet)"><span class="mk">SCM</span><span>Projects</span><span class="o3d">OrçaPrint<i>3D</i></span></h1>
     <div class="hint" style="margin-top:6px;color:#9BA29A">Orçamentação de impressão 3D pelo custo real de produção</div>
   </div>
-  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v2.9</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
+  <div class="meta"><span id="appVersao" class="ver" title="Versão da aplicação">v3.0</span><span>Creality K2 Combo</span><span>260 × 260 × 260 mm</span><span id="savedFlag">Dados guardados neste dispositivo</span></div>
 </header>
 
 <nav class="tabs noprint" role="tablist">
@@ -967,6 +988,16 @@ table.doc-t + .doc-nota{margin-top:9pt}
           <span class="hint">Por defeito o custo do protótipo. Podes pôr outro valor.</span></div>
       </div>
 
+
+      <div id="wrapFalha" style="margin-top:14px">
+        <div class="f"><label>Diluir falhas de uma encomenda anterior</label>
+          <select data-f="falhaId" id="selFalha"></select>
+          <span class="hint" id="falhaHint"></span></div>
+        <div class="f" id="wrapFalhaValor" hidden style="margin-top:10px;max-width:260px"><label>Valor a diluir (€)</label>
+          <input type="number" min="0" step="0.5" data-f="falhaValor">
+          <span class="hint">Por defeito o que falta recuperar (peças falhadas × custo por peça). Podes pôr outro valor.</span></div>
+      </div>
+
       <div id="wrapRep" style="margin-top:14px">
         <div class="f"><label>Encomenda repetida: ligar ao orçamento anterior do mesmo produto</label>
           <select data-f="anteriorId" id="selAnterior"></select>
@@ -1037,7 +1068,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="foot">
       Margem calculada sobre o preço de venda, não sobre o custo.<br>
       Consumo elétrico e custo de máquina são estimativas até teres medições reais.<br>
-      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 2.9</span>
+      <span id="appVersaoRodape">SCM Projects OrçaPrint3D · versão 3.0</span>
     </div>
   </div>
 </div>
@@ -1221,6 +1252,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div style="height:14px"></div>
     <div class="row">
       <button class="btn ghost" id="btnRenum" title="Ordena o histórico por data e volta a numerar os orçamentos desde o início, reiniciando em cada ano">Renumerar / ordenar por data</button>
+      <button class="btn ghost" id="btnRenumRef" title="Volta a numerar as referências de produto (SCMPROD, SCMPROTO, SCMSERV) por ordem de data">Renumerar referências por data</button>
       <button class="btn ghost" id="btnCsv">Exportar CSV</button>
       <button class="btn ghost" id="btnHistOnline" title="Página pública do histórico, só com estados (sem preços)">Histórico online</button>
     </div>
@@ -1281,6 +1313,14 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="kpis" id="fatKpis"></div>
   </div>
   <div class="card">
+    <p class="eyebrow">Receitas, falhas e lucro</p>
+    <div class="hint" style="margin-bottom:10px" id="fatGrafNota"></div>
+    <div class="fg-leg" id="fatGrafLeg"></div>
+    <div class="fgraf" id="fatGraf"></div>
+    <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Ver em tabela</summary>
+      <div class="tscroll"><table class="his" style="min-width:420px" id="fatGrafTab"></table></div></details>
+  </div>
+  <div class="card">
     <p class="eyebrow">Para onde foi o dinheiro recebido</p>
     <div class="hint" style="margin-bottom:10px">Valores sem IVA e sem envio. Cada euro faturado divide-se entre recuperar o que a encomenda gastou (filamento, máquina, etc.) e o lucro.</div>
     <div id="fatBar"></div>
@@ -1316,30 +1356,15 @@ table.doc-t + .doc-nota{margin-top:9pt}
     </div>
     <div class="dlg-b">
       <div class="dq">
-        <div class="dq-t"><span class="n">1</span>As placas foram produzidas?</div>
-        <div class="seg" id="dpSegProd">
-          <button type="button" data-v="sim" aria-pressed="true">Sim, todas</button>
-          <button type="button" data-v="nao" aria-pressed="false">Não, só algumas</button>
-        </div>
-        <div class="f" id="dpWrapProd" hidden style="margin-top:10px"><label>Quantas placas foram produzidas? <span class="hint">(previstas: <b id="dpN"></b>)</span></label><input type="number" id="dpProd" min="0" step="1"></div>
-      </div>
-      <div class="dq">
-        <div class="dq-t"><span class="n">2</span>Falhou alguma placa inteira ou alguma peça?</div>
+        <div class="dq-t"><span class="n">1</span>Falhou alguma peça?</div>
         <div class="seg" id="dpSegFalha">
           <button type="button" data-v="nao" aria-pressed="true">Não falhou nada</button>
           <button type="button" data-v="sim" aria-pressed="false">Sim, houve falhas</button>
         </div>
         <div id="dpWrapFalha" hidden style="margin-top:10px">
-          <div class="grid2">
-            <div class="f"><label>Placas inteiras que falharam</label><input type="number" id="dpFPlacas" min="0" step="1" value="0"></div>
-            <div class="f"><label>Peças que falharam (soltas)</label><input type="number" id="dpFPecas" min="0" step="1" value="0"></div>
-          </div>
+          <div class="f" style="max-width:260px"><label>Quantas peças falharam?</label><input type="number" id="dpFPecas" min="0" step="1" value="0"></div>
           <div class="f" style="margin-top:8px"><label>O que aconteceu? (opcional)</label><input type="text" id="dpMotivo" maxlength="120" placeholder="Ex.: descolou da base, entupimento, falta de filamento"></div>
         </div>
-      </div>
-      <div class="dq" id="dpQ3" hidden>
-        <div class="dq-t"><span class="n">3</span>Quantas placas foram precisas para substituir as falhas?</div>
-        <div class="f"><input type="number" id="dpRepor" min="0" step="0.25"><span class="hint" id="dpReporHint"></span></div>
       </div>
       <div id="dpRes" class="dp-res"></div>
     </div>
@@ -1352,6 +1377,19 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="dlg-h"><div><div class="dlg-t" id="avTitulo"></div></div></div>
     <div class="dlg-b" id="avCorpo" style="font-size:14.5px;line-height:1.5"></div>
     <div class="dlg-f" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" id="avCancel" type="button" hidden>Cancelar</button><span style="flex:1"></span><button class="btn ghost" id="avAlt" type="button" hidden></button><button class="btn" id="avOk" type="button">OK</button></div>
+  </div>
+</div>
+
+<div id="dlgRef" class="dlg noprint" hidden role="dialog" aria-modal="true" aria-labelledby="rfTitulo">
+  <div class="dlg-box" style="max-width:520px">
+    <div class="dlg-h"><div><div class="dlg-t" id="rfTitulo">Referência do produto</div><div class="hint" id="rfSub"></div></div><button class="btn ghost sm" id="rfX" type="button" aria-label="Fechar">✕</button></div>
+    <div class="dlg-b">
+      <div class="hint" style="margin-bottom:8px">Tipo</div>
+      <div class="seg" id="rfTipo" style="margin-bottom:14px"><button type="button" data-v="PROD">Produto · SCMPROD</button><button type="button" data-v="PROTO">Protótipo · SCMPROTO</button><button type="button" data-v="SERV">Serviço · SCMSERV</button></div>
+      <div class="hint" style="margin-bottom:6px">Escolhe um produto que já existe ou cria uma referência nova</div>
+      <div id="rfLista" class="rf-lista"></div>
+    </div>
+    <div class="dlg-f"><button class="btn ghost" id="rfCancel" type="button">Cancelar</button><button class="btn" id="rfOk" type="button">Confirmar</button></div>
   </div>
 </div>
 
@@ -1491,7 +1529,7 @@ const ROT_MODELACAO = "Modelação (só 1ª encomenda, salvo alterações)";
 // Quando há um modelo comprado, vai numa linha à parte.
 const ROT_COMPRA = "Compra Modelo";
 
-const PROMO_VAZIO = {oferta:false, descTipo:"nenhum", descValor:0, descNome:"", recupId:"", recupValor:0, anteriorId:""};
+const PROMO_VAZIO = {oferta:false, descTipo:"nenhum", descValor:0, descNome:"", recupId:"", recupValor:0, falhaId:"", falhaValor:0, anteriorId:""};
 
 const DEFAULTS = {
   params:{taxa:12,maquinaH:0.30,abrasivoH:0.12,kwh:0.20,wattsImp:120,wattsAquec:900,aquecMin:8,atendimento:12,taxaProjeto:25,minTrocaPlaca:6,gPurga:3,segTroca:25,margemMinDesc:15,
@@ -1500,7 +1538,7 @@ const DEFAULTS = {
   emitente:{nome:"",nif:"",tel:"",email:"",morada:"",prefixo:"ORC"},
   numeracao:{ano:new Date().getFullYear(),seq:0},
   materiais: JSON.parse(JSON.stringify(MATS_INICIAIS)),
-  form:{desc:"",uso:"funcional",mat:"hpb",peso:80,h:4,min:30,qtd:1,porPlaca:1,cores:1,coresMat:[],coresG:[],cenario:"unica",amortizar:0,oferta:false,descTipo:"nenhum",descValor:0,descNome:"",recupId:"",recupValor:0,trocasPlaca:0,purgaG:0,desp:7,nivel:2,
+  form:{desc:"",uso:"funcional",mat:"hpb",peso:80,h:4,min:30,qtd:1,porPlaca:1,cores:1,coresMat:[],coresG:[],cenario:"unica",amortizar:0,oferta:false,descTipo:"nenhum",descValor:0,descNome:"",recupId:"",recupValor:0,falhaId:"",falhaValor:0,trocasPlaca:0,purgaG:0,desp:7,nivel:2,
         risco:"baixo",modelacao:"nenhuma",modelacaoH:0,modeloComprado:0,setup:15,arranque:12,manu:0,acab:0,embalagem:1.2,envio:0,operadora:"ctt-normal",envioManual:false,detalhado:false,margem:35,autoDefaults:true,
         cliente:"",iva:0,validade:30,prazo:5,nota:"",numero:"",fotoId:""},
   portes: JSON.parse(JSON.stringify(PORTES_INICIAIS)),
@@ -1544,6 +1582,8 @@ if(S.form){
   if(S.form.descNome===undefined) S.form.descNome = "";
   if(S.form.recupId===undefined) S.form.recupId = "";
   if(S.form.recupValor===undefined) S.form.recupValor = 0;
+  if(S.form.falhaId===undefined) S.form.falhaId = "";
+  if(S.form.falhaValor===undefined) S.form.falhaValor = 0;
   if(S.form.anteriorId===undefined) S.form.anteriorId = "";
 }
 if(S.params && S.params.modelSimples===undefined){
@@ -1573,7 +1613,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "2.9";
+const APP_VERSAO = "3.0";
 (function(){ const a=document.getElementById("appVersao"), b=document.getElementById("appVersaoRodape");
   if(a) a.textContent="v"+APP_VERSAO; if(b) b.textContent="SCM Projects OrçaPrint3D · versão "+APP_VERSAO; })();
 function save(){
@@ -1606,7 +1646,7 @@ const dec = (n,c=2) => (isFinite(n)?n:0).toLocaleString("pt-PT",{minimumFraction
 const nn = v => Math.max(0, num(v));
 const c2 = v => Math.round((v+Number.EPSILON)*100)/100;           // ao cêntimo
 const baixoC = v => Math.floor(v*100+1e-9)/100;                    // ao cêntimo, para baixo
-const CAMPOS_NN = ["peso","h","min","desp","modelacaoH","modeloComprado","setup","arranque","manu","acab","embalagem","purgaG","trocasPlaca","amortizar","descValor","recupValor","envio","validade","prazo"];
+const CAMPOS_NN = ["peso","h","min","desp","modelacaoH","modeloComprado","setup","arranque","manu","acab","embalagem","purgaG","trocasPlaca","amortizar","descValor","recupValor","falhaValor","envio","validade","prazo"];
 function formSeguro(f){
   const o = Object.assign({}, f);
   CAMPOS_NN.forEach(k=>{ if(k in o) o[k] = nn(o[k]); });
@@ -1763,7 +1803,10 @@ function calc(q){
   const precoEquilibrio= Math.ceil(custo*100-1e-9)/100;
   const precoMinMargem = Math.ceil(custo/(1-mMin/100)*100-1e-9)/100;
   const recupOk = !oferta && !!f.recupId && (S.historico||[]).some(h=>h.id===f.recupId);
-  const recup   = recupOk ? c2(Math.max(0, num(f.recupValor))) : 0;
+  const recupP  = recupOk ? c2(Math.max(0, num(f.recupValor))) : 0;
+  const falhaOk = !oferta && !!f.falhaId && (S.historico||[]).some(h=>h.id===f.falhaId && h.numero!==f.numero && h.producao && num(h.producao.prejuizo)>0.004 && q>=qtdEncomenda(h));
+  const recupF  = falhaOk ? c2(Math.max(0, num(f.falhaValor))) : 0;
+  const recup   = recupP + recupF;                       // reembolsos: não contam como lucro
   const precoVenda = precoTabela - desconto + recup;     // o que o cliente paga, se não for oferta
   const precoFinal = oferta ? 0 : precoVenda;
   const lucro   = precoFinal - recup - custo;            // a recuperação é reembolso, não lucro
@@ -1778,7 +1821,7 @@ function calc(q){
     eurHoraMaquina: horasTotal>0 ? (maquina+energia)/horasTotal : 0,
     eurHoraEnergia: horasTotal>0 ? energia/horasTotal : 0,
     model,modelTotal,modelServ,modelCompra,modelS,modelC,txModel,amortUn,emb,reserva,custo,custoSemModel,
-    preco:precoFinal, precoTabela, precoVenda, desconto, lucroTabela, precoEquilibrio, precoMinMargem, mMin, recup, oferta, lucro, margemEfetiva,
+    preco:precoFinal, precoTabela, precoVenda, desconto, lucroTabela, precoEquilibrio, precoMinMargem, mMin, recup, recupP, recupF, oferta, lucro, margemEfetiva,
   };
 }
 
@@ -1822,10 +1865,11 @@ function ajustesPreco(r){
       const txt = f.descTipo==="eur" ? base : `${base} (${dec(pctEf, Math.abs(pctEf-Math.round(pctEf))<0.05 ? 0 : 1)} %)`;
       L.push({nome: txt, valor:-r.desconto});
     }
-    if(r.recup>0.004){
+    if(r.recupP>0.004){
       const p = (S.historico||[]).find(h=>h.id===f.recupId);
-      L.push({nome:`Protótipo anterior${p&&p.numero?" ("+p.numero+")":""}, diluído`, valor:r.recup});
+      L.push({nome:`Protótipo anterior${p&&p.numero?" ("+p.numero+")":""}, diluído`, valor:r.recupP});
     }
+    if(r.recupF>0.004) L.push({nome:"Custos de produção anteriores, diluídos", valor:r.recupF});
   }
   return L;
 }
@@ -1844,8 +1888,17 @@ function alertas(r){
       out.push(["info","Desconto",`Desconto de ${eur(r.desconto)}: cedes ${dec(cedido,0)} % do lucro e ficas com ${eur(r.lucro)} de lucro (margem ${dec(r.margemEfetiva,1)} %, em vez de ${dec(num(f.margem),0)} %).`]);
   } else if(!r.oferta && f.descTipo==="preco" && num(f.descValor)>0)
     out.push(["info","Preço pretendido",`O preço pretendido (${eur(num(f.descValor))}) não é inferior ao preço de tabela (${eur(r.precoTabela)}), por isso não há desconto.`]);
-  if(r.recup>0.004)
-    out.push(["info","Protótipo",`${eur(r.recup)} do protótipo oferecido diluídos por ${r.q} unidade${r.q>1?"s":""}: +${eur(r.recup/r.q)} em cada. É reembolso, não conta como lucro.`]);
+  if(r.recupP>0.004)
+    out.push(["info","Protótipo",`${eur(r.recupP)} do protótipo oferecido diluídos por ${r.q} unidade${r.q>1?"s":""}: +${eur(r.recupP/r.q)} em cada. É reembolso, não conta como lucro.`]);
+  if(r.recupF>0.004){
+    const it = falhasPorRecuperar(f.numero).find(x=>x.h.id===f.falhaId), n = it ? it.pecas : 0;
+    out.push(["info","Falhas",`${eur(r.recupF)} das falhas de ${it?(it.h.encNumero||it.h.numero||"uma encomenda anterior"):"uma encomenda anterior"}${n>0?` (${n} peça${n!==1?"s":""} falhada${n!==1?"s":""})`:""} diluídos por ${r.q} unidade${r.q>1?"s":""}: +${eur(r.recupF/r.q)} em cada. É reembolso, não conta como lucro.`]);
+    if(it && r.recupF > it.resta+0.005) out.push(["warn","Falhas",`Estás a diluir ${eur(r.recupF)}, mais do que os ${eur(it.resta)} que faltam recuperar desta encomenda.`]);
+  }
+  if(!r.oferta && f.falhaId && r.recupF<=0.004){
+    const it = falhasPorRecuperar(f.numero).find(x=>x.h.id===f.falhaId);
+    if(it && r.q<it.qtd) out.push(["warn","Falhas",`A diluição das falhas de ${it.h.encNumero||it.h.numero||"uma encomenda anterior"} não conta: aquela encomenda tinha ${it.qtd} unidades e este orçamento só tem ${r.q}. Só se diluem falhas em orçamentos com quantidade igual ou superior.`]);
+  }
   if(!r.oferta && f.anteriorId && (num(f.modelacaoH)>0 || num(f.modeloComprado)>0))
     out.push(["warn","Repetição",`Esta encomenda repete uma anterior mas ainda leva modelação (${eur(r.model)}). Se já a cobraste, põe a modelação a 0.`]);
   if(!r.oferta && !f.anteriorId && (f.desc||"").trim().length>2){
@@ -2067,6 +2120,7 @@ function render(){
   const pendR = S.historico.filter(h=>h.oferta && (!h.recuperado || h.id===f.recupId));
   const wRec = document.getElementById("wrapRecup"), wDes = document.getElementById("wrapDesc");
   if(wRec) wRec.hidden = !!f.oferta;
+  const wFa = document.getElementById("wrapFalha"); if(wFa) wFa.hidden = !!f.oferta;
   if(wDes) wDes.hidden = !!f.oferta;
   const ofh = document.getElementById("ofertaHint");
   if(ofh) ofh.textContent = f.oferta
@@ -2086,6 +2140,25 @@ function render(){
   const rcH = document.getElementById("recupHint");
   if(rcH) rcH.textContent = pendR.length===0 ? "Sem protótipos oferecidos por recuperar."
     : (r.recup>0 ? `+ ${eur(r.recup/q)} em cada uma das ${q} unidade${q>1?"s":""}` : "Escolhe um protótipo para diluir o custo nesta encomenda.");
+  // ---- falhas de encomendas anteriores, diluídas pelas peças deste orçamento ----
+  const pendF = falhasPorRecuperar(f.numero).filter(x=>x.resta>0.004 || x.h.id===f.falhaId);
+  const selF = document.getElementById("selFalha");
+  if(selF){
+    const chaveF = q+"#"+pendF.map(x=>x.h.id+":"+x.resta+":"+x.pecas+":"+x.qtd).join("|");
+    if(selF.dataset.chave!==chaveF){
+      selF.dataset.chave = chaveF;
+      selF.innerHTML = `<option value="">— nenhuma —</option>` + pendF.map(x=>
+        `<option value="${esc(x.h.id)}"${q<x.qtd?" disabled":""}>${esc(x.h.encNumero||x.h.numero||"")} · ${esc(x.h.desc||"—")} · ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · por recuperar ${eur(x.resta)}${q<x.qtd?` · precisa de ${x.qtd}+ unidades`:""}</option>`).join("");
+    }
+    if(document.activeElement!==selF) selF.value = (f.falhaId && pendF.some(x=>x.h.id===f.falhaId)) ? f.falhaId : "";
+  }
+  const wFV = document.getElementById("wrapFalhaValor");
+  if(wFV) wFV.hidden = !(f.falhaId && pendF.some(x=>x.h.id===f.falhaId && q>=x.qtd));
+  const faH = document.getElementById("falhaHint");
+  const pendOk = pendF.filter(x=>q>=x.qtd);
+  if(faH) faH.textContent = pendF.length===0 ? "Sem falhas por recuperar."
+    : pendOk.length===0 ? `Só se diluem falhas em orçamentos com quantidade igual ou superior à da encomenda que falhou (mínimo ${Math.min.apply(null,pendF.map(x=>x.qtd))} unidade${Math.min.apply(null,pendF.map(x=>x.qtd))!==1?"s":""}).`
+    : (r.recupF>0 ? `+ ${eur(r.recupF/q)} em cada uma das ${q} unidade${q>1?"s":""}` : "Escolhe uma encomenda com falhas para diluir o prejuízo nesta.");
   // ---- encomenda repetida: ligação ao orçamento anterior e histórico do produto ----
   const selA = document.getElementById("selAnterior");
   if(selA){
@@ -2155,7 +2228,7 @@ function render(){
 
   const segs = [["Material",r.material,"#2438B8"],["Hora Máquina",r.maquina+r.energia,"#0E5B52"],
     ["Mão de obra",r.mo,"#7A9A4E"],["Modelação",r.modelS,"#8A6100"],["Compra Modelo",r.modelC,"#B8527A"],["Embalagem",r.emb,"#9A9E97"],
-    ["Reserva de risco",r.reserva,"#A33427"],["Lucro",Math.max(lucro,0),"#F7F7F3"],["Protótipo anterior",r.recup,"#7B5EA7"]].filter(s=>s[1]>0.0001);
+    ["Reserva de risco",r.reserva,"#A33427"],["Lucro",Math.max(lucro,0),"#F7F7F3"],["Protótipo anterior",r.recupP,"#7B5EA7"],["Falhas anteriores",r.recupF,"#C9792B"]].filter(s=>s[1]>0.0001);
   const tot = segs.reduce((a,s)=>a+s[1],0)||1;
   $("#outBar").innerHTML = segs.map(s=>`<i style="width:${(s[1]/tot*100).toFixed(2)}%;background:${s[2]}" title="${esc(s[0])} ${eur(s[1])}"></i>`).join("");
   $("#outLegend").innerHTML = segs.map(s=>`<div class="lg"><span class="sw" style="background:${s[2]}"></span>${esc(s[0])}<span class="v">${(s[1]/tot*100).toFixed(0)}%</span></div>`).join("");
@@ -2235,6 +2308,11 @@ document.addEventListener("input", e=>{
     S.form[k] = el.type==="checkbox" ? el.checked : el.value;
     // mudar a peça ou o cliente significa outro orçamento: liberta o número
     if((k==="desc"||k==="cliente") && S.form.numero) delete S.form.numero;
+    if(k==="falhaId"){
+      const it = falhasPorRecuperar(S.form.numero).find(x=>x.h.id===el.value);
+      S.form.falhaValor = it ? +it.resta.toFixed(2) : 0;
+      const fv = document.querySelector('[data-f="falhaValor"]'); if(fv) fv.value = S.form.falhaValor;
+    }
     if(k==="recupId"){
       const pr = S.historico.find(h=>h.id===el.value);
       S.form.recupValor = pr ? +num(pr.custoRecuperar).toFixed(2) : 0;
@@ -2377,8 +2455,8 @@ document.getElementById("btnAddOp").onclick = ()=>{
   S.portes.operadoras.push({id:"op"+Date.now(), nome:"Nova transportadora", url:"", escaloes:[{ate:2000,preco:0,est:true}]});
   save(); renderPortes(); render();
 };
-document.getElementById("btnResetPortes").onclick = ()=>{
-  if(!confirm("Repor a tabela inicial de portes? Perdes as correções que fizeste.")) return;
+document.getElementById("btnResetPortes").onclick = async ()=>{
+  if(!(await confirmar("Repor a tabela de portes?", "Perdes as correções que fizeste.", "Repor"))) return;
   S.portes = JSON.parse(JSON.stringify(PORTES_INICIAIS));
   save(); renderPortes(); render();
 };
@@ -2407,8 +2485,8 @@ $("#btnAddMat").onclick = ()=>{
   S.materiais.push({id:"m"+Date.now(), nome:"Novo material", precoRolo:20, pesoRolo:1000, stock:0, tmax:55, exterior:false, abrasivo:false});
   save(); fillMatSelect(); renderMats();
 };
-$("#btnResetMat").onclick = ()=>{
-  if(!confirm("Repor a lista inicial de materiais? O stock atual perde-se.")) return;
+$("#btnResetMat").onclick = async ()=>{
+  if(!(await confirmar("Repor a lista de materiais?", "O stock atual perde-se.", "Repor"))) return;
   S.materiais = JSON.parse(JSON.stringify(MATS_INICIAIS));
   save(); fillMatSelect(); renderMats(); render();
 };
@@ -2451,18 +2529,36 @@ function comOrcamentoDoHistorico(h, fn){
   finally{ S.form=g.form; S.params=g.params; S.materiais=g.materiais; S.portes=g.portes; }
 }
 
+// ---- Desfazer: pago, produzido, em produção e encomendado (um passo de cada vez ou tudo até orçamento) ----
+async function confirmar(titulo, html, okTxt){ return (await pergunta(titulo, html, okTxt||"Sim")) === "ok"; }
+function desfazerProducaoH(h){
+  const rep = h.abatido || gastoPorMaterial(h);     // entradas antigas não guardaram o abate: usa o cálculo
+  Object.keys(rep).forEach(id=>{ const m=S.materiais.find(x=>x.id===id); if(m) m.stock = num(m.stock) + num(rep[id]); });
+  h.produzido=false; delete h.produzidoEm; delete h.abatido; delete h.producao; desmarcarPago(h);
+  if(!h.encomendado && !h.emProducao){ delete h.encNumero; libertarRefH(h); }
+}
+function desfazerEmProducaoH(h){ delete h.emProducao; delete h.emProducaoEm; if(!h.encomendado){ delete h.encNumero; libertarRefH(h); } }
+function desfazerEncomendaH(h){ delete h.encomendado; delete h.encomendadoEm; delete h.encNumero; libertarRefH(h); }
+function passosAteOrcamento(h){
+  const L=[]; if(h.pago) L.push("retira o pagamento da Faturação");
+  if(h.produzido) L.push("desfaz a produção e repõe o material no stock");
+  if(h.emProducao) L.push("retira o estado Em produção");
+  L.push("retira o número de encomenda e a referência do produto"); return L;
+}
 // ---- Produção: placas feitas, falhas, reposição e prejuízo ----
 // Custo de uma placa (média da encomenda): material, máquina com energia e trabalho por placa.
 function infoPlacas(h){
   return comOrcamentoDoHistorico(h, ()=>{
     const q=Math.max(1,Math.round(num(S.form.qtd,1))), r=calc(q), N=Math.max(1,r.placas);
     return {q, N, porPlaca:Math.max(1,r.porPlaca), mat:r.material/N, maq:(r.maquina+r.energia)/N, mo:r.moPlaca/N,
+            custo:r.custo, custoPeca:r.custo/q, matP:r.material/q, maqP:(r.maquina+r.energia)/q, moP:r.mo/q,
             reserva:r.reserva, lucro:r.lucro, oferta:!!r.oferta, preco:r.preco, iva:num(formSeguro(S.form).iva)};
   });
 }
-function prejuizoFalhas(inf, repor){
-  const R=Math.max(0,num(repor)), mat=R*inf.mat, maq=R*inf.maq, mo=R*inf.mo;
-  return {mat, maq, mo, total:mat+maq+mo};
+// Prejuízo das falhas = peças falhadas × custo por peça do orçamento (custo total ÷ unidades, sem lucro).
+function prejuizoFalhas(inf, pecas){
+  const P=Math.max(0,num(pecas)), total=P*inf.custoPeca, mat=P*inf.matP, maq=P*inf.maqP, mo=P*inf.moP;
+  return {mat, maq, mo, outros:Math.max(0,total-mat-maq-mo), total};
 }
 function cobrarMais(inf, pj, q){
   // para ficar com o mesmo lucro, o preço sobe o valor do prejuízo; a reserva de risco já paga parte disso
@@ -2473,56 +2569,48 @@ function cobrarMais(inf, pj, q){
 let dlgP = null;
 function abrirProducao(h, modo){
   const inf = infoPlacas(h), prev = h.producao || {};
-  const sugPrev = Math.round((num(prev.falhouPlacas) + (num(prev.falhouPecas)>0 ? num(prev.falhouPecas)/inf.porPlaca : 0))*100)/100;
-  // só fica "manual" se o valor guardado já não era a sugestão
-  dlgP = {h, modo, inf, reporManual: modo==="editar" && prev.repor!==undefined && Math.abs(num(prev.repor)-sugPrev)>0.004};
+  dlgP = {h, modo, inf};
   $("#dpTitulo").textContent = modo==="editar" ? `Falhas de produção · ${h.numero||""}` : `Produção · ${h.numero||""}`;
   $("#dpSub").textContent = `${h.desc||"Encomenda"} · ${inf.q} un. em ${inf.N} placa${inf.N!==1?"s":""} (${inf.porPlaca} por placa)`;
-  $("#dpN").textContent = inf.N;
-  const prod = prev.produzidas!==undefined ? prev.produzidas : inf.N;
-  const falhou = num(prev.falhouPlacas)>0 || num(prev.falhouPecas)>0 || num(prev.repor)>0;
-  setSegDlg("#dpSegProd", prod===inf.N ? "sim" : "nao");
-  $("#dpProd").value = prod;
+  const pecasPrev = pecasFalhadasDe(h), falhou = pecasPrev>0 || num(prev.repor)>0;
   setSegDlg("#dpSegFalha", falhou ? "sim" : "nao");
-  $("#dpFPlacas").value = num(prev.falhouPlacas); $("#dpFPecas").value = num(prev.falhouPecas);
+  $("#dpFPecas").value = pecasPrev;               // registos antigos em placas passam a peças
   $("#dpMotivo").value = prev.motivo || "";
-  $("#dpRepor").value = prev.repor!==undefined ? prev.repor : 0;
   $("#dpOk").textContent = modo==="editar" ? "Guardar alterações" : "Confirmar produção";
   $("#dlgProd").hidden = false; dpAtualiza(); setTimeout(()=>{ try{ $("#dpOk").focus(); }catch(_){} }, 50);
 }
 function setSegDlg(sel, v){ $$(sel+" button").forEach(b=> b.setAttribute("aria-pressed", String(b.dataset.v===v))); }
 function valSegDlg(sel){ const b=$(sel+' button[aria-pressed="true"]'); return b ? b.dataset.v : ""; }
 function lerProducao(){
-  const d=dlgP, N=d.inf.N, todas = valSegDlg("#dpSegProd")==="sim";
-  const produzidas = todas ? N : Math.max(0, Math.min(N, Math.round(num($("#dpProd").value))));
+  const d=dlgP, N=d.inf.N, ant=d.h.producao;
+  const produzidas = (d.modo==="editar" && ant && ant.produzidas!==undefined) ? Math.max(0, Math.min(N, Math.round(num(ant.produzidas)))) : N;
   const falhou = valSegDlg("#dpSegFalha")==="sim";
-  const fPl = falhou ? Math.max(0, Math.round(num($("#dpFPlacas").value))) : 0;
-  const fPc = falhou ? Math.max(0, Math.round(num($("#dpFPecas").value))) : 0;
-  const sugestao = Math.round((fPl + (fPc>0 ? fPc/d.inf.porPlaca : 0))*100)/100;
-  const repor = falhou ? (d.reporManual ? Math.max(0, num($("#dpRepor").value)) : sugestao) : 0;
-  return {N, produzidas, falhou, fPl, fPc, sugestao, repor, motivo:$("#dpMotivo").value.trim().slice(0,120)};
+  const pecas = falhou ? Math.max(0, Math.round(num($("#dpFPecas").value))) : 0;
+  const repor = pecas/d.inf.porPlaca;          // fração de placa, só para abater o filamento do stock
+  return {N, produzidas, falhou, fPl:0, fPc:pecas, pecas, repor, motivo:$("#dpMotivo").value.trim().slice(0,120)};
 }
 function dpAtualiza(){
   const d=dlgP; if(!d) return;
   const v=lerProducao(), inf=d.inf;
-  $("#dpWrapProd").hidden = valSegDlg("#dpSegProd")==="sim";
   $("#dpWrapFalha").hidden = !v.falhou;
-  $("#dpQ3").hidden = !v.falhou;
-  if(v.falhou && !d.reporManual) $("#dpRepor").value = v.sugestao;
-  $("#dpReporHint").textContent = v.falhou ? ` Sugestão: ${v.sugestao} (${v.fPl} placa${v.fPl!==1?"s":""} inteira${v.fPl!==1?"s":""} + ${v.fPc} peça${v.fPc!==1?"s":""} = ${dec(v.fPc/inf.porPlaca,2)} de placa). Pode ser fração, por exemplo 0,5.` : "";
-  const pj = prejuizoFalhas(inf, v.repor), cm = cobrarMais(inf, pj, inf.q), res = $("#dpRes");
+  const pj = prejuizoFalhas(inf, v.pecas), cm = cobrarMais(inf, pj, inf.q), res = $("#dpRes");
   let html = "", cls = "";
   if(v.produzidas<1){
     html = `<div class="avis">Indica pelo menos 1 placa produzida.</div>`;
-  } else if(!v.falhou || v.repor<=0){
+  } else if(!v.falhou || v.pecas<=0){
     cls = "lp";
-    html = `<b>Sem prejuízo por falhas.</b><div class="hint">${v.falhou?"Indicaste falhas, mas nenhuma placa de reposição, por isso não há custo extra.":"Nada a abater além das placas previstas."}</div>`;
+    html = `<b>Sem prejuízo por falhas.</b><div class="hint">${v.falhou?"Indicaste falhas, mas nenhuma peça, por isso não há custo extra.":"Nada a abater além das placas previstas."}</div>`;
   } else {
     cls = "ln";
     const cobre = inf.reserva - pj.total;
     html = `<div class="hint">Prejuízo das falhas</div><div class="big2">−${eur(pj.total)}</div>
-      <table><tr><td>Filamento gasto em ${dec(v.repor,2)} placa${v.repor!==1?"s":""} de reposição</td><td>${eur(pj.mat)}</td></tr>
+      <table><tr><td>Peças falhadas</td><td><b>${v.pecas}</b> de ${inf.q}</td></tr>
+      <tr><td>Custo por peça do orçamento <span class="hint">(custo total ${eur(inf.custo)} ÷ ${inf.q} un.)</span></td><td>${eur(inf.custoPeca)}</td></tr>
+      <tr><td>Prejuízo = ${v.pecas} × ${eur(inf.custoPeca)}</td><td><b>${eur(pj.total)}</b></td></tr>
+      <tr><td>Filamento</td><td>${eur(pj.mat)}</td></tr>
       <tr><td>Máquina e energia</td><td>${eur(pj.maq)}</td></tr><tr><td>Mão de obra</td><td>${eur(pj.mo)}</td></tr>
+      ${pj.outros>0.004 ? `<tr><td>Outros custos do orçamento <span class="hint">(modelação, embalagem, reserva)</span></td><td>${eur(pj.outros)}</td></tr>` : ""}
+      <tr><td>Preço de venda (sem IVA)</td><td>${inf.oferta ? "Oferta" : eur(inf.preco)}</td></tr>
       <tr><td>Reserva de risco incluída no preço</td><td>${eur(inf.reserva)}</td></tr>
       ${inf.oferta ? "" : `<tr><td>Lucro previsto → lucro real</td><td>${eur(inf.lucro)} → <b>${eur(inf.lucro-pj.total)}</b></td></tr>`}</table>
       <div class="avis">${cobre>=0 ? `A reserva de risco cobre este prejuízo (sobram ${eur(cobre)}).` : `A reserva de risco não chega: ficam ${eur(-cobre)} por cobrir, que saem do teu lucro.`}</div>
@@ -2532,7 +2620,8 @@ function dpAtualiza(){
         <tr><td>Por unidade (${inf.q} un.)</td><td>${eur(cm.total.un)}</td></tr>
         <tr><td>Aumento sobre o preço do orçamento (${eur(inf.preco)})</td><td>+${dec(cm.total.pct,1)} %</td></tr>
         ${inf.reserva>0.004 ? `<tr><td>Descontando a reserva de risco já cobrada</td><td>${cm.resto.sem>0.004?`+${eur(cm.resto.sem)} sem IVA`:"nada a mais"}</td></tr>`:""}</table>
-        <div class="hint">${inf.oferta ? "Encomenda oferecida: não há preço a corrigir." : "Se o cliente aceitar, cobra esta diferença para ficares com o lucro previsto. Se não, o prejuízo sai do teu lucro."}</div></div>`;
+        <div class="hint">${inf.oferta ? "Encomenda oferecida: não há preço a corrigir." : "Se o cliente aceitar, cobra esta diferença para ficares com o lucro previsto. Se não, o prejuízo sai do teu lucro."}</div></div>
+      <div class="avis">Depois de confirmares, este prejuízo pode ser diluído pelas peças de um orçamento seguinte: no orçamento, em «Diluir falhas de uma encomenda anterior».</div>`;
   }
   if(v.produzidas>=1 && v.produzidas<v.N) html += `<div class="avis">Só ${v.produzidas} de ${v.N} placas produzidas: a encomenda fica incompleta e o material abatido é só o dessas placas.</div>`;
   res.className = "dp-res "+cls; res.innerHTML = html;
@@ -2542,7 +2631,7 @@ function fecharProducao(){ $("#dlgProd").hidden = true; dlgP = null; }
 function confirmarProducao(){
   const d=dlgP; if(!d) return;
   const v=lerProducao(); if(v.produzidas<1) return;
-  const h=d.h, inf=d.inf, pj=prejuizoFalhas(inf, v.repor), cm=cobrarMais(inf, pj, inf.q);
+  const h=d.h, inf=d.inf, pj=prejuizoFalhas(inf, v.pecas), cm=cobrarMais(inf, pj, inf.q);
   // repõe o que a produção anterior abateu (ao editar) e abate de novo com os valores certos
   if(d.modo==="editar" && h.abatido)
     Object.keys(h.abatido).forEach(id=>{ const m=S.materiais.find(x=>x.id===id); if(m) m.stock = num(m.stock)+num(h.abatido[id]); });
@@ -2557,7 +2646,8 @@ function confirmarProducao(){
     if(g>antes+0.5) faltas.push(`${Math.round(g-antes)} g de ${m.nome}`);
   });
   h.producao = {placas:inf.N, produzidas:v.produzidas, falhouPlacas:v.fPl, falhouPecas:v.fPc, repor:Math.round(v.repor*100)/100,
-    motivo:v.motivo, prejuizo:Math.round(pj.total*100)/100, mat:Math.round(pj.mat*100)/100, maq:Math.round(pj.maq*100)/100, mo:Math.round(pj.mo*100)/100,
+    pecasFalhadas:v.pecas, custoPeca:Math.round(inf.custoPeca*10000)/10000,
+    motivo:v.motivo, prejuizo:Math.round(pj.total*100)/100, mat:Math.round(pj.mat*100)/100, maq:Math.round(pj.maq*100)/100, mo:Math.round(pj.mo*100)/100, outros:Math.round(pj.outros*100)/100,
     reserva:Math.round(inf.reserva*100)/100, cobrarSem:Math.round(cm.total.sem*100)/100, cobrarCom:Math.round(cm.total.com*100)/100,
     cobrarResto:Math.round(cm.resto.sem*100)/100};
   if(d.modo==="produzir"){
@@ -2568,18 +2658,114 @@ function confirmarProducao(){
   // se já estava paga, a faturação acompanha o prejuízo das falhas
   if(h.pago && h.fat){ h.fat.falhas = h.producao.prejuizo; } else if(!h.pago && (h.oferta||h.ofertado)) fatOferta(h);
   save(); fecharProducao(); renderHis(); render();
-  const msg = (d.modo==="editar" ? "Falhas atualizadas. " : "") + (h.producao.prejuizo>0 ? `Prejuízo das falhas: ${eur(h.producao.prejuizo)}; para compensar, cobrar mais ${eur(h.producao.cobrarSem)} sem IVA. ` : "")
+  const msg = (d.modo==="editar" ? "Falhas atualizadas. " : "") + (h.producao.prejuizo>0 ? `${h.producao.pecasFalhadas} peça${h.producao.pecasFalhadas!==1?"s":""} falhada${h.producao.pecasFalhadas!==1?"s":""}. Prejuízo das falhas: ${eur(h.producao.prejuizo)}; para compensar, cobrar mais ${eur(h.producao.cobrarSem)} sem IVA. ` : "")
             + (partes.length ? `Abatidos: ${partes.join(", ")}.` : "") + (faltas.length ? ` Atenção: o stock não chegava, faltavam ${faltas.join(", ")}.` : "");
   toast(msg, faltas.length||h.producao.prejuizo>0 ? 9000 : 4500);
 }
-$("#dpSegProd").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; setSegDlg("#dpSegProd", b.dataset.v); dpAtualiza(); });
 $("#dpSegFalha").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; setSegDlg("#dpSegFalha", b.dataset.v); dpAtualiza(); });
-["#dpProd","#dpFPlacas","#dpFPecas","#dpMotivo"].forEach(id=> $(id).addEventListener("input", dpAtualiza));
-$("#dpRepor").addEventListener("input", ()=>{ if(dlgP) dlgP.reporManual = true; dpAtualiza(); });
+["#dpFPecas","#dpMotivo"].forEach(id=> $(id).addEventListener("input", dpAtualiza));
+// ---- Diálogo: referência do produto (ao passar a Encomendado, ou depois, para alterar) ----
+let dlgR=null;
+function abrirRef(h, modo){
+  const q=lerRef(h.refProd), tipo = q ? q.tipo : tipoRefDefault(h);
+  dlgR={h, modo, tipo, escolha:refDefault(h,tipo)};
+  $("#rfTitulo").textContent = modo==="encomendar" ? "Passar a encomendado · referência do produto" : "Referência do produto";
+  $("#rfSub").textContent = `${h.numero||"Orçamento"} · ${h.desc||"—"}`;
+  $("#rfOk").textContent = modo==="encomendar" ? "Encomendar" : "Guardar";
+  $("#dlgRef").hidden=false; renderRef();
+}
+function renderRef(){
+  const d=dlgR; if(!d) return;
+  $$("#rfTipo button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.v===d.tipo)));
+  const L=listaProdutos(d.tipo), prox=proximaRef(d.tipo);
+  if(d.escolha!=="novo" && !L.some(p=>p.ref===d.escolha)) d.escolha="novo";
+  const op=(v,corpo)=>`<label class="rf-op${d.escolha===v?" on":""}"><input type="radio" name="rfEsc" value="${esc(v)}"${d.escolha===v?" checked":""}><span>${corpo}</span></label>`;
+  $("#rfLista").innerHTML = op("novo", `<b>Novo ${REF_TIPOS[d.tipo].nome}</b> · ${esc(prox)}`)
+    + L.map(p=>op(p.ref, `<b>${esc(p.ref)}</b> · ${esc(p.desc||"—")} <span class="hint">· ${p.n} ${p.n===1?"orçamento ou encomenda":"orçamentos ou encomendas"}</span>`)).join("");
+}
+function fecharRef(){ $("#dlgRef").hidden=true; dlgR=null; }
+function confirmarRef(){
+  const d=dlgR; if(!d) return; const h=d.h, antiga=h.refProd;
+  const ref = d.escolha==="novo" ? proximaRef(d.tipo) : d.escolha;
+  h.refProd=ref; h.refTipo=lerRef(ref).tipo; reservarRef(ref);
+  if(antiga && antiga!==ref) libertarRefSeSemUso(antiga);
+  const encomendar = d.modo==="encomendar";
+  if(encomendar) marcarEncomendado(h);
+  save(); fecharRef(); renderHis(); render();
+  toast(encomendar ? `${h.numero||"Orçamento"} passou a encomenda ${h.encNumero} · produto ${ref}. O orçamento fica guardado por detrás.` : `Referência do produto: ${ref}.`, 5000);
+}
+$("#rfTipo").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b||!dlgR) return; dlgR.tipo=b.dataset.v; dlgR.escolha=refDefault(dlgR.h, dlgR.tipo); renderRef(); });
+$("#rfLista").addEventListener("change", e=>{ if(dlgR && e.target.name==="rfEsc"){ dlgR.escolha=e.target.value; renderRef(); } });
+$("#rfOk").onclick=confirmarRef; $("#rfCancel").onclick=fecharRef; $("#rfX").onclick=fecharRef;
+$("#dlgRef").addEventListener("click", e=>{ if(e.target===$("#dlgRef")) fecharRef(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && dlgR) fecharRef(); });
 $("#dpOk").onclick = confirmarProducao; $("#dpCancel").onclick = fecharProducao; $("#dpX").onclick = fecharProducao;
 $("#dlgProd").addEventListener("click", e=>{ if(e.target===$("#dlgProd")) fecharProducao(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && dlgP) fecharProducao(); });
 
+// ---- Falhas por recuperar: o prejuízo de uma encomenda pode diluir-se pelas peças de um orçamento seguinte ----
+function pecasFalhadasDe(h){
+  const p=h&&h.producao; if(!p) return 0;
+  if(p.pecasFalhadas!==undefined) return num(p.pecasFalhadas);
+  const pp=Math.max(1,Math.round(num(h.form&&h.form.porPlaca,1)));
+  return Math.round(num(p.falhouPlacas)*pp+num(p.falhouPecas));
+}
+// A diluição das falhas só vale em orçamentos com quantidade igual ou superior à da encomenda que falhou.
+function qtdEncomenda(h){ return Math.max(1, Math.round(num(h && h.form && h.form.qtd, 1))); }
+function falhasPorRecuperar(exceto){
+  const r=[];
+  S.historico.forEach(h=>{
+    const pj=h.producao?num(h.producao.prejuizo):0; if(h.rejeitado || pj<0.005) return;
+    let dil=0;
+    S.historico.forEach(x=>{ if(x!==h && !x.rejeitado && !x.oferta && x.form && x.form.falhaId===h.id && !(exceto && x.numero===exceto) && qtdEncomenda(x)>=qtdEncomenda(h)) dil+=num(x.form.falhaValor); });
+    r.push({h, prejuizo:pj, dil, resta:Math.max(0,Math.round((pj-dil)*100)/100), pecas:pecasFalhadasDe(h), qtd:qtdEncomenda(h)});
+  });
+  return r;
+}
+// ---- Referência de produto: SCMPROD-00001 (produto), SCMPROTO-00001 (protótipo), SCMSERV-00001 (prestação de serviço) ----
+const REF_TIPOS = {PROD:{pref:"SCMPROD", nome:"produto"}, PROTO:{pref:"SCMPROTO", nome:"protótipo"}, SERV:{pref:"SCMSERV", nome:"serviço"}};
+function formatoRef(t, n){ return REF_TIPOS[t].pref+"-"+String(n).padStart(5,"0"); }
+function lerRef(r){ const m=/^SCM(PROD|PROTO|SERV)-(\d{1,9})$/.exec(String(r||"")); return m ? {tipo:m[1], seq:+m[2]} : null; }
+function numRefs(){
+  if(!S.numeracao || typeof S.numeracao!=="object") S.numeracao={ano:new Date().getFullYear(),seq:0};
+  if(!S.numeracao.ref || typeof S.numeracao.ref!=="object") S.numeracao.ref={PROD:0,PROTO:0,SERV:0};
+  return S.numeracao.ref;
+}
+function proximaRef(t){
+  let max=num(numRefs()[t]);
+  S.historico.forEach(h=>{ const q=lerRef(h.refProd); if(q && q.tipo===t && q.seq>max) max=q.seq; });
+  return formatoRef(t, max+1);
+}
+function reservarRef(r){ const q=lerRef(r); if(q){ const n=numRefs(); if(q.seq>num(n[q.tipo])) n[q.tipo]=q.seq; } }
+function libertarRefSeSemUso(r){
+  const q=lerRef(r); if(!q || S.historico.some(x=>x.refProd===r)) return;
+  const n=numRefs(); if(num(n[q.tipo])===q.seq) n[q.tipo]=q.seq-1;
+}
+function libertarRefH(h){ const r=h.refProd; delete h.refProd; delete h.refTipo; if(r) libertarRefSeSemUso(r); }
+function listaProdutos(t){
+  const m=new Map();
+  S.historico.forEach(h=>{
+    const q=lerRef(h.refProd); if(!q || (t && q.tipo!==t)) return;
+    const o=m.get(h.refProd)||{ref:h.refProd, tipo:q.tipo, seq:q.seq, desc:"", n:0};
+    o.desc=h.desc||o.desc; o.n++; m.set(h.refProd,o);
+  });
+  return [...m.values()].sort((a,b)=>b.seq-a.seq);
+}
+function tipoRefDefault(h){ return (h.form && h.form.cenario==="prototipo") ? "PROTO" : "PROD"; }
+function refDefault(h, tipo){
+  const q0=lerRef(h.refProd); if(q0 && q0.tipo===tipo) return h.refProd;
+  const cad = h.anteriorId ? cadeiaProduto(h.id).find(x=>{ const q=lerRef(x.refProd); return x!==h && q && q.tipo===tipo; }) : null;
+  if(cad) return cad.refProd;                                    // repetição: fica com a referência do produto original
+  const alvo=String(h.desc||"").trim().toLowerCase();
+  const ex = alvo ? listaProdutos(tipo).find(p=>String(p.desc||"").trim().toLowerCase()===alvo) : null;
+  return ex ? ex.ref : "novo";
+}
+function refAuto(h){
+  if(lerRef(h.refProd)) return h.refProd;
+  const t=h.refTipo && REF_TIPOS[h.refTipo] ? h.refTipo : tipoRefDefault(h), e=refDefault(h,t);
+  h.refProd = e==="novo" ? proximaRef(t) : e; h.refTipo = lerRef(h.refProd).tipo; reservarRef(h.refProd);
+  return h.refProd;
+}
 // ---- Encomendas: quando o cliente encomenda, o orçamento passa a encomenda (ENC AAAA/001) e o orçamento fica por detrás ----
 function formatoEnc(seq, ano){ return `ENC ${ano}/${String(seq).padStart(3,"0")}`; }
 function seqEnc(n){ const m=/(\d{4})\/(\d+)\s*$/.exec(String(n||"")); return m ? {ano:+m[1], seq:+m[2]} : null; }
@@ -2596,7 +2782,7 @@ function atribuirNumeroEnc(h){
 }
 function marcarEncomendado(h){
   if(!h.encomendado){ h.encomendado=true; h.encomendadoEm=hojeISO(); }
-  atribuirNumeroEnc(h);
+  atribuirNumeroEnc(h); refAuto(h);
 }
 // Orçamentos antigos já em produção ou produzidos passam a ter número de encomenda.
 function garantirEncNumeros(){
@@ -2632,7 +2818,7 @@ function htmlHistProduto(lista, op){
     const pj = h.producao ? num(h.producao.prejuizo) : 0;
     return `<tr class="${op.atualId===h.id?"cur":""}"><td>${esc(h.numero||"—")}${ehEncomenda(h)&&h.encNumero?` <span class="hint">· ${esc(h.encNumero)}</span>`:""}</td><td>${esc(h.data||"")}</td><td class="num">${h.qtd}</td>
       <td class="num">${ehOferta(h)?"Oferta":eur(num(h.preco)/Math.max(1,num(h.qtd,1)))}</td><td>${esc(estadoTxt(h))}</td>
-      <td class="num">${pj>0.004?`<span class="cv-ln">−${eur(pj)}</span>${h.producao.repor?` <span class="hint">(${dec(h.producao.repor,2)} placa${num(h.producao.repor)!==1?"s":""})</span>`:""}`:"—"}</td>
+      <td class="num">${pj>0.004?`<span class="cv-ln">−${eur(pj)}</span>${pecasFalhadasDe(h)>0?` <span class="hint">(${pecasFalhadasDe(h)} peça${pecasFalhadasDe(h)!==1?"s":""})</span>`:""}`:"—"}</td>
 </tr>`; }).join("");
   let novo = "";
   if(op.novo && !(op.atualId && lista.some(h=>h.id===op.atualId)))
@@ -2811,6 +2997,52 @@ function anularRenum(){
   save(); fecharRenum(); renderHis(); fillForm(); render(); toast("Renumeração anulada.");
 }
 $("#btnRenum").onclick = abrirRenum;
+// ---- Renumerar as referências de produto por ordem de data (a mais antiga fica com 00001, em cada tipo) ----
+function planoRefs(){
+  const gr=new Map();
+  S.historico.forEach((h,i)=>{
+    const q=lerRef(h.refProd); if(!q) return;
+    let iso = ISO_OK.test(h.encomendadoEm||"") ? h.encomendadoEm : "";
+    if(!iso){ const d=rnDiaDe(h,"data"); iso = d!==null ? rnISO(d) : "9999-12-31"; }
+    const g=gr.get(h.refProd);
+    if(!g) gr.set(h.refProd,{ref:h.refProd, tipo:q.tipo, seq:q.seq, iso, i, desc:h.desc||"", n:1});
+    else { g.n++; if(iso<g.iso || (iso===g.iso && i<g.i)){ g.iso=iso; g.i=i; g.desc=h.desc||g.desc; } }
+  });
+  const linhas=[], cont={PROD:0,PROTO:0,SERV:0}, mapa=new Map();
+  Object.keys(REF_TIPOS).forEach(t=>{
+    [...gr.values()].filter(g=>g.tipo===t).sort((a,b)=> a.iso<b.iso?-1 : a.iso>b.iso?1 : a.i-b.i || a.seq-b.seq)
+      .forEach((g,k)=>{ const nova=formatoRef(t,k+1); mapa.set(g.ref,nova); cont[t]=k+1; linhas.push({velho:g.ref, novo:nova, iso:g.iso, desc:g.desc, n:g.n}); });
+  });
+  return {mapa, linhas, cont, muda:linhas.filter(l=>l.velho!==l.novo)};
+}
+function renumRefPodeAnular(){
+  const u=S.renumRefAnterior; if(!u || !Array.isArray(u.itens)) return false;
+  const por=new Map(S.historico.map(h=>[h.id,h]));
+  return u.itens.every(it=>{ const h=por.get(it.id); return h && h.refProd===it.depois; });
+}
+async function renumerarRefs(){
+  const pl=planoRefs(), podeAnular=renumRefPodeAnular();
+  if(!pl.linhas.length){ await pergunta("Renumerar referências", "Ainda não há referências de produto. Elas nascem quando um orçamento passa a <b>Encomendado</b>.", "Fechar"); return; }
+  const dtxt=iso=> iso==="9999-12-31" ? "—" : iso.split("-").reverse().join("/");
+  const mostra=pl.muda.slice(0,14).map(l=>`<tr><td>${esc(dtxt(l.iso))}</td><td><span class="ant">${esc(l.velho)}</span> → <b>${esc(l.novo)}</b></td><td>${esc(l.desc||"")}</td></tr>`).join("");
+  const corpo = pl.muda.length
+    ? `As referências ficam por ordem de data (data da encomenda; a mais antiga fica com 00001 em cada tipo). Repetições do mesmo produto mantêm a mesma referência.<br><b>${pl.muda.length}</b> referência${pl.muda.length!==1?"s":""} vão mudar:<table style="width:100%;margin-top:8px;font-size:12px;border-collapse:collapse"><tbody>${mostra}</tbody></table>${pl.muda.length>14?`<div class="hint">…e mais ${pl.muda.length-14}.</div>`:""}`
+    : "As referências já estão por ordem de data. Nada a alterar.";
+  const r = await pergunta("Renumerar referências por data?", corpo, pl.muda.length?"Renumerar":"Fechar", podeAnular?"↩ Anular a última renumeração":undefined);
+  if(r==="alt" && podeAnular){
+    const u=S.renumRefAnterior, por=new Map(S.historico.map(h=>[h.id,h]));
+    u.itens.forEach(it=>{ const h=por.get(it.id); if(h) h.refProd=it.antes; });
+    S.numeracao.ref=JSON.parse(JSON.stringify(u.cont)); delete S.renumRefAnterior;
+    save(); renderHis(); toast("Renumeração das referências anulada."); return;
+  }
+  if(r!=="ok" || !pl.muda.length) return;
+  const itens=S.historico.filter(h=>lerRef(h.refProd)).map(h=>({id:h.id, antes:h.refProd, depois:pl.mapa.get(h.refProd)}));
+  S.renumRefAnterior={em:new Date().toISOString(), itens, cont:JSON.parse(JSON.stringify(numRefs()))};
+  S.historico.forEach(h=>{ const n=pl.mapa.get(h.refProd); if(n) h.refProd=n; });
+  S.numeracao.ref=Object.assign({PROD:0,PROTO:0,SERV:0}, pl.cont);
+  save(); renderHis(); toast(`${pl.muda.length} referência${pl.muda.length!==1?"s":""} renumerada${pl.muda.length!==1?"s":""} por data.`, 5000);
+}
+$("#btnRenumRef").onclick = renumerarRefs;
 ["#rnOrdenar","#rnOrc","#rnEnc","#rnProd"].forEach(id=> $(id).addEventListener("change", rnAtualiza));
 // Confirmação em dois cliques dentro da caixa (os diálogos nativos podem estar bloqueados no navegador)
 let rnArma=null, rnTempo=null;
@@ -2856,7 +3088,7 @@ function abrirResumo(id){
   const an=S.historico.find(x=>x.id===h.anteriorId), nCad=cadeiaProduto(h.id).length;
   const l=(k,v)=>`<div class="rs-l"><span>${esc(k)}</span><b>${v}</b></div>`;
   $("#rsTitulo").textContent = h.encNumero ? `Encomenda ${h.encNumero}` : "Resumo da encomenda";
-  $("#rsSub").textContent = `Orçamento ${h.numero||"—"} · ${h.data||""}`;
+  $("#rsSub").textContent = `Orçamento ${h.numero||"—"} · ${h.data||""}${h.refProd?" · "+h.refProd:""}`;
   const foto = fotoUrl(h.form&&h.form.fotoId);
   $("#rsCorpo").innerHTML = `
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${foto?`<img class="hthumb" src="${foto}" alt="" style="width:64px;height:64px">`:""}
@@ -2875,11 +3107,26 @@ function abrirResumo(id){
 }
 function textoResumo(h){
   const {d, pr, tl}=linhasResumo(h), L=[];
-  L.push(`${h.encNumero?"Encomenda "+h.encNumero:"Resumo"} · orçamento ${h.numero||"—"}`, `${d.desc||"—"}${d.cliente?" · "+d.cliente:""}`, "");
+  L.push(`${h.encNumero?"Encomenda "+h.encNumero:"Resumo"} · orçamento ${h.numero||"—"}${h.refProd?" · produto "+h.refProd:""}`, `${d.desc||"—"}${d.cliente?" · "+d.cliente:""}`, "");
   tl.forEach(t=>L.push(`${t.ok?"✓":"○"} ${t.nome}${t.quando?" · "+t.quando:""}`));
   L.push("", `Peças: ${d.q} · ${d.mat} · ${d.placas} placa${d.placas!==1?"s":""} · ${dec(d.horas,1)} h · ${d.g} g`);
   if(pr) L.push(`Produzidas: ${pr.produzidas} de ${pr.placas} placas${num(pr.prejuizo)>0.004?` · prejuízo por falhas ${eur(pr.prejuizo)}`:""}`);
   L.push(ehOferta(h) ? "Oferta: nada a cobrar" : `Preço ${eur(d.preco)}${d.envio>0?` + envio ${eur(d.envio)}`:""}${d.iva>0?` + IVA ${eur(d.iva)}`:""} = ${eur(d.total)}`);
+  return L.join("\n");
+}
+const FIZ_URL = "https://app.fiz.co/dashboard";
+// Texto para colar no FIZ ao emitir a fatura (o FIZ não aceita dados de fora: copia-se e cola-se).
+function textoFatura(h){
+  const d=dadosResumo(h), q=Math.max(1,d.q), L=[];
+  L.push(`Cliente: ${d.cliente||"—"}`);
+  L.push(`Artigo: ${d.desc||"—"}${h.refProd?" ("+h.refProd+")":""}`);
+  L.push(`Quantidade: ${q}`);
+  L.push(`Preço unitário (sem IVA): ${eur(d.preco/q)}`);
+  if(d.envio>0) L.push(`Portes (sem IVA): ${eur(d.envio)}`);
+  L.push(`IVA: ${d.ivaPct} %`);
+  L.push(`Total sem IVA: ${eur(d.preco+d.envio)}`);
+  L.push(`Total com IVA: ${eur(d.total)}`);
+  L.push(`Referência interna: ${h.encNumero||h.numero||""}${h.encNumero&&h.numero?" · orçamento "+h.numero:""}`);
   return L.join("\n");
 }
 function fecharResumo(){ $("#dlgResumo").hidden = true; }
@@ -2941,6 +3188,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"3.0", t:"Falhas contadas em peças (peças falhadas × custo por peça) e diluição do prejuízo no orçamento seguinte; referência por produto ao passar a Encomendado (SCMPROD, SCMPROTO e SCMSERV); desfazer pagamento, produção e encomenda a partir de qualquer estado; gráfico de receitas, falhas e lucro na Faturação; no Produzido as falhas contam-se só em peças (peças falhadas × custo por peça do orçamento), sem placas; botão para renumerar as referências por data; botão «Faturar no FIZ» depois de produzido; falhas só se diluem em orçamentos com quantidade igual ou superior à da encomenda que falhou."},
   {v:"2.9", t:"Histórico público com a foto da peça (miniatura) e opção de a esconder por orçamento."},
   {v:"2.8", t:"Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site, sem carregar ficheiros à mão."},
   {v:"2.7", t:"Sincronização entre dispositivos (Parâmetros): cópia cifrada num repositório privado do GitHub, com deteção de conflitos."},
@@ -3439,6 +3687,7 @@ function renderHis(){
       b.textContent = ({todos:`Todos (${S.historico.length})`, orc:`Orçamentos (${S.historico.length-nEnc})`, enc:`Encomendas (${nEnc})`})[b.dataset.v]; });
   }
   const btn=(cls,attr,id,txt,tit)=>`<button class="btn sm ${cls}" ${attr}="${esc(id)}"${tit?` title="${esc(tit)}"`:""}>${txt}</button>`;
+  const _fpr = new Map(falhasPorRecuperar().map(x=>[x.h.id,x]));
   const visiveis = S.historico.slice().reverse().filter(h=> filtro==="enc" ? ehEncomenda(h) : filtro==="orc" ? !ehEncomenda(h) : true);
   if(!visiveis.length){ $("#hisBody").innerHTML = `<tr><td class="hint" style="padding:14px 0">${filtro==="enc"?"Ainda não há encomendas: marca um orçamento como Encomendado.":"Sem orçamentos nesta vista."}</td></tr>`; return; }
   $("#hisBody").innerHTML = visiveis.map(h=>{
@@ -3481,13 +3730,15 @@ function renderHis(){
         if(ehOferta(h))
           fluxo += `<i class="ln"></i><span class="step ofr">🎁 Oferta · sem cobrança</span>`;
         else
-          fluxo += `<i class="ln"></i><button class="btn sm ${h.pago?"pagoOn":"pagoOff"}" data-pago="${esc(h.id)}" aria-pressed="${!!h.pago}" title="${h.pago?"Pago. Clica para desativar":"Marcar como pago"}">${h.pago?"✔ Pago":"Não pago"}</button>`;
+          fluxo += `<i class="ln"></i><button class="btn sm ${h.pago?"pagoOn":"pagoOff"}" data-pago="${esc(h.id)}" aria-pressed="${!!h.pago}" title="${h.pago?"Pago. Clica para desativar":"Marcar como pago"}">${h.pago?"✔ Pago":"Não pago"}</button>`
+                 + `<i class="ln"></i><button class="btn sm ghost" data-fiz="${esc(h.id)}" title="Copia os dados da fatura e abre o FIZ">🧾 Faturar no FIZ</button>`;
       }
     }
     const ferr = [
       btn("ghost","data-load",h.id,"Abrir","Abrir o orçamento no separador Orçamento"),
       ehEncomenda(h) ? btn("ghost","data-resumo",h.id,"Resumo","Resumo da encomenda") : "",
       ehEncomenda(h) ? btn("ghost","data-fenc",h.id,"Ficha encomenda","Ficha da encomenda em PDF, com detalhes e sem lucro") : "",
+      ehEncomenda(h) ? btn("ghost","data-ref",h.id,"Referência","Referência do produto (SCMPROD, SCMPROTO ou SCMSERV)") : "",
       btn("ghost","data-hcopy",h.id,"Copiar","Copiar o texto deste orçamento"),
       btn("ghost","data-rep",h.id,"Repetir","Nova encomenda igual a esta, ligada a ela (histórico do produto e diluição das falhas)"),
       (h.oferta || h.rejeitado) ? "" : `<button class="btn sm ${h.ofertado?"ofOn":"ofOff"}" data-ofer="${esc(h.id)}" aria-pressed="${!!h.ofertado}"${h.pago?" disabled":""} title="${h.pago?"Já está paga: passa a Não pago para marcar como oferta":(h.ofertado?"É uma oferta: conta para as amortizações, sem cobrança nem lucro. Clica para retirar":"Marcar como oferta: conta para as amortizações, mas não fatura nem dá lucro")}">${h.ofertado?"Oferta ativa":"Oferta"}</button>`,
@@ -3496,9 +3747,10 @@ function renderHis(){
       h.produzido ? btn("ghost","data-falhas",h.id,"Falhas","Ver ou corrigir as falhas de produção") : ""
     ].join("");
     const perigo = [
-      (!h.produzido && h.emProducao) ? btn("ghost","data-unemp",h.id,h.encomendado?"Voltar a encomendado":"Voltar a orçamento","Retira o estado Em produção") : "",
-      (!h.produzido && !h.emProducao && h.encomendado) ? btn("ghost","data-unenc",h.id,"Voltar a orçamento","Retira o estado Encomendado") : "",
+      h.pago ? btn("ghost","data-unpago",h.id,"Desfazer pagamento","Passa a não pago e retira o registo da Faturação") : "",
       h.produzido ? btn("ghost","data-unprod",h.id,"Desfazer produção","Repõe o stock e retira o pagamento") : "",
+      (!h.produzido && h.emProducao && h.encomendado) ? btn("ghost","data-unemp",h.id,"Voltar a encomendado","Retira o estado Em produção") : "",
+      ehEncomenda(h) ? btn("ghost","data-unenc",h.id,"Voltar a orçamento","Desfaz o que for preciso (pagamento, produção, em produção e encomenda) até voltar a orçamento") : "",
       btn("danger","data-hdel",h.id,"Apagar","Apagar este orçamento")
     ].join("");
     const foto = fotoUrl(h.form&&h.form.fotoId);
@@ -3510,8 +3762,10 @@ function renderHis(){
             ? `<div class="hc-num">${esc(h.encNumero)} <span class="hint">· encomenda${h.encomendadoEm?" de "+esc(fmtISO(h.encomendadoEm)):""}</span></div><div class="hint hc-orc">📄 Orçamento ${esc(h.numero||"—")} · ${esc(h.data)}</div>`
             : `<div class="hc-num">${esc(h.numero||"—")} <span class="hint">· ${esc(h.data)}</span></div>`}
           <div class="hc-desc">${esc(h.desc||"—")}</div>
+          ${ehEncomenda(h) ? (h.refProd ? `<div class="hint">🏷 Produto ${esc(h.refProd)}</div>` : `<div class="hint">🏷 sem referência de produto</div>`) : ""}
           ${h.form&&h.form.cliente?`<div class="hint">${esc(h.form.cliente)}</div>`:""}
-          ${(()=>{ const an=S.historico.find(x=>x.id===h.anteriorId); return an?`<div class="hint">🔁 repete ${esc(an.numero||"")}</div>`:""; })()}</div></div>
+          ${(()=>{ const an=S.historico.find(x=>x.id===h.anteriorId); return an?`<div class="hint">🔁 repete ${esc(an.numero||"")}</div>`:""; })()}
+          ${(()=>{ const x=_fpr.get(h.id); return x ? `<div class="hint">⚠ ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · ${x.resta>0.004?"por recuperar "+eur(x.resta):"recuperado"}${x.dil>0.004?" ("+eur(x.dil)+" já diluídos)":""}</div>` : ""; })()}</div></div>
         <div class="hc-state">${(h.emProducao&&!h.produzido&&!h.rejeitado)?ICONE_PROD:""}${est}${ehOferta(h)?` <span class="badge of">oferta</span>`:""}${pg}${h.producao&&num(h.producao.prejuizo)>0.004?` <span class="badge fal" title="${esc((h.producao.motivo?h.producao.motivo+" · ":"")+"Para compensar: cobrar mais "+eur(h.producao.cobrarSem)+" sem IVA")}">⚠ falhas · −${eur(h.producao.prejuizo)} · cobrar +${eur(h.producao.cobrarSem)}</span>`:""}${h.oferta
           ? `<div class="hint" style="margin-top:4px">${h.recuperado ? "oferta · recuperada em "+esc(h.recuperadoEm||"") : "oferta · por recuperar "+eur(num(h.custoRecuperar))}</div>` : ""}</div>
       </div>
@@ -3538,6 +3792,12 @@ function renderHis(){
     toast(h.ofertado ? `${h.numero||"Orçamento"} marcado como oferta: conta para as amortizações, sem cobrança nem lucro.` : "Oferta retirada.");
   });
   $$("[data-prodhist]").forEach(b=> b.onclick = ()=> abrirProduto(b.dataset.prodhist));
+  $$("[data-fiz]").forEach(b=> b.onclick = ()=>{
+    const h=S.historico.find(x=>x.id===b.dataset.fiz); if(!h || !h.produzido || ehOferta(h)) return;
+    // abre primeiro (os navegadores só deixam abrir páginas logo após o clique) e copia a seguir
+    try{ window.open(FIZ_URL, "_blank", "noopener"); }catch(_){}
+    copiarTexto(textoFatura(h), "Dados da fatura copiados. Cola-os no FIZ.");
+  });
   $$("[data-resumo]").forEach(b=> b.onclick = ()=> abrirResumo(b.dataset.resumo));
   $$("[data-fenc]").forEach(b=> b.onclick = ()=> abrirFichaEnc(b.dataset.fenc, true));
   $$("[data-rep]").forEach(b=> b.onclick = ()=>{
@@ -3575,13 +3835,19 @@ function renderHis(){
   });
   $$("[data-enc]").forEach(b=> b.onclick = ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.enc); if(!h || h.produzido || h.rejeitado || h.emProducao) return;
-    marcarEncomendado(h);
-    save(); renderHis(); render();
-    toast(`${h.numero||"Orçamento"} passou a encomenda ${h.encNumero}. O orçamento fica guardado por detrás.`, 5000);
+    abrirRef(h, "encomendar");                    // escolhe a referência do produto e só depois passa a encomenda
   });
-  $$("[data-unenc]").forEach(b=> b.onclick = ()=>{
-    const h = S.historico.find(x=>x.id===b.dataset.unenc); if(!h || h.produzido || h.emProducao) return;
-    delete h.encomendado; delete h.encomendadoEm; delete h.encNumero; save(); renderHis(); toast("Voltou a orçamento (o número de encomenda foi retirado).");
+  $$("[data-ref]").forEach(b=> b.onclick = ()=>{
+    const h = S.historico.find(x=>x.id===b.dataset.ref); if(h) abrirRef(h, "editar");
+  });
+  $$("[data-unenc]").forEach(b=> b.onclick = async ()=>{
+    const h = S.historico.find(x=>x.id===b.dataset.unenc); if(!h || h.rejeitado) return;
+    const passos = passosAteOrcamento(h);
+    if(passos.length>1 && !(await confirmar("Voltar a orçamento?", `<b>${esc(h.numero||"Esta encomenda")}</b> volta a orçamento. Isto:<ul style="margin:8px 0 0 18px"><li>${passos.map(esc).join("</li><li>")}</li></ul>`, "Voltar a orçamento"))) return;
+    if(h.produzido) desfazerProducaoH(h);
+    if(h.emProducao) desfazerEmProducaoH(h);
+    desfazerEncomendaH(h);
+    save(); renderHis(); render(); toast("Voltou a orçamento"+(passos.length>1?" (tudo o que dependia da encomenda foi desfeito)":" (o número de encomenda e a referência do produto foram retirados)")+".", 5000);
   });
   $$("[data-emprod]").forEach(b=> b.onclick = ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.emprod); if(!h || h.produzido || h.rejeitado) return;
@@ -3595,7 +3861,7 @@ function renderHis(){
   });
   $$("[data-unemp]").forEach(b=> b.onclick = ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.unemp); if(!h || h.produzido) return;
-    delete h.emProducao; delete h.emProducaoEm; if(!h.encomendado) delete h.encNumero; save(); renderHis(); toast(h.encomendado ? "Voltou a encomendado." : "Voltou a orçamento.");
+    desfazerEmProducaoH(h); save(); renderHis(); toast(h.encomendado ? "Voltou a encomendado." : "Voltou a orçamento.");
   });
   $$("[data-prod]").forEach(b=> b.onclick = ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.prod); if(!h) return;
@@ -3605,27 +3871,30 @@ function renderHis(){
     const h = S.historico.find(x=>x.id===b.dataset.falhas); if(!h || !h.produzido) return;
     abrirProducao(h, "editar");
   });
-  $$("[data-unprod]").forEach(b=> b.onclick = ()=>{
+  $$("[data-unprod]").forEach(b=> b.onclick = async ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.unprod); if(!h || !h.produzido) return;
-    if(!confirm(`Desfazer a produção de ${h.numero||"esta encomenda"}?\n\nO material volta ao stock${h.pago?" e o pagamento é retirado da Faturação":""}.`)) return;
-    const rep = h.abatido || gastoPorMaterial(h);     // entradas antigas não guardaram o abate: usa o cálculo
-    Object.keys(rep).forEach(id=>{ const m=S.materiais.find(x=>x.id===id); if(m) m.stock = num(m.stock) + num(rep[id]); });
-    h.produzido=false; delete h.produzidoEm; delete h.abatido; delete h.producao; desmarcarPago(h); if(!h.encomendado && !h.emProducao) delete h.encNumero;
+    if(!(await confirmar("Desfazer a produção?", `<b>${esc(h.numero||"Esta encomenda")}</b> volta a "${h.emProducao?"em produção":"encomendado"}". O material volta ao stock${h.pago?" e o pagamento é retirado da Faturação":""}.`, "Desfazer produção"))) return;
+    desfazerProducaoH(h);
     save(); renderHis(); render(); toast("Produção desfeita. Stock reposto.");
   });
-  $$("[data-pago]").forEach(b=> b.onclick = ()=>{
+  $$("[data-pago]").forEach(b=> b.onclick = async ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.pago); if(!h || !h.produzido || ehOferta(h)) return;
     if(h.pago){
-      if(!confirm(`Passar ${h.numero||"esta encomenda"} a "não pago"?\n\nO registo desta encomenda é retirado da Faturação.`)) return;
+      if(!(await confirmar("Passar a não pago?", `<b>${esc(h.numero||"Esta encomenda")}</b> passa a não pago. O registo é retirado da Faturação.`, "Passar a não pago"))) return;
       desmarcarPago(h); save(); renderHis(); toast("Marcado como não pago.");
     } else {
       marcarPago(h); save(); renderHis();
       toast(`${h.numero||"Encomenda"} paga: ${eur(h.fat.total)} · lucro ${eur(h.fat.lucro)}. Está na Faturação.`, 5000);
     }
   });
-  $$("[data-hdel]").forEach(b=> b.onclick = ()=>{
+  $$("[data-unpago]").forEach(b=> b.onclick = async ()=>{
+    const h = S.historico.find(x=>x.id===b.dataset.unpago); if(!h || !h.pago) return;
+    if(!(await confirmar("Desfazer o pagamento?", `<b>${esc(h.numero||"Esta encomenda")}</b> passa a não pago. O registo é retirado da Faturação.`, "Desfazer pagamento"))) return;
+    desmarcarPago(h); save(); renderHis(); toast("Pagamento desfeito.");
+  });
+  $$("[data-hdel]").forEach(b=> b.onclick = async ()=>{
     const hh = S.historico.find(x=>x.id===b.dataset.hdel);
-    if(hh && hh.pago && !confirm(`${hh.numero||"Esta encomenda"} está paga e consta na Faturação. Apagar remove-a também de lá.\n\nApagar mesmo?`)) return;
+    if(hh && hh.pago && !(await confirmar("Apagar mesmo?", `<b>${esc(hh.numero||"Esta encomenda")}</b> está paga e consta na Faturação. Apagar remove-a também de lá.`, "Apagar"))) return;
     // se este orçamento recuperava um protótipo, o protótipo volta a ficar por recuperar
     if(hh && hh.numero) S.historico.forEach(pp=>{
       if(pp.recuperadoEm===hh.numero){ pp.recuperado=false; delete pp.recuperadoEm; delete pp.recuperadoValor; }
@@ -3644,6 +3913,86 @@ function pagosFiltrados(){
     const d = ISO_OK.test(h.pagoEm||"") ? h.pagoEm : "";
     return (fatFiltro.ano==="todos" || d.slice(0,4)===fatFiltro.ano) && (fatFiltro.mes==="todos" || d.slice(5,7)===fatFiltro.mes);
   }).sort((a,b)=> String(b.pagoEm).localeCompare(String(a.pagoEm)));
+}
+// ---- Gráfico: receitas, falhas e lucro por mês (ou por ano, quando há muitos meses) ----
+const FG_COR = {rec:"#0362C9", falhas:"#E5483A", lucro:"#0E9F6E"};
+function fatGrafDados(){
+  const base = S.historico.filter(h=>h.pago && h.fat && /^\d{4}-\d{2}/.test(h.pagoEm||""));
+  const anoSel = fatFiltro.ano!=="todos";
+  const L = anoSel ? base.filter(h=>h.pagoEm.slice(0,4)===fatFiltro.ano) : base;
+  let porAno=false, chaves=[];
+  if(anoSel){ for(let m=1;m<=12;m++) chaves.push(fatFiltro.ano+"-"+String(m).padStart(2,"0")); }
+  else if(L.length){
+    const ms=L.map(h=>h.pagoEm.slice(0,7)).sort(), a=ms[0], z=ms[ms.length-1];
+    let y=+a.slice(0,4), m=+a.slice(5,7); const yz=+z.slice(0,4), mz=+z.slice(5,7);
+    while(y<yz || (y===yz && m<=mz)){ chaves.push(y+"-"+String(m).padStart(2,"0")); if(++m>12){ m=1; y++; } if(chaves.length>600) break; }
+    if(chaves.length>24){ porAno=true; chaves=Array.from(new Set(chaves.map(k=>k.slice(0,4)))); }
+  }
+  const mapa=new Map(chaves.map(k=>[k,{k, rec:0, falhas:0, lucro:0, n:0}]));
+  L.forEach(h=>{
+    const o=mapa.get(porAno ? h.pagoEm.slice(0,4) : h.pagoEm.slice(0,7)); if(!o) return;
+    const f=h.fat, fl=num(f.falhas);
+    o.rec += num(f.preco)+num(f.envio); o.falhas += fl; o.lucro += num(f.lucro)-fl; o.n++;
+  });
+  const curto = anoSel ? 3 : 0;
+  const linhas=[...mapa.values()].map(o=>{
+    const m=+o.k.slice(5,7);
+    const nome = porAno ? o.k : MESES_PT[m-1].slice(0,3)+(anoSel?"":" "+o.k.slice(2,4));
+    const longo = porAno ? o.k : MESES_PT[m-1]+" de "+o.k.slice(0,4);
+    return Object.assign(o,{nome, longo});
+  });
+  return {linhas, total:{rec:linhas.reduce((a,o)=>a+o.rec,0), falhas:linhas.reduce((a,o)=>a+o.falhas,0), lucro:linhas.reduce((a,o)=>a+o.lucro,0)}, n:L.length, porAno};
+}
+let fgTempo=null;
+window.addEventListener("resize", ()=>{ clearTimeout(fgTempo); fgTempo=setTimeout(()=>{ const t=document.getElementById("tab-fat"); if(t && !t.hidden) renderFatGraf(); }, 150); });
+function fgNice(v){ if(v<=0) return 1; const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }
+function renderFatGraf(){
+  const box=$("#fatGraf"); if(!box) return;
+  const D=fatGrafDados(), T=D.total;
+  $("#fatGrafNota").textContent = D.n ? `Valores sem IVA das encomendas pagas, por ${D.porAno?"ano":"mês"}${fatFiltro.ano!=="todos"?" de "+fatFiltro.ano:""}. Receitas = faturado (com envio); Falhas = prejuízo das falhas; Lucro = já com as falhas descontadas. As ofertas não entram.`
+    : "Ainda não há encomendas pagas para mostrar.";
+  $("#fatGrafLeg").innerHTML = D.n ? [["rec","Receitas",T.rec],["falhas","Falhas",T.falhas],["lucro","Lucro",T.lucro]].map(([k,n,v])=>`<span><i style="background:${FG_COR[k]}"></i>${n} <b>${eur(Math.round(v*100)/100)}</b></span>`).join("") : "";
+  if(!D.n){ box.innerHTML=""; $("#fatGrafTab").innerHTML=""; return; }
+  const W=Math.max(300,Math.min(820,Math.round(box.clientWidth)||720)), H=W<500?240:270, ml=W<500?44:54, mr=6, mt=12, mb=30, pw=W-ml-mr, ph=H-mt-mb, n=D.linhas.length;
+  const maxV=Math.max(1e-9,...D.linhas.map(o=>Math.max(o.rec,o.falhas,o.lucro,0))), minV=Math.min(0,...D.linhas.map(o=>o.lucro));
+  const passo=fgNice(Math.max(maxV,-minV)/4), top=Math.ceil(maxV/passo-1e-9)*passo, bot=minV<0?Math.floor(minV/passo+1e-9)*passo:0;
+  const y=v=>mt+(top-v)/(top-bot)*ph, gw=pw/n, bw=Math.max(3,Math.min(16,(gw-8)/3-2));
+  let g="";
+  for(let v=bot; v<=top+1e-9; v+=passo){
+    g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${Math.abs(v)<1e-9?"#8FA3C4":"#E4ECF7"}" stroke-width="1"/>`
+      + `<text x="${ml-7}" y="${(y(v)+4).toFixed(1)}" text-anchor="end">${Math.round(v).toLocaleString("pt-PT")} €</text>`;
+  }
+  const barra=(x,v,c)=>{ if(Math.abs(v)<0.005) return ""; const y0=y(0), y1=y(v), h=Math.max(1,Math.abs(y1-y0)), yy=Math.min(y0,y1), r=Math.min(3,bw/2,h);
+    return `<rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="${c}"/>`; };
+  const salto = Math.max(1, Math.ceil(n/Math.max(1,Math.floor(pw/42))));
+  D.linhas.forEach((o,i)=>{
+    const cx=ml+gw*(i+.5), x0=cx-(bw*3+4)/2;
+    g+=barra(x0,o.rec,FG_COR.rec)+barra(x0+bw+2,o.falhas,FG_COR.falhas)+barra(x0+2*(bw+2),o.lucro,FG_COR.lucro);
+    if(i%salto===0) g+=`<text x="${cx.toFixed(1)}" y="${H-10}" text-anchor="middle">${o.nome}</text>`;
+    g+=`<rect class="fg-hit" data-i="${i}" tabindex="0" x="${(ml+gw*i).toFixed(1)}" y="${mt}" width="${gw.toFixed(1)}" height="${ph}" rx="6" aria-label="${o.longo}: receitas ${eur(o.rec)}, falhas ${eur(o.falhas)}, lucro ${eur(o.lucro)}"/>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Receitas, falhas e lucro">${g}</svg><div class="fg-tip" id="fgTip" hidden></div>`;
+  // tooltip: um só para as três séries, ao passar o rato, tocar ou focar com o teclado
+  const tip=$("#fgTip");
+  const mostra=(el,ev)=>{
+    const o=D.linhas[+el.dataset.i]; tip.textContent="";
+    const t=document.createElement("b"); t.textContent=o.longo; tip.appendChild(t);
+    [["rec","Receitas",o.rec],["falhas","Falhas",o.falhas],["lucro","Lucro",o.lucro]].forEach(([k,nm,v])=>{
+      const r=document.createElement("div"); r.className="r";
+      const a=document.createElement("span"), ic=document.createElement("i"); ic.style.background=FG_COR[k]; a.appendChild(ic); a.appendChild(document.createTextNode(nm));
+      const b=document.createElement("strong"); b.textContent=eur(Math.round(v*100)/100); r.appendChild(a); r.appendChild(b); tip.appendChild(r); });
+    tip.hidden=false;
+    const cb=box.getBoundingClientRect(), eb=el.getBoundingClientRect();
+    let x=eb.left-cb.left+eb.width/2-tip.offsetWidth/2; x=Math.max(0,Math.min(cb.width-tip.offsetWidth,x));
+    tip.style.left=x+"px"; tip.style.top=Math.max(0,eb.top-cb.top+8)+"px";
+  };
+  box.querySelectorAll(".fg-hit").forEach(el=>{
+    el.addEventListener("pointerenter",e=>mostra(el,e)); el.addEventListener("pointerdown",e=>mostra(el,e)); el.addEventListener("focus",e=>mostra(el,e));
+    el.addEventListener("pointerleave",()=>{ tip.hidden=true; }); el.addEventListener("blur",()=>{ tip.hidden=true; });
+  });
+  $("#fatGrafTab").innerHTML = `<thead><tr><th>${D.porAno?"Ano":"Mês"}</th><th class="num">Receitas</th><th class="num">Falhas</th><th class="num">Lucro</th></tr></thead><tbody>
+    ${D.linhas.map(o=>`<tr><td>${esc(o.longo)}</td><td class="num">${eur(o.rec)}</td><td class="num">${o.falhas>0.004?`<span class="cv-ln">−${eur(o.falhas)}</span>`:"—"}</td><td class="num"><span class="cv-${classeLucro(o.lucro)}">${eur(o.lucro)}</span></td></tr>`).join("")}
+    <tr class="sum"><td>Total</td><td class="num">${eur(T.rec)}</td><td class="num">${T.falhas>0.004?`−${eur(T.falhas)}`:"—"}</td><td class="num">${eur(T.lucro)}</td></tr></tbody>`;
 }
 function renderFat(){
   const todos = S.historico.filter(h=>h.pago && h.fat);
@@ -3683,6 +4032,7 @@ function renderFat(){
     ${O.length?`<div class="kpi"><div class="t">Ofertas 🎁</div><div class="v">${eur(custoOf+falhasOf)}</div><div class="s">${O.length} oferta${O.length!==1?"s":""} · cobrança 0, lucro 0 · custo ${eur(custoOf)}${falhasOf>0.004?" + falhas "+eur(falhasOf):""}</div></div>`:""}
     <div class="kpi am"><div class="t">Por receber</div><div class="v">${eur(totPend)}</div><div class="s">${pend.length} encomenda${pend.length!==1?"s":""} produzida${pend.length!==1?"s":""}, não paga${pend.length!==1?"s":""}</div></div>`;
 
+  renderFatGraf();
   // para onde foi o dinheiro
   const linhas = [
     ["Filamento", "mat", "#0362C9", `${Math.round(somaFat(L,"g"))} g`],
@@ -3692,7 +4042,7 @@ function renderFat(){
     ["Modelação e compra de modelos", "model", "#5B6B8C", ""],
     ["Embalagem", "emb", "#9AA9C4", ""],
     ["Reserva de risco", "res", "#C9D3E6", ""],
-    ["Recuperação de protótipos oferecidos", "recup", "#F2B63C", ""],
+    ["Recuperação de protótipos e falhas anteriores", "recup", "#F2B63C", ""],
   ].map(([n,k,c,d])=>({n,k,c,d,v: somaFat(L,k)}));
   const pos = linhas.filter(x=>x.v>0.004);
   const baseBar = pos.reduce((a,x)=>a+x.v,0) + Math.max(0,falhas) + Math.max(0,lucro);
@@ -3756,9 +4106,9 @@ function renderFat(){
     const h=S.historico.find(x=>x.id===el.dataset.fforma); if(!h) return;
     h.forma = FORMAS_PAG.includes(el.value) ? el.value : ""; save();
   });
-  $$("[data-fanul]").forEach(el=> el.onclick = ()=>{
+  $$("[data-fanul]").forEach(el=> el.onclick = async ()=>{
     const h=S.historico.find(x=>x.id===el.dataset.fanul); if(!h) return;
-    if(!confirm(`Passar ${h.numero||"esta encomenda"} a "não pago"?\n\nO registo é retirado da Faturação.`)) return;
+    if(!(await confirmar("Passar a não pago?", `<b>${esc(h.numero||"Esta encomenda")}</b> passa a não pago. O registo é retirado da Faturação.`, "Passar a não pago"))) return;
     desmarcarPago(h); save(); renderFat(); renderHis(); toast("Marcado como não pago.");
   });
 
@@ -3793,11 +4143,11 @@ function copiarTexto(t, msg){
   const el = document.getElementById(id);
   if(el) el.onclick = ()=>{ S.form.descTipo = "preco"; S.form.descValor = +el.dataset.preco; save(); fillForm(); render(); };
 });
-$("#btnSave").onclick = ()=>{
+$("#btnSave").onclick = async ()=>{
   const q = Math.max(1, Math.round(num(S.form.qtd,1)));
   const r = calc(q);
   if(!r.oferta && r.lucro < -0.005 &&
-     !confirm(`Este orçamento dá prejuízo de ${eur(-r.lucro)} (custo ${eur(r.custo)}, preço ${eur(r.preco)}).\n\nGuardar mesmo assim?`)) return;
+     !(await confirmar("Guardar com prejuízo?", `Este orçamento dá prejuízo de <b>${eur(-r.lucro)}</b> (custo ${eur(r.custo)}, preço ${eur(r.preco)}).`, "Guardar mesmo assim"))) return;
   // Cada orçamento guardado consome um número. O contador vive em S.numeracao,
   // independente do histórico: apagar registos não repõe a contagem.
   // Reabrir um orçamento do histórico reutiliza o número que já tinha.
@@ -4100,15 +4450,14 @@ function docEncomenda(h, op){
     const spec=(k,v)=>`<div><b>${esc(k)}</b>${v}</div>`;
     let prod = spec("Peças encomendadas", q) + spec("Placas previstas", `${r.placas} (${r.porPlaca} peça${r.porPlaca!==1?"s":""} por placa)`);
     if(pr){
-      const fp=num(pr.falhouPlacas), fc=num(pr.falhouPecas);
+      const fc=pecasFalhadasDe(h);
       prod += spec("Placas produzidas", `${pr.produzidas} de ${pr.placas}`)
-        + spec("Falhas", (fp>0||fc>0) ? [fp>0?`${fp} placa${fp!==1?"s":""} inteira${fp!==1?"s":""}`:"", fc>0?`${fc} peça${fc!==1?"s":""}`:""].filter(Boolean).join(" · ") : "nenhuma")
-        + (num(pr.repor)>0 ? spec("Placas de reposição", dec(num(pr.repor),2)) : "")
+        + spec("Peças falhadas", fc>0 ? `${fc} peça${fc!==1?"s":""}` : "nenhuma")
         + (pr.motivo ? spec("Motivo das falhas", esc(pr.motivo)) : "");
     } else prod += spec("Produção", h.emProducao ? "Em produção" : h.produzido ? "Produzido" : "Por iniciar");
     const ctrl = `<div class="noprint" style="margin:0 0 12px;padding:8px 12px;background:#EEF4FC;border-radius:10px;font:600 13px system-ui,sans-serif"><label style="cursor:pointer"><input type="checkbox" id="feCustos"${custos?" checked":""}> Mostrar os custos de produção na ficha</label> <span style="font-weight:400;color:#5B6B85">· o lucro e a margem nunca aparecem</span></div>`;
     return `${ctrl}<div class="doc int">
-      ${cabecalho("FICHA DE ENCOMENDA", [["Orçamento", h.numero||"—"], ["Estado", estadoTxt(h)]], "Encomenda", h.encNumero||h.numero||"—")}
+      ${cabecalho("FICHA DE ENCOMENDA", [["Orçamento", h.numero||"—"], ["Produto", h.refProd||"—"], ["Estado", estadoTxt(h)]], "Encomenda", h.encNumero||h.numero||"—")}
       ${sec("Identificação")}
       <div class="doc-para${fotoUrl(f.fotoId)?" com-foto":""}">
         <div class="lbl">Peça</div><div class="v">${esc(f.desc||"—")}</div>
@@ -4513,8 +4862,8 @@ async function syncExecutar(modo){
     $("#syToken").value=""; $("#syPass").value=""; $("#syLembrar").checked=false; $("#syToken").placeholder="github_pat_…"; syncEstado(); toast("Token e palavra-passe esquecidos neste dispositivo."); };
   syncEstado();
 })();
-$("#btnWipe").onclick = ()=>{
-  if(!confirm("Apagar materiais, parâmetros e histórico? Não há como voltar atrás.")) return;
+$("#btnWipe").onclick = async ()=>{
+  if(!(await confirmar("Apagar tudo?", "Apagar materiais, parâmetros e histórico. <b>Não há como voltar atrás.</b>", "Apagar tudo"))) return;
   S = JSON.parse(JSON.stringify(DEFAULTS));
   save(); fillMatSelect(); fillForm(); pintarLogo();
 $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);

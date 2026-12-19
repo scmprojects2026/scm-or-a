@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 2.9** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-2.9`, `scm-orca-3.0`, ...).
+**Versão atual: 3.0** (aparece no canto do cabeçalho da aplicação). Ao publicar uma versão nova, o número da CACHE em `sw.js` acompanha-a (`scm-orca-3.0`, `scm-orca-3.1`, ...).
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,7 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 ## Histórico de versões
 
+- **3.0** — Falhas contadas em peças e diluídas no orçamento seguinte; referência por produto ao passar a Encomendado (SCMPROD, SCMPROTO, SCMSERV); o diálogo do Produzido deixa de perguntar se as placas foram produzidas. No Produzido as falhas contam-se só em peças: prejuízo = peças falhadas × custo por peça do orçamento (sem placas inteiras nem placas de reposição). Na Faturação há um gráfico mensal de receitas, falhas e lucro. Também: desfazer pagamento, produção e encomenda a partir de qualquer estado; renumerar as referências por data; botão «Faturar no FIZ» depois de produzido; as falhas só se diluem em orçamentos com quantidade igual ou superior à da encomenda que falhou.
 - **2.9** — Histórico público com a foto da peça (miniatura) e opção de a esconder por orçamento. **Atualiza também o historico.html.**
 - **2.8** — Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site.
 - **2.7** — Sincronização entre dispositivos (Parâmetros): cópia cifrada (AES‑GCM) num repositório privado do GitHub, com deteção de conflitos.
