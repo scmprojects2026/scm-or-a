@@ -1284,7 +1284,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
   <div class="card">
     <p class="eyebrow">Estado para clientes · página online</p>
     <div class="hint" style="margin-bottom:12px">Cria uma página (<b>estado.html</b>) onde cada cliente, com o seu código, vê em que estado está o orçamento ou a encomenda e o <b>custo total por peça</b>. Não mostra lucro, material, horas nem custos internos. Só entram os orçamentos e encomendas <b>em curso</b>.</div>
-    <div class="f" style="margin-bottom:10px"><label>Endereço do teu site (GitHub Pages)</label><input id="estUrl" type="url" placeholder="https://o-teu-utilizador.github.io/o-teu-repositorio/"><span class="hint">A app acrescenta estado.html ao endereço.</span></div>
+    <div class="f" style="margin-bottom:10px"><label>Endereço do teu site (GitHub Pages)</label><input id="estUrl" type="url" placeholder="https://o-teu-utilizador.github.io/o-teu-repositorio/"><span class="hint" id="estUrlUsa">A app acrescenta estado.html ao endereço.</span></div>
     <label class="est-sw" style="margin-bottom:12px"><input type="checkbox" id="estConcl"> Incluir também as concluídas e os orçamentos com a validade terminada</label>
     <div class="row"><button class="btn" id="estGerar" type="button">Gerar estado.json</button></div>
     <div class="hint" id="estEstado" style="margin-top:10px"></div>
@@ -2453,8 +2453,8 @@ document.addEventListener("input", e=>{
   if(el.dataset && el.dataset.f!==undefined){
     const k = el.dataset.f;
     S.form[k] = el.type==="checkbox" ? el.checked : el.value;
-    // mudar a peça ou o cliente significa outro orçamento: liberta o número
-    if((k==="desc"||k==="cliente") && S.form.numero) delete S.form.numero;
+    // editar a descrição de um orçamento aberto atualiza esse orçamento (mantém o número); mudar o cliente significa outro orçamento: liberta o número
+    if(k==="cliente" && S.form.numero) delete S.form.numero;
     if(k==="falhaId"){
       const it = falhasPorRecuperar(S.form.numero).find(x=>x.h.id===el.value);
       S.form.falhaValor = it ? +it.resta.toFixed(2) : 0;
@@ -3371,7 +3371,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
-  {v:"3.0", t:"Falhas contadas em peças (peças falhadas × custo por peça) e diluição do prejuízo no orçamento seguinte; referência por tipo de produto ao passar a Encomendado (SCM-P0001 produto, SCM-PROT0001 protótipo e SCM-S0001 serviço; o mesmo artigo mantém sempre a mesma referência e a numeração só avança para artigos diferentes); desfazer pagamento, produção e encomenda a partir de qualquer estado; gráfico de receitas, falhas e lucro na Faturação; separador «Referências» só para consulta; nota verde/vermelha na peça a dizer se cabe no CAE 22260; no Produzido as falhas contam-se só em peças (peças falhadas × custo por peça do orçamento), sem placas; botão para renumerar as referências por data; botão «Faturar no FIZ» depois de produzido; falhas só se diluem em orçamentos com quantidade igual ou superior à da encomenda que falhou."},
+  {v:"3.0", t:"Falhas contadas em peças (peças falhadas × custo por peça) e diluição do prejuízo no orçamento seguinte; referência por tipo de produto ao passar a Encomendado (SCM-P0001 produto, SCM-PROT0001 protótipo e SCM-S0001 serviço; o mesmo artigo mantém sempre a mesma referência e a numeração só avança para artigos diferentes); desfazer pagamento, produção e encomenda a partir de qualquer estado; gráfico de receitas, falhas e lucro na Faturação; separador «Referências» só para consulta; editar a descrição de um orçamento aberto atualiza-o em vez de criar uma cópia; o botão «Copiar link» do histórico público funciona também com o endereço do repositório e sem https://, e tem alternativa para copiar à mão; nota verde/vermelha na peça a dizer se cabe no CAE 22260; no Produzido as falhas contam-se só em peças (peças falhadas × custo por peça do orçamento), sem placas; botão para renumerar as referências por data; botão «Faturar no FIZ» depois de produzido; falhas só se diluem em orçamentos com quantidade igual ou superior à da encomenda que falhou."},
   {v:"2.9", t:"Histórico público com a foto da peça (miniatura) e opção de a esconder por orçamento."},
   {v:"2.8", t:"Publicar no GitHub: botão que envia o estado.json e o historico.json diretamente para o repositório do site, sem carregar ficheiros à mão."},
   {v:"2.7", t:"Sincronização entre dispositivos (Parâmetros): cópia cifrada num repositório privado do GitHub, com deteção de conflitos."},
@@ -3418,8 +3418,17 @@ function dadosPublicos(h){
     desc:h.desc||"", qtd:q, estado, classe, etapas:et, preco:of?0:Math.round(total/q*100)/100, iva, envio, oferta:of,
     validoAte:v!==null ? new Date(v).toLocaleDateString("pt-PT",{timeZone:"UTC"}) : "", expirado:exp};
 }
+// Normaliza o endereço do site: acrescenta https:// e converte o endereço do repositório (github.com/utilizador/repositorio)
+// no endereço da página (utilizador.github.io/repositorio/), que é o que abre no navegador.
+function urlPaginas(bruto){
+  let u=String(bruto||"").trim().split("#")[0].split("?")[0]; if(!u) return "";
+  if(!/^https?:\/\//i.test(u)){ if(!/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)) return ""; u="https://"+u; }
+  const m=/^https?:\/\/(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+)/i.exec(u);
+  if(m){ const us=m[1].toLowerCase(), rep=m[2].replace(/\.git$/i,""); return rep.toLowerCase()===us+".github.io" ? `https://${us}.github.io/` : `https://${us}.github.io/${rep}/`; }
+  return u;
+}
 function linkBase(){
-  let u=(pub().url||"").trim().split("#")[0]; if(!/^https?:\/\//i.test(u)) return "";
+  let u=urlPaginas(pub().url); if(!u) return "";
   u=u.replace(/\/(index|scm-orca)\.html?$/i,"/");
   if(!/\.html?$/i.test(u)) u=u.replace(/\/+$/,"")+"/estado.html";
   return u;
@@ -3436,6 +3445,9 @@ function renderEst(){
   const P=pub(); let mud=false;
   const L=listaEstado(); L.forEach(h=>{ if(!h.codigoCli){ codigoDe(h); mud=true; } }); if(mud) save();
   const u=$("#estUrl"); if(document.activeElement!==u) u.value=P.url||"";
+  { const raw=String(P.url||"").trim(), usado=urlPaginas(raw), el=$("#estUrlUsa");
+    if(el) el.textContent = raw && !usado ? "Este endereço não parece válido. Usa o endereço da página, por exemplo https://o-teu-utilizador.github.io/o-teu-repositorio/."
+      : (usado && usado.replace(/\/+$/,"")!==raw.split("#")[0].split("?")[0].replace(/\/+$/,"") ? `A app vai usar o endereço da página: ${usado}` : "A app acrescenta estado.html ao endereço."); }
   $("#estConcl").checked=!!P.concl;
   const pubN=L.filter(h=>!h.semPublicar).length;
   let st;
@@ -3582,7 +3594,7 @@ async function gerarHistorico(){
 $("#histGerar").onclick = gerarHistorico;
 $("#histPrev").onclick = async ()=>{ $("#epTitulo").textContent="Histórico público"; $("#epSub").textContent="Assim vê quem abre a página historico.html";
   $("#epCorpo").innerHTML=`<div class="hp-lista">${htmlHistPublico(await itensHistPubFoto())}</div>`; $("#dlgEstPrev").hidden=false; };
-$("#histLink").onclick = ()=>{ const l=linkHist(); if(l) copiarTexto(l,"Link copiado."); else toast("Define primeiro o endereço do site."); };
+$("#histLink").onclick = ()=>{ const l=linkHist(); if(l) copiarTexto(l,"Link copiado."); else toast("Define primeiro o endereço do site, no campo «Endereço do teu site» desta aba.", 5000); };
 $("#histTodos").onclick = ()=>{ S.historico.forEach(h=>{ delete h.semHistPub; }); save(); renderHistPub(); };
 $("#histNenhum").onclick = ()=>{ S.historico.forEach(h=>{ h.semHistPub=true; }); save(); renderHistPub(); };
 $("#histLista").addEventListener("change", e=>{
@@ -3600,7 +3612,7 @@ function pubKey(){ return "orcamentador3d.pub"; }
 function puCfg(){ try{ return JSON.parse(localStorage.getItem(pubKey())||"{}") || {}; }catch(_){ return {}; } }
 function puGuardar(c){ try{ localStorage.setItem(pubKey(), JSON.stringify(c)); return true; }catch(_){ return false; } }
 function repoDeUrl(){
-  const m=String(pub().url||"").trim().match(/^https?:\/\/([\w-]+)\.github\.io(?:\/([\w.-]+))?/i);
+  const m=urlPaginas(pub().url).match(/^https?:\/\/([\w-]+)\.github\.io(?:\/([\w.-]+))?/i);
   return m ? m[1]+"/"+(m[2] || m[1]+".github.io") : "";
 }
 function ghApi(c){ const a=c&&c.api; return (a && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(a)) ? a.replace(/\/+$/,"") : "https://api.github.com"; }
@@ -4318,9 +4330,20 @@ $("#btnFatCsv").onclick = ()=>{
   descarregar("scm-orca-faturacao.csv","text/csv;charset=utf-8","\uFEFF"+csv);
 };
 function copiarTexto(t, msg){
-  const fb = ()=>{ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); toast(msg); }catch(_){ toast("Não foi possível copiar."); } ta.remove(); };
-  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>toast(msg), fb); else fb();
+  // 1.º a área de transferência do navegador; 2.º cópia por seleção (telemóveis e páginas sem permissão); 3.º caixa para copiar à mão
+  const manual=()=>{
+    aviso("Copiar manualmente", `<div class="hint">O navegador não deixou copiar sozinho. Toca no texto, seleciona tudo e copia:</div><textarea readonly id="cpManual" rows="3" style="width:100%;margin-top:8px;font-size:15px">${esc(t)}</textarea>`, "Fechar");
+    setTimeout(()=>{ const x=document.getElementById("cpManual"); if(x){ x.focus(); x.select(); try{ x.setSelectionRange(0,t.length); }catch(_){} } }, 80);
+  };
+  const fb = ()=>{
+    let ok=false; const ta=document.createElement("textarea");
+    ta.value=t; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.appendChild(ta); ta.focus(); ta.select(); try{ ta.setSelectionRange(0,t.length); }catch(_){}
+    try{ ok=document.execCommand("copy"); }catch(_){ ok=false; }
+    ta.remove();
+    if(ok) toast(msg); else manual();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){ try{ navigator.clipboard.writeText(t).then(()=>toast(msg), fb); }catch(_){ fb(); } } else fb();
 }
 ["btnPrecoEquil","btnPrecoMin"].forEach(id=>{
   const el = document.getElementById(id);
