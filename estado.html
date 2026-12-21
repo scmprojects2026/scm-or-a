@@ -30,6 +30,7 @@ button.sec{background:transparent;border:1.5px solid #2A4F85;color:#CFE0F8;margi
 #res{margin-top:16px}
 .rodape{margin:22px 2px 0;font-size:12.5px;color:#7F97BB;line-height:1.5}
 .rodape a{color:#9CC4FF}
+.nota-app{margin:26px 2px 6px;padding-top:12px;border-top:1px solid rgba(156,196,255,.22);font-size:10.5px;line-height:1.55;color:#7F97BB}
 </style>
 <style>
 .ec{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0B1B33;background:#fff;border-radius:18px;padding:20px 20px 18px;box-shadow:0 10px 30px rgba(1,17,42,.18);text-align:left}
@@ -62,6 +63,12 @@ button.sec{background:transparent;border:1.5px solid #2A4F85;color:#CFE0F8;margi
 .ec-etapas .n{font-size:14.5px;font-weight:700;color:#8793A8;line-height:24px}
 .ec-etapas li.ok .n{color:#0B1B33}
 .ec-etapas .q{font-size:12.5px;color:#5B6B85;margin-left:6px;font-weight:500}
+.ec-prod{margin-top:14px;padding:12px 14px;border-radius:12px;background:#E7F7FB;border:1px solid #BDE6F0;color:#0B3B4A}
+.ec-prodT{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.ec-prodT span{font-weight:800;font-size:16px;color:#0A7690}
+.ec-bar{height:8px;border-radius:99px;background:#CDEBF3;margin:8px 0;overflow:hidden}
+.ec-bar i{display:block;height:100%;background:linear-gradient(90deg,#1FB5D6,#0A7690);border-radius:99px}
+.ec-prodN{font-size:12.5px;line-height:1.45;color:#25596A}
 .ec-nota{font-size:12.5px;color:#5B6B85;margin-top:14px;padding-top:12px;border-top:1px solid #E3E9F2}
 
 </style>
@@ -82,6 +89,7 @@ button.sec{background:transparent;border:1.5px solid #2A4F85;color:#CFE0F8;margi
   <button id="outro" class="sec" type="button" hidden>Ver outro código</button>
   <div class="rodape" id="rodape"></div>
   <div class="rodape"><a href="historico.html">Ver o histórico de produção da SCM Projects</a></div>
+  <div class="nota-app" id="notaApp">Estas informações foram geradas por uma aplicação de orçamentação e gestão de produção da SCM Projects, idealizada por Sérgio Martins (ENI) e construída pelo Claude IA. Para a produção de peças para impressão 3D, a SCM Projects - Engineering &amp; 3D Printing é uma Empresa em nome individual (ENI), atualmente limitada a uma máquina FDM de impressão 3D (1 placa), com as seguintes características: Creality K2 Combo, com dimensões de trabalho máximas de 260 mm × 260 mm × 260 mm.</div>
 </main>
 <script>
 // ---- Estado para clientes: cifra, leitura e cartão (partilhado entre a app e estado.html) ----
@@ -120,6 +128,8 @@ function htmlEstadoCliente(o){
   const eur = n => (isFinite(n)?n:0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
   const et = o.etapas||[]; let atual=-1; et.forEach((e,i)=>{ if(e.ok) atual=i; });
   const cls = o.classe||"enc";
+  const pl=o.placas, tP=pl?Math.max(1,Math.min(999,Math.floor(Number(pl.total)||1))):0, nP=pl?Math.max(0,Math.min(tP,Math.floor(Number(pl.feitas)||0))):0;
+  const notaProd = (pl && o.classe==="prod") ? `<div class="ec-prod"><div class="ec-prodT"><b>Placas produzidas</b><span>${nP}/${tP} placa${tP!==1?"s":""}</span></div><div class="ec-bar"><i style="width:${Math.round(nP/tP*100)}%"></i></div><div class="ec-prodN">Neste momento só existe uma placa disponível para produção, por isso as placas são feitas uma de cada vez e o tempo de conclusão da encomenda pode variar.</div></div>` : "";
   const notas = [];
   if(!o.oferta){ notas.push(o.iva>0 ? "IVA incluído" : "sem IVA"); if(o.envio) notas.push("envio incluído"); }
   const preco = o.oferta
@@ -132,6 +142,7 @@ function htmlEstadoCliente(o){
       <span class="ec-badge ${ecEsc(cls)}">${ecEsc(o.estado)}</span></div>
     <div class="ec-preco"><div class="t">Custo total</div>${preco}</div>
     <ol class="ec-etapas">${et.map((e,i)=>`<li class="${e.ok?"ok":""}${i===atual?" agora":""}"><span class="ec-dot">${e.ok?"✓":""}</span><span class="n">${ecEsc(e.n)}${e.q?`<span class="q">${ecEsc(e.q)}</span>`:""}</span></li>`).join("")}</ol>
+    ${notaProd}
     ${o.validoAte?`<div class="ec-nota">${o.expirado?"A validade deste orçamento terminou a":"Orçamento válido até"} ${ecEsc(o.validoAte)}.</div>`:""}
   </div>`;
 }

@@ -27,6 +27,7 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
 #msg{margin:10px 2px;font-size:14px;color:#A9BCD8;min-height:20px}
 .rodape{margin:22px 2px 0;font-size:12.5px;color:#7F97BB;line-height:1.6}
 .rodape a{color:#9CC4FF}
+.nota-app{margin:26px 2px 6px;padding-top:12px;border-top:1px solid rgba(156,196,255,.22);font-size:10.5px;line-height:1.55;color:#7F97BB}
 @media(max-width:420px){.kp{grid-template-columns:repeat(2,1fr)}}
 </style>
 <style>
@@ -62,6 +63,12 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
 .hp-desc{font-size:14.5px;font-weight:600;margin-top:5px;word-break:break-word}
 .hp-meta{font-size:12.5px;color:#5B6B85;margin-top:2px}
 .hp-st{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.hp-prod{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(31,181,214,.12);border:1px solid #BDE6F0;color:#0B3B4A}
+.hp-prodT{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.hp-prodT span{font-weight:800;font-size:14.5px;color:#0A7690}
+.hp-bar{height:7px;border-radius:99px;background:#CDEBF3;margin:7px 0;overflow:hidden}
+.hp-bar i{display:block;height:100%;background:linear-gradient(90deg,#1FB5D6,#0A7690);border-radius:99px}
+.hp-prodN{font-size:12px;line-height:1.45;color:#25596A}
 .hp-badge{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#E3EEFB;color:#0A4FA3;white-space:nowrap}
 .hp-badge.orc{background:#FFF1D6;color:#8A6100}
 .hp-badge.enc{background:#E8ECFF;color:#2B3E9E}
@@ -76,6 +83,7 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
 .hp-flow li.ok::after{animation:hpLinha .6s ease forwards;animation-delay:calc(var(--i)*.22s + .2s)}
 .hp-dot{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 auto 5px;border-radius:50%;background:#fff;border:2px solid #C3CFE2;color:#fff;font-size:12px;font-weight:800}
 .hp-flow li.ok{color:#0B1B33}
+@media(max-width:520px){.hp-flow li{font-size:9.5px;letter-spacing:-.01em}.hp-flow li .q{font-size:9px}}
 .hp-flow li.ok .hp-dot{background:#0362C9;border-color:#0362C9}
 .hp-card.prod .hp-flow li.agora .hp-dot{background:#1FB5D6;border-color:#1FB5D6;animation:hpHalo 1.8s ease-out infinite}
 .hp-card.pronto .hp-flow li.agora .hp-dot{background:#17A05A;border-color:#17A05A}
@@ -100,6 +108,7 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
   <div id="msg" role="status">A carregar…</div>
   <div class="hp-lista" id="lista"></div>
   <div class="rodape" id="rodape"></div>
+  <div class="nota-app" id="notaApp">Estas informações foram geradas por uma aplicação de orçamentação e gestão de produção da SCM Projects, idealizada por Sérgio Martins (ENI) e construída pelo Claude IA. Para a produção de peças para impressão 3D, a SCM Projects - Engineering &amp; 3D Printing é uma Empresa em nome individual (ENI), atualmente limitada a uma máquina FDM de impressão 3D (1 placa), com as seguintes características: Creality K2 Combo, com dimensões de trabalho máximas de 260 mm × 260 mm × 260 mm.</div>
 </main>
 <script>
 // ---- Histórico público: cartões só com referência, peça, quantidade e estado (sem preços nem botões) ----
@@ -118,11 +127,14 @@ function htmlHistPublico(itens){
   if(!itens || !itens.length) return `<div class="hp-vazio">Ainda não há encomendas para mostrar.</div>`;
   return itens.map((o,n)=>{
     const et=o.etapas||[]; let atual=-1; et.forEach((e,i)=>{ if(e.ok) atual=i; });
+    const pl=o.placas, tP=pl?Math.max(1,Math.min(999,Math.floor(Number(pl.total)||1))):0, nP=pl?Math.max(0,Math.min(tP,Math.floor(Number(pl.feitas)||0))):0;
+  const notaProd = (pl && o.classe==="prod") ? `<div class="hp-prod"><div class="hp-prodT"><b>Placas produzidas</b><span>${nP}/${tP} placa${tP!==1?"s":""}</span></div><div class="hp-bar"><i style="width:${Math.round(nP/tP*100)}%"></i></div><div class="hp-prodN">Neste momento só existe uma placa disponível para produção, por isso as placas são feitas uma de cada vez e o tempo de conclusão da encomenda pode variar.</div></div>` : "";
     return `<article class="hp-card ${hpEsc(o.classe)}" data-c="${hpEsc(o.classe)}" style="--n:${Math.min(n,14)}">
       <div class="hp-top">${hpFoto(o.foto)}<div class="hp-id"><div class="hp-ref">${hpEsc(o.ref||"—")}</div>${o.orc?`<div class="hp-orc">Orçamento ${hpEsc(o.orc)}</div>`:""}
         <div class="hp-desc">${hpEsc(o.desc||"—")}</div><div class="hp-meta">${hpEsc(o.qtd)} un.${o.data?" · "+hpEsc(o.data):""}</div></div>
         <div class="hp-st">${o.classe==="prod"?HP_ICONE:""}<span class="hp-badge ${hpEsc(o.classe)}">${hpEsc(o.estado)}</span></div></div>
       <ol class="hp-flow">${et.map((e,i)=>`<li class="${e.ok?"ok":""}${i===atual?" agora":""}" style="--i:${i}"><span class="hp-dot">${e.ok?"✓":""}</span>${hpEsc(e.n)}${e.q?`<span class="q">${hpEsc(e.q)}</span>`:""}</li>`).join("")}</ol>
+      ${notaProd}
     </article>`; }).join("");
 }
 
