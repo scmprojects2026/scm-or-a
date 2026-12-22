@@ -54,6 +54,7 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
 .hp-card.prod{border-left-color:#1FB5D6;background:linear-gradient(135deg,#fff,#EAF8FC)}
 .hp-card.prod::before{content:"";position:absolute;left:0;top:0;height:3px;width:40%;background:linear-gradient(90deg,transparent,#1FB5D6,#6FB4FF,transparent);animation:hpFaixa 2.4s ease-in-out infinite}
 .hp-card.pronto{border-left-color:#17A05A}
+.hp-card.emb{border-left-color:#7B5BE0}
 .hp-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .hp-foto{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#EEF3FA;border:1px solid #D9E1EE}
 .hp-foto img{display:block;width:100%;height:100%;object-fit:cover}
@@ -75,6 +76,7 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
 .hp-badge.prod{background:#E0F6FB;color:#0A6479}
 .hp-badge.prod::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#1FB5D6;margin-right:6px;animation:hpPulsa 1.4s ease-in-out infinite}
 .hp-badge.pronto{background:#DDF3E4;color:#17703A}
+.hp-badge.emb{background:#ECE6FB;color:#5A3DB0}
 .hp-flow{list-style:none;display:flex;margin:14px 0 0;padding:0}
 .hp-flow li{flex:1;text-align:center;position:relative;font-size:11.5px;font-weight:700;color:#8793A8;line-height:1.25}
 .hp-flow li::before,.hp-flow li::after{content:"";position:absolute;top:11px;left:-50%;width:100%;height:3px;background:#D9E1EE}
@@ -87,6 +89,7 @@ p.sub{margin:0 0 16px;color:#A9BCD8;font-size:14.5px;line-height:1.45}
 .hp-flow li.ok .hp-dot{background:#0362C9;border-color:#0362C9}
 .hp-card.prod .hp-flow li.agora .hp-dot{background:#1FB5D6;border-color:#1FB5D6;animation:hpHalo 1.8s ease-out infinite}
 .hp-card.pronto .hp-flow li.agora .hp-dot{background:#17A05A;border-color:#17A05A}
+.hp-card.emb .hp-flow li.agora .hp-dot{background:#7B5BE0;border-color:#7B5BE0}
 .hp-flow .q{display:block;font-weight:500;font-size:10.5px;color:#5B6B85}
 .hp-vazio{padding:22px;text-align:center;color:#A9BCD8;font-size:14px}
 @keyframes hpEntra{from{opacity:0;transform:translateY(12px)}}
@@ -141,7 +144,7 @@ function htmlHistPublico(itens){
 (function(){
   const $=s=>document.querySelector(s);
   let itens=[], filtro="todos";
-  const GR=[["todos","Todos"],["orc","Orçamentos"],["enc","Encomendados"],["prod","Em produção"],["pronto","Produzidos"]];
+  const GR=[["todos","Todos"],["orc","Orçamentos"],["enc","Encomendados"],["prod","Em produção"],["pronto","Produzidos"],["emb","Embalados"]];
   function pinta(){
     const v=filtro==="todos"?itens:itens.filter(o=>o.classe===filtro);
     $("#lista").innerHTML=htmlHistPublico(v);
