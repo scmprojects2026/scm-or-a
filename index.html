@@ -433,7 +433,7 @@ table.his-cards tr.hcard.st-rej{border-left-color:#E5483A;background:linear-grad
 .hc-grp{display:flex;gap:6px;flex-wrap:wrap}
 .hc-sep{padding-left:14px;border-left:1.5px solid #DCE8F7}
 [data-load]::before{content:"📂  "}[data-hcopy]::before{content:"📋  "}[data-ficha]::before{content:"📄  "}
-#btnRenum::before{content:"🔢  "}[data-prod]::before{content:"✅  "}[data-falhas]::before{content:"⚠️  "}[data-emprod]::before{content:"🖨️  "}[data-unemp]::before{content:"↩  "}[data-unprod]::before{content:"↩  "}[data-hdel]::before{content:"🗑️  "}
+#btnRenum::before{content:"🔢  "}[data-prod]::before{content:"✅  "}[data-falhas]::before{content:"⚠️  "}[data-emprod]::before{content:"🖨️  "}[data-unemp]::before{content:"↩  "}[data-unprod]::before{content:"↩  "}[data-proc]::before{content:"🧩  "}[data-hdel]::before{content:"🗑️  "}
 @media(max-width:640px){
   .hc-nums{grid-template-columns:1fr 1fr}
   .hc-state{align-items:flex-start;text-align:left}
@@ -844,6 +844,11 @@ body.na-ini #barraMovel{display:none!important}
 .sg-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px}
 .sg-opt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.4;cursor:pointer;text-align:left}
 .sg-opt input{width:auto;flex:none;margin-top:3px}
+.sg-lt{width:100%;border-collapse:collapse;margin-top:4px;font-size:12px}.sg-lt td{padding:3px 6px 3px 0;border-bottom:1px solid #E3EAF5;vertical-align:top}.sg-lote{font-weight:600;color:#0B5FD0;font-size:12px}
+.alvo-falta{outline:3px solid #E0A100;outline-offset:2px;background:#FFF3D6!important;border-radius:10px;animation:alvoPulsa 1s ease-in-out 3}
+@keyframes alvoPulsa{50%{box-shadow:0 0 0 6px rgba(224,161,0,.35)}}
+a.vai{color:#0B5FD0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}a.vai:hover{color:#06357E}a.vai::after{content:" ›";font-weight:700}
+.sg-falta li a.vai{color:inherit}
 .sg-item{border:1px solid #E4EDF9;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#FBFDFF}
 .sg-item .top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
 .sg-item textarea,.sg-item input,.sg-item select{width:100%}
@@ -1096,6 +1101,26 @@ table.doc-t + .doc-nota{margin-top:9pt}
 #barraMovel .btn{margin-left:auto;padding:9px 12px;font-size:11px;flex:none}
 @media(max-width:640px){#barraMovel{display:flex}}
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* Processos de fabrico */
+.pr-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:10px}
+.pr-flow{display:flex;flex-direction:column;gap:2px;margin:8px 0}
+.pr-et{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr) auto minmax(0,.9fr);gap:8px;align-items:center;border:1px solid #DCE8F7;border-radius:14px;background:#fff;padding:10px}
+.pr-in{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pr-chip{display:block;border:1px solid #C9DAF2;background:#F3F8FF;border-radius:10px;padding:6px 9px;font-size:13px;overflow-wrap:anywhere}
+.pr-chip small{display:block;color:#5A6B85;font-size:11.5px;line-height:1.35}
+.pr-chip.fil{background:#EAF6EE;border-color:#BFE0CB}.pr-chip.emb{background:#FFF1DA;border-color:#EBCF9F}.pr-chip.compra{background:#FDECEC;border-color:#EDC3C3}.pr-chip.mat{background:#EEF0F4;border-color:#CFD5DF}.pr-chip.ant{background:#F0EBFA;border-color:#D3C6EC}
+.pr-seta{font-size:20px;color:#0B63CE;text-align:center;pointer-events:none}
+.pr-proc{text-align:center;border:2px solid #0B63CE;border-radius:12px;padding:8px;background:#F8FBFF;min-width:0}
+.pr-proc b{display:block;font-size:15px;overflow-wrap:anywhere}.pr-proc small{display:block;color:#5A6B85}
+.pr-bt{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px}.pr-bt .btn{margin:0}
+.pr-out{border:1px solid #BFE0CB;background:#EAF6EE;border-radius:10px;padding:8px 10px;min-width:0;overflow-wrap:anywhere}.pr-out b{display:block;font-size:14px}
+.pr-liga{text-align:center;color:#0B63CE;font-size:18px;line-height:1}
+.pr-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pr-acoes .btn{margin:0}
+.pr-tw{overflow-x:auto;border:1px solid #DCE8F7;border-radius:12px}
+.pr-t{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}.pr-t th,.pr-t td{padding:6px 8px;border-bottom:1px solid #E6EEF9;text-align:left;vertical-align:top}.pr-t .n{text-align:right;white-space:nowrap}.pr-t tfoot td{border-bottom:0;background:#F3F8FF}
+.pe-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;padding:6px;border:1px solid #DCE8F7;border-radius:10px}.pe-r select,.pe-r input{flex:1 1 140px;min-width:0;width:auto}
+@media (max-width:760px){.pr-et{grid-template-columns:1fr}.pr-seta{transform:rotate(90deg);width:22px;height:22px;line-height:22px;margin:2px auto}}
 </style>
 </head>
 <body>
@@ -1130,6 +1155,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="ini-col">
     <button type="button" class="ini-b" data-tab="orc"><span class="ini-i" aria-hidden="true">🧮</span><span class="ini-t"><b>Orçamento</b><small>Calcular o preço de uma peça</small></span><span class="ini-n" id="ini-n-orc" hidden></span></button>
     <button type="button" class="ini-b" data-tab="mat"><span class="ini-i" aria-hidden="true">🧵</span><span class="ini-t"><b>Materiais e stock</b><small>Filamentos, stock e custos</small></span><span class="ini-n" id="ini-n-mat" hidden></span></button>
+    <button type="button" class="ini-b" data-tab="pro"><span class="ini-i" aria-hidden="true">🧩</span><span class="ini-t"><b>Processos de fabrico</b><small>Entradas, etapas e consumos por encomenda</small></span><span class="ini-n" id="ini-n-pro" hidden></span></button>
     <button type="button" class="ini-b" data-tab="forn"><span class="ini-i" aria-hidden="true">🏭</span><span class="ini-t"><b>Fornecedores</b><small>Registo central SCM-FORN e dados fiscais</small></span><span class="ini-n" id="ini-n-forn" hidden></span></button>
     <button type="button" class="ini-b" data-tab="por"><span class="ini-i" aria-hidden="true">📦</span><span class="ini-t"><b>Portes</b><small>Preços de envio por operadora</small></span><span class="ini-n" id="ini-n-por" hidden></span></button>
     <button type="button" class="ini-b" data-tab="par"><span class="ini-i" aria-hidden="true">⚙️</span><span class="ini-t"><b>Parâmetros</b><small>Máquina, margens, cópias e sincronização</small></span><span class="ini-n" id="ini-n-par" hidden></span></button>
@@ -1626,6 +1652,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
 <section id="tab-fin" class="noprint" hidden><div id="finConteudo"></div></section>
 <section id="tab-con" class="noprint" hidden><div class="card" id="conCorpo"></div></section>
 <section id="tab-forn" class="noprint" hidden><div class="card" id="fornCorpo"></div></section>
+<section id="tab-pro" class="noprint" hidden><div class="card" id="procCorpo"></div></section>
 
 <section id="tab-enc" class="noprint" hidden><div id="encConteudo"></div></section>
 
@@ -1858,10 +1885,12 @@ table.doc-t + .doc-nota{margin-top:9pt}
       <div class="hint" style="margin-bottom:6px"><b>Estado de cada verificação:</b> <i>Realizado</i> (data e resultado satisfatório ou insatisfatório), <i>Não realizado</i> (motivo; fica sem resultado e não é uma avaliação negativa) ou <i>Não aplicável</i> (justificação). Nada é preenchido por ti. Não se exigem ensaios laboratoriais por defeito: só impedem a aprovação um resultado insatisfatório por corrigir e uma verificação não realizada que marques como «necessária para esclarecer um risco».</div>
       <div id="sgVerifs"></div>
       <div class="sg-auto" id="sgVerifResumo" style="margin:6px 0"></div>
+      <div class="sg-auto" id="sgVerifLotes" style="margin:6px 0" hidden></div>
       <div class="hint" id="sgVerifBloq" hidden>A ficha está APROVADA: para alterar as verificações, passa-a primeiro a PENDENTE.</div>
       <div class="g2" style="margin:8px 0 10px;align-items:end">
         <div class="f"><label for="sgVerifCat">Acrescentar verificação: tipo</label><select id="sgVerifCat"></select></div>
         <div class="f"><label for="sgVerifNova">Nome específico (opcional; obrigatório em «Outros ensaios»)</label><input id="sgVerifNova" maxlength="140" autocomplete="off" placeholder="Ex.: furo e margem de 2,2 mm"></div>
+        <div class="f span2"><label for="sgVerifLote">Lote ou n.º de série a que se aplica</label><select id="sgVerifLote"></select><span class="hint">Útil quando a mesma referência tem versões diferentes (por exemplo, preta e branca) com comportamentos diferentes. «Todos» = verificação geral da referência.</span></div>
         <div class="f span2"><button class="btn ghost" id="sgVerifAdd" type="button">＋ Verificação</button></div>
       </div>
 
@@ -1906,7 +1935,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
 
       <h3 class="sg-h">9. Histórico</h3>
       <details style="margin-top:10px" open><summary class="hint" style="cursor:pointer">Histórico de avaliações e alterações</summary><div id="sgHist" class="hint" style="margin-top:6px;line-height:1.6"></div>
-        <div class="row" style="gap:8px;align-items:flex-end;margin-top:8px"><div class="f" style="flex:1"><label for="sgHistNota">Acrescentar nota ao histórico</label><input id="sgHistNota" maxlength="240" autocomplete="off" placeholder="Ex.: mudei de lote de filamento; verificação repetida"></div><button class="btn ghost" id="sgHistAdd" type="button">＋ Nota</button></div></details>
+        <div class="row" style="gap:8px;align-items:flex-end;margin-top:8px"><div class="f" style="min-width:170px;max-width:240px"><label for="sgHistLote">Lote ou n.º de série</label><select id="sgHistLote"></select></div><div class="f" style="flex:1"><label for="sgHistNota">Acrescentar nota ao histórico</label><input id="sgHistNota" maxlength="240" autocomplete="off" placeholder="Ex.: mudei de lote de filamento; verificação repetida"></div><button class="btn ghost" id="sgHistAdd" type="button">＋ Nota</button></div></details>
       <div id="sgErro" class="mt-erro" role="alert"></div>
     </div>
     <div class="dlg-f" style="flex-wrap:wrap"><button class="btn ghost" id="sgCancel" type="button">Fechar</button><button class="btn ghost" id="sgCartaoSeg" type="button" title="Cartão de segurança: só os cuidados de utilização">Cartão de segurança</button><button class="btn ghost" id="sgCartao" type="button" disabled title="Disponível quando a ficha estiver APROVADA">Cartão de identificação</button><button class="btn ghost" id="sgPrevCart" type="button" title="Mostra o cartão de identificação (com lote, encomenda e quantidade), mesmo com a ficha por aprovar">Pré-visualizar identificação</button><button class="btn ghost" id="sgPdf" type="button">Ficha PDF</button><button class="btn" id="sgOk" type="button">Guardar</button></div>
@@ -1918,6 +1947,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="dlg-b">
       <div class="hint" style="margin-bottom:8px">Cartão de uma página só com os <b>cuidados de utilização</b>, escritos em frases simples a partir da análise de riscos e das verificações da ficha, mais os dados do fabricante. Os dados técnicos e a base legal ficam na ficha e no dossiê. Para mudar o texto, edita a ficha.</div>
       <div id="flAviso" class="alert a-warn" hidden style="margin-bottom:10px"></div>
+      <div class="f" style="margin-bottom:8px"><label for="flLote">Lote ou n.º de série</label><select id="flLote"></select><span class="hint">Para uma versão concreta (por exemplo, a preta ou a branca) o cartão leva os cuidados das verificações gerais e das desse lote.</span></div>
       <div class="f"><label for="flFmt">Tamanho do folheto</label><select id="flFmt"><option value="A5">A5 · 148 × 210 mm</option><option value="A6">A6 · 105 × 148 mm</option><option value="DL">DL · 99 × 210 mm</option></select></div>
       <div class="hint" id="flResumo" style="margin-top:10px"></div>
     </div>
@@ -1973,7 +2003,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
       </div>
       <div id="ctAviso" class="mt-erro" role="alert"></div>
     </div>
-    <div class="dlg-f" style="flex-wrap:wrap"><button class="btn ghost" id="ctCancel" type="button">Fechar</button><button class="btn ghost" id="ctRegen" type="button">Regenerar a partir da ficha</button><button class="btn ghost" id="ctRevisto" type="button" hidden>Marcar como revisto</button><button class="btn ghost" id="ctRestaurar" type="button" hidden>Restaurar esta versão</button><button class="btn ghost" id="ctPrever" type="button" title="Mostra o cartão a tamanho real, sem criar nada">Pré-visualizar</button><button class="btn ghost" id="ctGuardar" type="button">Guardar</button><button class="btn ghost" id="ctAprovar" type="button">Aprovar cartão</button><button class="btn" id="ctOk" type="button">Criar cartões</button></div>
+    <div class="dlg-f" style="flex-wrap:wrap"><button class="btn ghost" id="ctCancel" type="button">Fechar</button><button class="btn ghost" id="ctRegen" type="button">Regenerar a partir da ficha</button><button class="btn ghost" id="ctRevisto" type="button" hidden>Marcar como revisto</button><button class="btn ghost" id="ctRestaurar" type="button" hidden>Restaurar esta versão</button><button class="btn ghost" id="ctPrever" type="button" title="Mostra o cartão a tamanho real, sem criar nada">Pré-visualizar</button><button class="btn ghost" id="ctGuardar" type="button">Guardar</button><button class="btn ghost" id="ctAprovar" type="button">Aprovar cartão</button><button class="btn" id="ctOk" type="button" title="Abre os cartões a tamanho real para imprimir ou guardar em PDF">Criar PDF dos cartões</button></div>
   </div>
 </div>
 <div id="dlgRef" class="dlg noprint" hidden role="dialog" aria-modal="true" aria-labelledby="rfTitulo">
@@ -2212,6 +2242,7 @@ const ROT_COMPRA = "Compra Modelo";
 const PROMO_VAZIO = {oferta:false, descTipo:"nenhum", descValor:0, descNome:"", recupId:"", recupValor:0, falhaId:"", falhaValor:0, anteriorId:""};
 
 const DEFAULTS = {
+  processos:{},
   params:{taxa:12,maquinaH:0.30,abrasivoH:0.12,kwh:0.20,wattsImp:120,wattsAquec:900,aquecMin:8,atendimento:12,taxaProjeto:25,minTrocaPlaca:6,gPurga:3,segTroca:25,margemMinDesc:15,
           modelSimples:20,modelIntermedia:25,modelComplexa:35,
           precoImp:1100,vidaH:5000,manutAno:120,horasAno:1000},
@@ -2309,7 +2340,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "4.0";
+const APP_VERSAO = "4.3";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -3316,7 +3347,7 @@ document.addEventListener("click", e=>{
   if(b.dataset.tab){ trocarTab(b.dataset.tab); return; }
 });
 
-const NOMES_TAB = {orc:"Orçamento", mat:"Materiais e stock", por:"Portes", par:"Parâmetros", his:"Histórico", fat:"Faturação", fin:"Balanço anual", enc:"Encargos", est:"Estado", ref:"Referências", con:"Fiscalização e conformidade", forn:"Fornecedores"};
+const NOMES_TAB = {orc:"Orçamento", mat:"Materiais e stock", por:"Portes", par:"Parâmetros", his:"Histórico", fat:"Faturação", fin:"Balanço anual", enc:"Encargos", est:"Estado", ref:"Referências", con:"Fiscalização e conformidade", forn:"Fornecedores", pro:"Processos de fabrico"};
 function renderIni(){
   const H=S.historico||[], enc=H.filter(h=>h.encomendado&&!h.produzido&&!h.rejeitado), prod=enc.filter(h=>h.emProducao), emb=H.filter(h=>h.produzido&&!estaEmbalado(h)&&!ehOferta(h)), pag=H.filter(h=>h.produzido&&estaEmbalado(h)&&!h.pago&&!ehOferta(h));
   const plr=(n,a,b)=> n+" "+(n===1?a:b);
@@ -3332,7 +3363,7 @@ function renderIni(){
 function trocarTab(t){
   if(t!=="ini" && !NOMES_TAB[t]) t="ini";
   $$("nav.tabs button").forEach(x=> x.setAttribute("aria-selected", String(x.dataset.tab===t)));
-  ["ini","orc","mat","por","par","his","fat","fin","enc","est","ref","con","forn"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
+  ["ini","orc","mat","por","par","his","fat","fin","enc","est","ref","con","forn","pro"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
   $("#navVolta").hidden = (t==="ini"); $("#orcAcoes").hidden = (t!=="orc"); $("#navPag").textContent = NOMES_TAB[t]||"";
   document.body.classList.toggle("na-ini", t==="ini");
   if(t==="ini") renderIni();
@@ -3347,7 +3378,236 @@ function trocarTab(t){
   if(t==="ref") renderRefs();
   if(t==="con") renderCon();
   if(t==="forn") renderForn();
+  if(t==="pro") renderProc();
 }
+
+// ---- Processos de fabrico (v4.3): estrutura entradas → processo → produto e consumos por encomenda ----
+// A estrutura é guardada por referência de produto em S.processos[ref]. É só informação interna: não vai para páginas públicas.
+const PROC_TIPOS = {impressao:"Impressão 3D", montagem:"Montagem manual", acabamento:"Acabamento", embalagem:"Embalagem", outro:"Outro"};
+const PROC_ESTADOS = {"":"Sem estado", produzido:"Produzido", embalado:"Embalado"};
+const PROC_ENT = {fil:"Filamento da encomenda (automático)", emb:"Embalagem do orçamento (automático)", mat:"Material do cadastro (Materiais e stock)", livre:"Componente comprado (livre)", ant:"Saída da etapa anterior"};
+let procV = {ref:"", enc:""}, procEd = null;
+const procId = ()=> "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const procFmt = n => num(n).toLocaleString("pt-PT",{maximumFractionDigits:2});
+function procPadrao(ref){
+  const a=artigosCat().find(x=>x.ref===ref);
+  return {etapas:[
+    {id:procId(), nome:"Impressão 3D", tipo:"impressao", min:0, entradas:[{id:procId(), tipo:"fil"}], saida:{nome:"Peça impressa", estado:"produzido"}},
+    {id:procId(), nome:"Embalagem", tipo:"embalagem", min:0, entradas:[{id:procId(), tipo:"ant"}, {id:procId(), tipo:"emb"}], saida:{nome:(a&&a.nome)||"Produto", estado:"embalado"}}]};
+}
+function procGuardado(ref){ const p=(S.processos||{})[ref]; return !!(p && Array.isArray(p.etapas) && p.etapas.length); }
+function procDe(ref){ return procGuardado(ref) ? S.processos[ref] : procPadrao(ref); }
+function procPersistir(ref){ if(!procGuardado(ref)){ if(!S.processos) S.processos={}; S.processos[ref]=procPadrao(ref); save(); } return S.processos[ref]; }
+function migrarProc(st){
+  if(!st) return;
+  if(!st.processos || typeof st.processos!=="object" || Array.isArray(st.processos)) st.processos={};
+  Object.keys(st.processos).forEach(r=>{
+    const p=st.processos[r];
+    if(!p || !Array.isArray(p.etapas)){ delete st.processos[r]; return; }
+    p.etapas = p.etapas.filter(e=>e && typeof e==="object").map(e=>({id:String(e.id||procId()), nome:String(e.nome||"Etapa").slice(0,60), tipo:PROC_TIPOS[e.tipo]?e.tipo:"outro", min:Math.max(0,num(e.min)),
+      entradas:(Array.isArray(e.entradas)?e.entradas:[]).filter(x=>x && PROC_ENT[x.tipo]).map(x=>({id:String(x.id||procId()), tipo:x.tipo, matId:x.matId||"", nome:String(x.nome||"").slice(0,60), un:String(x.un||"un.").slice(0,8), preco:Math.max(0,num(x.preco)), q:Math.max(0,num(x.q)), modo:x.modo==="enc"?"enc":"peca", origem:x.origem==="compra"?"compra":"stock"})),
+      saida:{nome:String((e.saida&&e.saida.nome)||"").slice(0,80), estado:(e.saida&&PROC_ESTADOS[e.saida.estado]!==undefined)?e.saida.estado:""}}));
+    if(!p.etapas.length) delete st.processos[r];
+  });
+}
+function procQtd(h){ return Math.max(1, Math.round(num(h.qtd, num(h.form && h.form.qtd, 1)))); }
+function procEstadoTxt(h){ return h.pago?"paga":estaEmbalado(h)?"embalada":h.produzido?"produzida":h.emProducao?"em produção":"encomendada"; }
+// Linhas de consumo de uma encomenda: previsto (do orçamento e da estrutura), registado (o que já saiu do stock), stock e custo.
+function procLinhas(h, p){
+  const Q=procQtd(h), L=[]; let fil=null, emb=null; const reg=h.procAbatido||{};
+  p.etapas.forEach((et,ei)=>{ et.entradas.forEach(en=>{
+    const base={ei, et:et.nome, en:en.id};
+    if(en.tipo==="fil"){
+      fil = fil || gastoPorMaterial(h);
+      Object.keys(fil).forEach(id=>{ const m=S.materiais.find(x=>x.id===id); if(!m) return;
+        L.push(Object.assign({}, base, {nome:m.nome, ref:m.ref, un:"g", previsto:fil[id], real:h.produzido ? num((h.abatido||{})[id]) : null, stock:num(m.stock), custo:eurG(m)*fil[id], origem:"Orçamento", auto:true, matId:id})); });
+    } else if(en.tipo==="emb"){
+      emb = emb || embGastoH(h);
+      Object.keys(emb).forEach(id=>{ const m=S.materiais.find(x=>x.id===id); if(!m) return;
+        L.push(Object.assign({}, base, {nome:m.nome, ref:m.ref, un:matUnTxt(m), previsto:emb[id], real:h.embAbatido ? num(h.embAbatido[id]) : (estaEmbalado(h)?0:null), stock:num(m.stock), custo:eurG(m)*emb[id], origem:"Orçamento", auto:true, matId:id})); });
+    } else if(en.tipo==="mat" || en.tipo==="livre"){
+      const prev=num(en.q)*(en.modo==="peca"?Q:1), r=reg[en.id], m=en.tipo==="mat" ? S.materiais.find(x=>x.id===en.matId) : null;
+      L.push(Object.assign({}, base, en.tipo==="mat"
+        ? {nome:m?m.nome:"(material removido)", ref:m?m.ref:"", un:m?matUnTxt(m):"", stock:m?num(m.stock):null, custo:m?eurG(m)*prev:0, matId:en.matId}
+        : {nome:en.nome||"(sem nome)", ref:"", un:en.un||"un.", stock:null, custo:num(en.preco)*prev},
+        {previsto:prev, real:r?num(r.q):null, origem:en.origem==="compra"?"Compra":"Stock", auto:false}));
+    }
+  }); });
+  return L;
+}
+function procTemPorRegistar(h, ref){ return procLinhas(h, procDe(ref)).some(l=>!l.auto && l.real===null && l.previsto>0); }
+function procRegistar(h, ref){
+  const lin=procLinhas(h, procDe(ref)).filter(l=>!l.auto && l.real===null && l.previsto>0), falta=[];
+  if(!lin.length) return {n:0, falta};
+  h.procAbatido = h.procAbatido || {};
+  lin.forEach(l=>{
+    if(l.matId){ const m=S.materiais.find(x=>x.id===l.matId); if(!m){ return; }
+      const d=Math.min(num(m.stock), l.previsto); m.stock=num(m.stock)-d; h.procAbatido[l.en]={q:d, matId:l.matId, em:hojeISO()};
+      if(l.previsto-d>0.0001) falta.push(`${procFmt(l.previsto-d)} ${l.un} de ${m.nome}`);
+      { const lu=matLoteEmUso(m); if(lu){ h.matLotes=h.matLotes||{}; h.matLotes[l.matId]={ref:m.ref, nome:m.nome, lote:lu.lote}; } }
+    } else h.procAbatido[l.en]={q:l.previsto, em:hojeISO()};
+  });
+  return {n:lin.length, falta};
+}
+function reporProcConsumo(h){
+  Object.keys(h.procAbatido||{}).forEach(id=>{ const r=h.procAbatido[id]; if(r && r.matId){ const m=S.materiais.find(x=>x.id===r.matId); if(m) m.stock=num(m.stock)+num(r.q); } });
+  delete h.procAbatido;
+}
+function procChip(en, p, ei, byEn){
+  const L=byEn[en.id]||[];
+  if(en.tipo==="ant"){ const pv=p.etapas[ei-1]; return `<span class="pr-chip ant"><b>↩ ${pv?esc(pv.saida.nome||pv.nome):"<i>sem etapa anterior</i>"}</b><small>saída da etapa anterior</small></span>`; }
+  if(en.tipo==="fil" || en.tipo==="emb"){
+    const tit = en.tipo==="fil" ? "🧵 Filamento (gramas)" : "📦 Embalagem do orçamento";
+    const sub = L.length ? L.map(l=>`${esc(l.nome)}: <b>${esc(procFmt(l.previsto))} ${esc(l.un)}</b>`).join("<br>") : (en.tipo==="fil" ? "gramas por cor, vindas do orçamento" : "materiais de embalagem juntos ao orçamento");
+    return `<span class="pr-chip ${en.tipo}"><b>${tit}</b><small>${sub}</small></span>`;
+  }
+  const m = en.tipo==="mat" ? S.materiais.find(x=>x.id===en.matId) : null;
+  const nome = en.tipo==="mat" ? (m ? m.nome : "(material removido)") : (en.nome || "(sem nome)"), un = en.tipo==="mat" ? (m?matUnTxt(m):"") : (en.un||"un.");
+  const tot = L[0] ? ` · total <b>${esc(procFmt(L[0].previsto))} ${esc(un)}</b>` : "";
+  return `<span class="pr-chip ${en.origem==="compra"?"compra":"mat"}"><b>${en.origem==="compra"?"🛒":"🔩"} ${esc(nome)}</b><small>${esc(procFmt(en.q))} ${esc(un)} ${en.modo==="peca"?"por peça":"por encomenda"}${tot} · ${en.origem==="compra"?"compra":"do stock"}</small></span>`;
+}
+function procFluxoHtml(p, lin, ref){
+  const byEn={}; lin.forEach(l=>{ (byEn[l.en]=byEn[l.en]||[]).push(l); });
+  return p.etapas.map((et,i)=>{
+    const ent = et.entradas.length ? et.entradas.map(en=>procChip(en,p,i,byEn)).join("") : `<span class="pr-chip vazio"><small>sem entradas</small></span>`;
+    const est = et.saida.estado ? `<span class="badge">${esc(PROC_ESTADOS[et.saida.estado])}</span>` : "";
+    return `<div class="pr-et" data-pi="${i}">
+      <div class="pr-in">${ent}</div><div class="pr-seta" aria-hidden="true">➜</div>
+      <div class="pr-proc"><small>Processo ${i+1}</small><b>${esc(et.nome)}</b><small>${[PROC_TIPOS[et.tipo]&&PROC_TIPOS[et.tipo]!==et.nome?PROC_TIPOS[et.tipo]:"", et.min>0?procFmt(et.min)+" min/peça":""].filter(Boolean).map(esc).join(" · ")}</small>
+        <span class="pr-bt"><button type="button" class="btn sm ghost" data-pe-ed="${i}" title="Editar esta etapa">✎ Editar</button><button type="button" class="btn sm ghost" data-pe-up="${i}"${i===0?" disabled":""} aria-label="Subir etapa" title="Subir">↑</button><button type="button" class="btn sm ghost" data-pe-dn="${i}"${i===p.etapas.length-1?" disabled":""} aria-label="Descer etapa" title="Descer">↓</button><button type="button" class="btn sm ghost" data-pe-rm="${i}" aria-label="Remover etapa" title="Remover etapa">✕</button></span></div>
+      <div class="pr-seta" aria-hidden="true">➜</div>
+      <div class="pr-out"><b>${esc(et.saida.nome||"(sem nome)")}</b>${est}</div></div>${i<p.etapas.length-1?`<div class="pr-liga" aria-hidden="true">↓</div>`:""}`;
+  }).join("");
+}
+function procEncDe(ref){ return S.historico.filter(h=>ehEncomenda(h) && h.refProd===ref).sort((a,b)=>String(b.encNumero||b.numero||"").localeCompare(String(a.encNumero||a.numero||""))); }
+function renderProc(){
+  const el=$("#procCorpo"); if(!el || $("#tab-pro").hidden) return;
+  const A=artigosCat().filter(a=>a.ref && !/^SCM-S/.test(a.ref)).sort((a,b)=>a.ref.localeCompare(b.ref));
+  if(!A.some(a=>a.ref===procV.ref)) procV.ref = A[0] ? A[0].ref : "";
+  const ref=procV.ref, a=A.find(x=>x.ref===ref);
+  if(!a){ el.innerHTML=`<p class="eyebrow">Processos de fabrico</p><h2>Estrutura e consumos</h2><div class="hint">Ainda não há produtos. Cria uma encomenda com referência de produto no Histórico e volta aqui.</div>`; return; }
+  const p=procDe(ref), E=procEncDe(ref);
+  if(procV.enc && !E.some(h=>h.id===procV.enc)) procV.enc="";
+  if(!procV.enc && E.length && !procV.escolhido) procV.enc=E[0].id;
+  const h=E.find(x=>x.id===procV.enc)||null, lin=h ? procLinhas(h,p) : [];
+  const tot=lin.reduce((s,l)=>s+l.custo,0), porReg=h && estaEmbalado(h) && procTemPorRegistar(h,ref), regs=h && Object.keys(h.procAbatido||{}).length;
+  const opcoes = A.map(x=>`<option value="${esc(x.ref)}"${x.ref===ref?" selected":""}>${esc(x.ref+" · "+x.nome)}${procGuardado(x.ref)?" ✓":""}</option>`).join("");
+  const opEnc = `<option value="">Só a estrutura, por peça</option>`+E.map(x=>`<option value="${esc(x.id)}"${x.id===procV.enc?" selected":""}>${esc((x.encNumero||x.numero||"Encomenda")+" · "+(x.lote||"sem lote")+" · "+procQtd(x)+" un. · "+procEstadoTxt(x))}</option>`).join("");
+  el.innerHTML = `
+    <p class="eyebrow">Processos de fabrico</p><h2>Estrutura do produto e consumos por encomenda</h2>
+    <div class="hint" style="margin-bottom:12px">Monta o caminho de cada produto: <b>entradas</b> (filamento, componentes comprados, embalagem) → <b>processo</b> (impressão, montagem manual…) → <b>produto</b> no estado em que fica. A seguir escolhe uma encomenda para ver o que consumiu. O filamento e a embalagem vêm do orçamento sozinhos; os componentes que acrescentares aqui servem para registar o consumo e a rastreabilidade, e <b>não entram no preço</b> do orçamento (para isso junta-os também ao orçamento). Informação interna.</div>
+    <div class="pr-sel"><div class="f"><label for="prRef">Produto</label><select id="prRef">${opcoes}</select></div>
+      <div class="f"><label for="prEnc">Encomenda</label><select id="prEnc">${opEnc}</select></div></div>
+    ${procGuardado(ref) ? "" : `<div class="hint" style="margin:6px 0">Estrutura inicial sugerida (ainda não guardada): Impressão 3D → Embalagem. Edita ou acrescenta etapas e fica guardada neste produto.</div>`}
+    <div class="pr-flow" id="prFluxo">${procFluxoHtml(p, lin, ref)}</div>
+    <div class="pr-acoes"><button type="button" class="btn" id="prAdd">＋ Adicionar etapa</button>${procGuardado(ref)?`<button type="button" class="btn ghost" id="prRepor">Repor estrutura inicial</button>`:""}</div>
+    <h3 style="margin:18px 0 6px;font-size:15px">Consumo da encomenda</h3>
+    ${!h ? `<div class="hint">${E.length?"Escolhe uma encomenda acima para ver o consumo.":"Este produto ainda não tem encomendas. Quando houver, o consumo aparece aqui."}</div>` : `
+    <div class="hint" style="margin-bottom:6px">${esc(h.encNumero||h.numero||"Encomenda")} · lote ${esc(h.lote||"—")} · ${procQtd(h)} un. · ${esc(procEstadoTxt(h))}. «Registado» é o que já saiu do stock: o filamento sai em «Produzido»; a embalagem e os componentes desta estrutura saem quando a encomenda fica <b>Embalada</b>. ${estaEmbalado(h)?"Esta encomenda já está embalada: os consumos contam.":"Ainda não está embalada: os consumos abaixo são só previstos e não contam."}</div>
+    <div class="pr-tw"><table class="pr-t"><thead><tr><th>Etapa</th><th>Entrada</th><th>Origem</th><th class="n">Previsto</th><th class="n">Registado</th><th class="n">Stock</th><th class="n">Custo</th></tr></thead><tbody>
+      ${lin.map(l=>`<tr><td>${esc(l.et)}</td><td>${l.ref?`<small>${esc(l.ref)}</small> `:""}${esc(l.nome)}</td><td>${esc(l.origem)}</td><td class="n">${esc(procFmt(l.previsto))} ${esc(l.un)}</td><td class="n">${l.real===null?"—":esc(procFmt(l.real))+" "+esc(l.un)}</td><td class="n">${l.stock===null?"—":esc(procFmt(l.stock))}</td><td class="n">${esc(eur(l.custo))}</td></tr>`).join("") || `<tr><td colspan="7"><i>Esta estrutura não tem entradas com quantidade.</i></td></tr>`}
+      </tbody><tfoot><tr><td colspan="6"><b>${estaEmbalado(h)?"Custo do consumo da encomenda embalada":"Custo previsto (só conta depois de Embalado)"}</b></td><td class="n"><b>${esc(eur(tot))}</b></td></tr></tfoot></table></div>
+    <div class="pr-acoes">${porReg?`<button type="button" class="btn" id="prReg">Registar consumo dos componentes</button>`:""}${regs?`<button type="button" class="btn ghost" id="prDesReg">Desfazer registo dos componentes</button>`:""}<button type="button" class="btn ghost" id="prPdf">PDF / imprimir consumos</button></div>
+    <div class="hint">Ao ativar «Embalado» a app tira do stock os componentes da estrutura; ao desativar ou ao desfazer a produção, repõe-nos. «Registar» serve para componentes que acrescentes depois de a encomenda estar embalada.</div>`}`;
+}
+function procDoc(h, ref){
+  const p=procDe(ref), a=artigosCat().find(x=>x.ref===ref), lin=procLinhas(h,p), tot=lin.reduce((s,l)=>s+l.custo,0);
+  const fluxo=p.etapas.map((et,i)=>{ const ents=et.entradas.map(en=>{ if(en.tipo==="fil") return "Filamento"; if(en.tipo==="emb") return "Embalagem"; if(en.tipo==="ant") return i>0?(p.etapas[i-1].saida.nome||p.etapas[i-1].nome):""; if(en.tipo==="mat"){ const m=S.materiais.find(x=>x.id===en.matId); return m?m.nome:"(material removido)"; } return en.nome||""; }).filter(Boolean).join(" + ");
+    return `${i+1}. ${ents||"—"}  ➜  (${et.nome})  ➜  ${et.saida.nome||"—"}${et.saida.estado?" ["+PROC_ESTADOS[et.saida.estado]+"]":""}`; }).join("\n");
+  return `<div class="doc int">${cabecalho("CONSUMOS DA ENCOMENDA",[["Produto", ref+" · "+(a?a.nome:"")],["Lote", h.lote||"—"],["Quantidade", procQtd(h)+" un."],["Estado", procEstadoTxt(h)]],"Encomenda",h.encNumero||h.numero||"—")}
+    <div class="doc-nota" style="margin:6pt 0;white-space:pre-line"><b>Estrutura de fabrico</b>\n${esc(fluxo)}</div>
+    ${dT(["Etapa","Entrada","Origem","Previsto","Registado","Custo"], lin.map(l=>[l.et,(l.ref?l.ref+" ":"")+l.nome,l.origem,procFmt(l.previsto)+" "+l.un,l.real===null?"—":procFmt(l.real)+" "+l.un,eur(l.custo)]).concat([["","","","","Total",eur(tot)]]))}
+    ${dNota("Informação interna. Os componentes registados aqui não entram no preço do orçamento. Registado = o que já saiu do stock.")}</div>`;
+}
+// ---- editor de etapa (janela genérica)
+function procEntHtml(en,i){
+  const tp=en.tipo; let s=`<div class="pe-r" data-eni="${i}"><select data-ef="tipo" aria-label="Tipo de entrada">${Object.keys(PROC_ENT).map(k=>`<option value="${k}"${k===tp?" selected":""}>${esc(PROC_ENT[k])}</option>`).join("")}</select>`;
+  if(tp==="mat"){ const L=S.materiais.filter(m=>matTipo(m)!=="filamento"); s+=`<select data-ef="matId" aria-label="Material"><option value="">Escolhe o material…</option>${L.map(m=>`<option value="${esc(m.id)}"${m.id===en.matId?" selected":""}>${esc(m.ref+" · "+m.nome+" ("+matUnTxt(m)+")")}</option>`).join("")}</select>`; }
+  if(tp==="livre") s+=`<input data-ef="nome" placeholder="Ex.: Argolas de metal" maxlength="60" value="${esc(en.nome)}" aria-label="Nome do componente"><input data-ef="un" placeholder="un." maxlength="8" value="${esc(en.un||"un.")}" style="max-width:76px" aria-label="Unidade"><input data-ef="preco" type="number" min="0" step="0.001" inputmode="decimal" placeholder="€ por unidade" value="${en.preco||""}" aria-label="Custo por unidade">`;
+  if(tp==="mat"||tp==="livre") s+=`<input data-ef="q" type="number" min="0" step="any" inputmode="decimal" placeholder="Qtd." value="${en.q||""}" style="max-width:90px" aria-label="Quantidade"><select data-ef="modo" aria-label="Por peça ou por encomenda"><option value="peca"${en.modo!=="enc"?" selected":""}>por peça</option><option value="enc"${en.modo==="enc"?" selected":""}>por encomenda</option></select><select data-ef="origem" aria-label="Origem"><option value="stock"${en.origem!=="compra"?" selected":""}>Do stock</option><option value="compra"${en.origem==="compra"?" selected":""}>Comprado para a encomenda</option></select>`;
+  return s+`<button type="button" class="btn sm ghost" data-ed="${i}" aria-label="Remover entrada">✕</button></div>`;
+}
+function procEdEntradas(){ $("#peEnts").innerHTML = procEd.et.entradas.length ? procEd.et.entradas.map(procEntHtml).join("") : `<div class="hint">Sem entradas. Acrescenta o que esta etapa consome.</div>`; }
+function procAbrirEtapa(ref, idx){
+  procPersistir(ref); const P=S.processos[ref];
+  let et;
+  if(idx>=0) et=JSON.parse(JSON.stringify(P.etapas[idx]));
+  else { et={id:procId(), nome:"Montagem manual", tipo:"montagem", min:0, entradas:[{id:procId(), tipo:"ant"}, {id:procId(), tipo:"livre", nome:"", un:"un.", preco:0, q:1, modo:"peca", origem:"compra"}], saida:{nome:"", estado:""}};
+         if(!P.etapas.length) et.entradas.shift(); }
+  const pos = idx>=0 ? idx : (P.etapas.length && P.etapas[P.etapas.length-1].tipo==="embalagem" ? P.etapas.length-1 : P.etapas.length);
+  procEd={ref, idx, pos, et};
+  cxAbrir({titulo: idx>=0 ? "Editar etapa" : "Nova etapa", sub: ref+" · "+nomeArtigo(ref), larg:900,
+    corpo:`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+      <div class="f"><label for="peNome">Nome do processo</label><input id="peNome" data-pe="nome" maxlength="60" value="${esc(et.nome)}"></div>
+      <div class="f"><label for="peTipo">Tipo</label><select id="peTipo" data-pe="tipo">${Object.keys(PROC_TIPOS).map(k=>`<option value="${k}"${k===et.tipo?" selected":""}>${esc(PROC_TIPOS[k])}</option>`).join("")}</select></div>
+      <div class="f"><label for="peMin">Tempo manual por peça (min, opcional)</label><input id="peMin" data-pe="min" type="number" min="0" step="any" inputmode="decimal" value="${et.min||""}"></div>
+      <div class="f"><label for="peSN">Fica como (saída)</label><input id="peSN" data-pe="sn" maxlength="80" value="${esc(et.saida.nome)}" placeholder="Ex.: Porta-chaves montado"></div>
+      <div class="f"><label for="peSE">Estado da saída</label><select id="peSE" data-pe="se">${Object.keys(PROC_ESTADOS).map(k=>`<option value="${k}"${k===et.saida.estado?" selected":""}>${esc(PROC_ESTADOS[k])}</option>`).join("")}</select></div>
+    </div>
+    <div class="f" style="margin-top:10px"><label>Entradas desta etapa <span class="hint">(o que se consome)</span></label><div id="peEnts"></div><button type="button" class="btn sm ghost" id="peAdd">＋ Entrada</button>
+      <span class="hint">«Filamento» e «Embalagem do orçamento» vêm do orçamento da encomenda. Usa «Material do cadastro» só para o que não está já na embalagem do orçamento, para não contar duas vezes.</span></div>
+    <div id="cxErro" class="mt-erro" role="alert"></div>`,
+    botoes:[{id:"cancel",txt:"Fechar",cls:"ghost"},{id:"ok",txt:"Guardar"},{id:"oks",txt:"Guardar e sair"}],
+    aoAbrir:()=>procEdEntradas(),
+    fn:{ cancel:()=>{ procEd=null; cxFechar(); }, ok:()=>procGuardarEtapa(false), oks:()=>procGuardarEtapa(true) },
+    on:{
+      input:e=>{ const t=e.target; if(!procEd) return; const et=procEd.et;
+        if(t.dataset.pe){ if(t.dataset.pe==="nome") et.nome=t.value; else if(t.dataset.pe==="min") et.min=Math.max(0,num(t.value)); else if(t.dataset.pe==="sn") et.saida.nome=t.value; return; }
+        const r=t.closest(".pe-r"); if(!r || !t.dataset.ef || t.dataset.ef==="tipo") return; const en=et.entradas[+r.dataset.eni]; if(!en) return;
+        const f=t.dataset.ef; if(f==="nome"||f==="un") en[f]=t.value; else if(f==="preco"||f==="q") en[f]=Math.max(0,num(t.value)); else en[f]=t.value; },
+      change:e=>{ const t=e.target; if(!procEd) return; const et=procEd.et;
+        if(t.dataset.pe==="tipo"){ et.tipo=t.value; return; } if(t.dataset.pe==="se"){ et.saida.estado=t.value; return; }
+        const r=t.closest(".pe-r"); if(!r || !t.dataset.ef) return; const en=et.entradas[+r.dataset.eni]; if(!en) return;
+        if(t.dataset.ef==="tipo"){ const id=en.id; Object.keys(en).forEach(k=>delete en[k]); Object.assign(en, {id, tipo:t.value, matId:"", nome:"", un:"un.", preco:0, q:1, modo:"peca", origem:t.value==="livre"?"compra":"stock"}); procEdEntradas(); }
+        else en[t.dataset.ef]=t.value; },
+      click:e=>{ if(!procEd) return;
+        if(e.target.closest("#peAdd")){ procEd.et.entradas.push({id:procId(), tipo:"livre", matId:"", nome:"", un:"un.", preco:0, q:1, modo:"peca", origem:"compra"}); procEdEntradas(); return; }
+        const d=e.target.closest("[data-ed]"); if(d){ procEd.et.entradas.splice(+d.dataset.ed,1); procEdEntradas(); } }
+    }});
+  setTimeout(()=>{ try{ $("#peNome").focus(); }catch(_){} }, 60);
+}
+function procGuardarEtapa(sair){
+  const d=procEd; if(!d) return; const et=d.et;
+  et.nome=String(et.nome||"").trim();
+  if(!et.nome){ cxErro("Indica o nome do processo."); const x=$("#peNome"); if(x) x.focus(); return; }
+  for(const en of et.entradas){
+    if(en.tipo==="mat" && !en.matId){ cxErro("Escolhe o material em todas as entradas do tipo «Material do cadastro»."); return; }
+    if(en.tipo==="livre" && !String(en.nome||"").trim()){ cxErro("Indica o nome de cada componente comprado."); return; }
+    if((en.tipo==="mat"||en.tipo==="livre") && !(num(en.q)>0)){ cxErro("Indica a quantidade (maior que 0) em cada componente."); return; }
+  }
+  cxErro("");
+  const P=procPersistir(d.ref);
+  const limpo=JSON.parse(JSON.stringify(et)); limpo.nome=et.nome.slice(0,60); limpo.saida.nome=String(limpo.saida.nome||"").trim().slice(0,80);
+  if(d.idx>=0 && P.etapas[d.idx]) P.etapas[d.idx]=limpo; else { P.etapas.splice(Math.min(d.pos,P.etapas.length),0,limpo); d.idx=P.etapas.indexOf(limpo); }
+  save(); renderProc(); toast("Etapa guardada.");
+  if(sair){ procEd=null; cxFechar(); }
+}
+$("#procCorpo").addEventListener("change", e=>{
+  if(e.target.id==="prRef"){ procV.ref=e.target.value; procV.enc=""; procV.escolhido=false; renderProc(); }
+  else if(e.target.id==="prEnc"){ procV.enc=e.target.value; procV.escolhido=true; renderProc(); }
+});
+$("#procCorpo").addEventListener("click", async e=>{
+  const b=e.target.closest("button"); if(!b) return; const ref=procV.ref;
+  if(b.id==="prAdd"){ procAbrirEtapa(ref,-1); return; }
+  if(b.dataset.peEd!==undefined){ procPersistir(ref); procAbrirEtapa(ref, +b.dataset.peEd); return; }
+  if(b.dataset.peUp!==undefined || b.dataset.peDn!==undefined){
+    const P=procPersistir(ref), i=+(b.dataset.peUp!==undefined?b.dataset.peUp:b.dataset.peDn), j=b.dataset.peUp!==undefined?i-1:i+1;
+    if(j<0||j>=P.etapas.length) return; const t=P.etapas[i]; P.etapas[i]=P.etapas[j]; P.etapas[j]=t; save(); renderProc(); return; }
+  if(b.dataset.peRm!==undefined){
+    const P=procPersistir(ref), i=+b.dataset.peRm, et=P.etapas[i]; if(!et) return;
+    if(P.etapas.length<=1){ toast("A estrutura precisa de pelo menos uma etapa."); return; }
+    if(!(await confirmar("Remover a etapa?", `A etapa <b>${esc(et.nome)}</b> e as suas entradas saem da estrutura deste produto. Os consumos já registados nas encomendas não mudam.`, "Remover"))) return;
+    P.etapas.splice(i,1); save(); renderProc(); return; }
+  if(b.id==="prRepor"){
+    if(!(await confirmar("Repor a estrutura inicial?", "A estrutura deste produto volta a Impressão 3D → Embalagem. Os consumos já registados nas encomendas não mudam.", "Repor"))) return;
+    delete S.processos[ref]; save(); renderProc(); return; }
+  const h=S.historico.find(x=>x.id===procV.enc);
+  if(b.id==="prReg" && h){ if(!estaEmbalado(h)){ toast("O consumo só conta depois de a encomenda estar Embalada."); return; } const r=procRegistar(h, ref); save(); renderProc(); toast(r.n ? `Consumo registado (${r.n} linha${r.n!==1?"s":""}).`+(r.falta.length?` Atenção: o stock não chegava, faltaram ${r.falta.join(", ")}.`:"") : "Nada por registar.", r.falta.length?9000:3500); return; }
+  if(b.id==="prDesReg" && h){ reporProcConsumo(h); save(); renderProc(); toast("Registo desfeito e stock reposto."); return; }
+  if(b.id==="prPdf" && h){ abrirDoc(`<div class="noprint hint" style="margin-bottom:10px">Consumos da encomenda. Na janela de impressão escolhe «Guardar como PDF».</div>`+procDoc(h, ref)); setTimeout(()=>{ try{ window.print(); }catch(_){ } }, 450); return; }
+});
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-proc]"); if(!b) return; const h=S.historico.find(x=>x.id===b.dataset.proc); if(!h||!h.refProd) return;
+  procV={ref:h.refProd, enc:h.id, escolhido:true}; trocarTab("pro"); });
 
 // ---- Balanço anual e análise financeira
 // Só lê os registos (encomendas pagas e custos lançados aqui); nunca altera o histórico nem os cálculos do orçamento.
@@ -3852,7 +4112,7 @@ function htmlMatCard(m){
     <div class="mat-c-h"><span class="mat-ref">${esc(m.ref)}</span><span class="mat-tg tg-${tp}">${esc(MAT_TIPOS[tp]+sub)}</span></div>
     <div class="mat-c-n">${esc(m.nome)}</div>${fornDeMat(m).length?`<div class="mat-c-f">${esc(fornDeMat(m).map(f=>f.ref).join(" · "))}</div>`:""}
     <div class="mat-c-d"><span>Stock <b>${esc(fmtMat(m,m.stock))}</b>${baixo?'<em class="mat-baixo">baixo</em>':""}</span><span>€/${esc(matUnTxt(m))} <b>${pu.toLocaleString("pt-PT",{minimumFractionDigits:3,maximumFractionDigits:3})}</b></span></div>
-    <div class="mat-c-i ${falta.length?"w":"ok"}">${falta.length ? "Informação técnica: "+(4-falta.length)+"/4 · falta "+esc(falta[0]) : "Informação técnica completa"}</div>
+    <div class="mat-c-i ${falta.length?"w":"ok"}">${falta.length ? `Informação técnica: ${4-falta.length}/4 · falta <a href="#" class="vai" data-vai="${esc(matFaltaAlvo(m,falta[0]))}" title="Abre o material no campo que falta">${esc(falta[0])}</a>` : "Informação técnica completa"}</div>
     <div class="mat-a"><button type="button" class="btn sm ghost" data-medit="${esc(m.id)}">Abrir</button><button type="button" class="btn sm danger" data-del="${esc(m.id)}">Remover</button></div>
   </article>`;
 }
@@ -3982,7 +4242,7 @@ function guardarMat(sair){
   if(m) Object.assign(m, dados);
   else S.materiais.push(Object.assign({id:"m"+Date.now(), ref:novaRefMat(), tipo:tp, tmax:55, exterior:false, abrasivo:false}, dados));
   const mf = m || S.materiais[S.materiais.length-1];
-  save(); fillMatSelect(); renderMats(); render();
+  save(); fillMatSelect(); renderMats(); render(); if(typeof dlgS!=="undefined" && dlgS){ try{ sgEstado(); }catch(_){ } }
   if(sair){ fecharMat(); toast(m ? "Material atualizado." : "Material guardado."); return; }
   // «Guardar» mantém o cartão aberto: um material novo passa a ser editado (guardar de novo atualiza, não duplica)
   matEditId = mf.id; $("#mtTitulo").textContent="Material"; $("#mtRefTxt").textContent=mf.ref; $("#mtTipo").disabled=true; $("#mtErro").textContent="";
@@ -4116,7 +4376,7 @@ async function confirmar(titulo, html, okTxt){ return (await pergunta(titulo, ht
 function desfazerProducaoH(h){
   const rep = h.abatido || gastoPorMaterial(h);     // entradas antigas não guardaram o abate: usa o cálculo
   Object.keys(rep).forEach(id=>{ const m=S.materiais.find(x=>x.id===id); if(m) m.stock = num(m.stock) + num(rep[id]); });
-  reporEmbalagem(h); delete h.matLotes;
+  reporEmbalagem(h); reporProcConsumo(h); delete h.matLotes;
   h.produzido=false; delete h.produzidoEm; delete h.abatido; delete h.producao; delete h.embalado; delete h.embaladoEm; desmarcarPago(h);
   if(!h.encomendado && !h.emProducao){ delete h.encNumero; libertarLote(h); libertarRefH(h); }
 }
@@ -4588,7 +4848,7 @@ const SEG_VCAT_NAT = {visual:"observacao", arestas:"observacao", desg:"observaca
 const SEG_LIMT = {equip:"Falta de equipamento", meios:"Falta de meios técnicos", fin:"Falta de recursos financeiros", lab:"Necessidade de laboratório ou entidade especializada", outra:"Outra limitação"};
 const SEG_CLI = {instr:"Instruções de utilização necessárias", avisos:"Avisos de segurança necessários", limuso:"Limitações de utilização identificadas", manut:"Cuidados de manutenção necessários", nenhuma:"Nenhuma informação adicional considerada necessária"};
 const SG_CAMPOS = [["sgCat","cat"],["sgProc","proc"],["sgProcOutro","procOutro"],["sgMatOutro","matOutro"],["sgFabr","fabr"],["sgModelo","modelo"],["sgDim","dim"],["sgPeso","peso"],["sgNcomp","ncomp"],["sgUniaoTipo","uniaoTipo"],["sgObsTec","obsTec"],["sgUsosOutro","usosOutro"],["sgCondOutra","condOutra"],["sgLimTem","lim.tem"],["sgLimOutra","lim.outra"],["sgLimObs","lim.obs"],["sgInstr","instr"],["sgLimuso","limuso"],["sgManut","manut"]];
-const SG_VSEL = ["estado","tipo","satisf","corrigido","importante","motivo"];
+const SG_VSEL = ["estado","tipo","satisf","corrigido","importante","motivo","lote"];
 const SEG_VERIF = {realizado:"Realizado", nao_realizado:"Não realizado", nao_aplicavel:"Não aplicável"};
 const SEG_VERIF_ANT = {realizada:"realizado", por_realizar:"nao_realizado", recomendada:"nao_realizado"};   // estados da versão anterior
 const SEG_VTIPO = {formal:"Ensaio formal", pratica:"Verificação prática", observacao:"Simples observação"};
@@ -4742,6 +5002,33 @@ function segResumoVerifs(s){
   return {n:V.length, real:R.length, nreal:V.filter(v=>v.estado==="nao_realizado").length, na:V.filter(v=>v.estado==="nao_aplicavel").length,
     sat:R.filter(v=>v.satisf==="sim").length, insat:R.filter(v=>v.satisf==="nao").length, semc:R.filter(v=>v.satisf!=="sim"&&v.satisf!=="nao").length};
 }
+// Lotes e números de série já atribuídos a uma referência (encomendas ativas e arquivo), para ligar verificações e notas a uma versão concreta.
+function matNomesDe(h){
+  const ml=h&&h.matLotes?Object.keys(h.matLotes).map(k=>h.matLotes[k]&&h.matLotes[k].nome).filter(Boolean):[];
+  if(ml.length) return Array.from(new Set(ml));
+  const f=(h&&h.form)||{}, ids=[f.mat].concat(f.coresMat||[]).filter(Boolean);
+  return Array.from(new Set(ids.map(id=>{ const m=(S.materiais||[]).find(x=>x.id===id); return m?m.nome:""; }).filter(Boolean)));
+}
+function lotesDeRef(ref){
+  const out=[], vistos=new Set();
+  (S.historico||[]).forEach(h=>{ if(ehEncomenda(h) && h.lote && h.refProd===ref && !h.rejeitado && !vistos.has(h.lote)){ vistos.add(h.lote); out.push({lote:h.lote, rot:h.serieIni?"Nº de série":"Lote", mats:matNomesDe(h), qtd:h.qtd, h}); } });
+  (S.lotesArq||[]).forEach(x=>{ if(x && x.ref===ref && x.lote && !vistos.has(x.lote)){ vistos.add(x.lote); out.push({lote:x.lote, rot:"Lote", mats:(x.materiais||[]).map(m=>m&&m.nome).filter(Boolean), qtd:x.qtd, arq:true}); } });
+  return out.sort((a,b)=>String(a.lote).localeCompare(String(b.lote)));
+}
+const loteRotulo = l => `${l.lote}${l.mats&&l.mats.length?" · "+l.mats.join(" + "):""}${l.qtd?" · "+l.qtd+" un.":""}`;
+function loteOpcoes(ref, atual, vazio){
+  const L=lotesDeRef(ref), tem=L.some(l=>l.lote===atual);
+  return `<option value=""${!atual?" selected":""}>${esc(vazio)}</option>`+L.map(l=>`<option value="${esc(l.lote)}"${l.lote===atual?" selected":""}>${esc(loteRotulo(l))}</option>`).join("")+(atual&&!tem?`<option value="${esc(atual)}" selected>${esc(atual)}</option>`:"");
+}
+// Resumo por lote: quantas verificações cada lote tem e se alguma deu resultado insatisfatório.
+function segResumoLotes(s){
+  const V=(s.verifs||[]).filter(v=>v.estado!=="nao_aplicavel"), G=V.filter(v=>!v.lote), por={};
+  V.filter(v=>v.lote).forEach(v=>{ (por[v.lote]=por[v.lote]||[]).push(v); });
+  const ks=Object.keys(por).sort(); if(!ks.length) return "";
+  const lin=(nome,L)=>{ const r=L.filter(v=>v.estado==="realizado"), ins=r.filter(v=>v.satisf==="nao"), ok=r.filter(v=>v.satisf==="sim");
+    return `<tr><td><b>${esc(nome)}</b></td><td>${r.length} realizada${r.length!==1?"s":""}</td><td>${ok.length} satisfatória${ok.length!==1?"s":""}</td><td>${ins.length?`<b style="color:#A33427">${ins.length} insatisfatória${ins.length!==1?"s":""}</b>: ${esc(ins.map(v=>v.t+(v.res?" ("+v.res+")":"")+(v.corrigido?" [corrigido]":"")).join("; "))}`:"nenhuma insatisfatória"}</td></tr>`; };
+  return `<b>Resumo por lote ou n.º de série</b><table class="sg-lt"><tbody>${lin("Todos os lotes (gerais)",G)}${ks.map(k=>lin(k,por[k])).join("")}</tbody></table>`;
+}
 function segResumoHtml(s){
   const r=segResumoVerifs(s);
   return `<b>Resumo das verificações:</b> ${r.real} realizada${r.real!==1?"s":""} · ${r.nreal} não realizada${r.nreal!==1?"s":""} · ${r.na} não aplicáve${r.na!==1?"is":"l"} · ${r.sat} resultado${r.sat!==1?"s":""} satisfatório${r.sat!==1?"s":""} · ${r.insat} insatisfatório${r.insat!==1?"s":""}${r.semc?` · ${r.semc} sem classificação`:""}`;
@@ -4760,62 +5047,100 @@ function segConferir(a){
 }
 function segConferirTodos(){ let m=false; (S.artigos||[]).forEach(a=>{ if(a.seg && segConferir(a)) m=true; }); if(m) save(); return m; }
 // O que falta para se poder aprovar. A aplicação só ativa o botão quando a lista está vazia, mas a decisão é sempre do titular.
+// ---- «Ir ao que falta»: abre o painel certo, mostra o campo (e a secção recolhida onde está), foca-o e realça-o.
+function irAoCampo(alvo){
+  const el = typeof alvo==="string" ? document.querySelector(alvo) : alvo; if(!el) return false;
+  for(let d=el.closest("details"); d; d=d.parentElement?d.parentElement.closest("details"):null) d.open=true;
+  const foc = el.matches("input,select,textarea,button") ? el : el.querySelector("input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled])");
+  const caixa = el.closest(".f, .sg-item, .mat-c, .con-r, .sg-opts") || el;
+  try{ caixa.scrollIntoView({block:"center", behavior:"smooth"}); }catch(_){ try{ el.scrollIntoView(); }catch(__){} }
+  caixa.classList.remove("alvo-falta"); void caixa.offsetWidth; caixa.classList.add("alvo-falta"); setTimeout(()=>caixa.classList.remove("alvo-falta"), 4500);
+  if(foc){ try{ foc.focus({preventScroll:true}); }catch(_){ } }
+  return true;
+}
+const avHtml = x => String(x).charAt(0)==="\u0001" ? String(x).slice(1) : esc(x);        // item de aviso já em HTML (com atalhos)
+function avFaltaEmitente(lista, resto){            // «Falta a morada e o email do emitente em Parâmetros» com atalhos para cada campo
+  const nomes={nome:"o nome legal", morada:"a morada", email:"o email"};
+  return "\u0001Falta "+lista.map(k=>`<a href="#" class="vai" data-vai="par:${k}">${esc(nomes[k]||k)}</a>`).join(" e ")+" do emitente em Parâmetros"+esc(resto||".");
+}
+const dlgsAbertos = () => $$(".dlg:not([hidden])").filter(d=>d.id!=="dlgAviso");
+function fecharJanelasTodas(){
+  [["#dlgCtPrev",fecharCartaoPrev],["#dlgFol",fecharFolheto],["#dlgCart",fecharCartao],["#dlgSeg",fecharSeg],["#dlgMat",fecharMat],["#dlgArt",fecharArtigo],["#dlgRef",fecharRef],["#dlgProd",fecharProducao],["#dlgCx",cxFechar],["#dlgProduto",fecharProduto]].forEach(([s,f])=>{ const d=$(s); if(d&&!d.hidden){ try{ f(); }catch(_){ d.hidden=true; } } });
+}
+function irParametros(campo){
+  const ir=()=>{ fecharJanelasTodas(); trocarTab("par"); setTimeout(()=>irAoCampo(`[data-e="${campo}"]`), 120); };
+  const ab=dlgsAbertos().filter(d=>!["dlgCtPrev","dlgFol","dlgCx","dlgProduto"].includes(d.id));
+  if(ab.length) aviso("Ir para Parâmetros","Esta janela vai fechar. O que não tiveres guardado nela perde-se: guarda primeiro, se for preciso.","Ir para Parâmetros",true,ir); else ir();
+}
+// Alvos: «sel:#id» no painel aberto · «par:campo» em Parâmetros · «mat:id|separador|#campo» · «art:ref|#campo» · «seg:ref|#campo» · «cart:ref»
+function vaiAlvo(s){
+  const i=String(s).indexOf(":"), tp=String(s).slice(0,i), r=String(s).slice(i+1);
+  const noutra=(abrir,id,sel,fn)=>{ abrir(); const d=$(id); if(d) d.style.zIndex="96"; setTimeout(()=>{ if(fn) fn(); if(sel) irAoCampo(sel); },80); };
+  if(tp==="sel") return irAoCampo(r);
+  if(tp==="par") return irParametros(r);
+  if(tp==="mat"){ const [id,tab,sel]=r.split("|"); return noutra(()=>abrirMat(id),"#dlgMat",sel,()=>mtTab(tab||"geral")); }
+  if(tp==="art"){ const [ref,sel]=r.split("|"); return noutra(()=>abrirArtigo(ref),"#dlgArt",sel); }
+  if(tp==="seg"){ const [ref,sel]=r.split("|"); return noutra(()=>abrirSeg(ref),"#dlgSeg",sel); }
+  if(tp==="cart"){ return noutra(()=>abrirCartao(r),"#dlgCart"); }
+}
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-vai]"); if(!b) return; e.preventDefault(); e.stopPropagation(); vaiAlvo(b.dataset.vai); }, true);
+const matFaltaAlvo = (m,x)=>`mat:${m.id}|${/lote/.test(x)?"rast":"tec"}|${/lote/.test(x)?"#mtLLote":/^fabricante/.test(x)?"#mtFabr":/ficha de dados/.test(x)?"#mtFds":"#mtTds"}`;
 function segFalta(s, mat){
-  const f=[], t=x=>String(x||"").trim(), lim=s.lim||{}, cli=(s.cli&&s.cli.chk)||[];
-  if(s.enq==="por_classificar") f.push("Classificar o enquadramento legal (só GPSR, legislação específica ou produto de construção).");
-  else if(s.enq==="especifica" && !t(s.enqNota)) f.push("Indicar a legislação específica a verificar.");
+  const f=[]; f.al=[]; const A=(txt,al)=>{ f.push(txt); f.al.push(al||""); }; const t=x=>String(x||"").trim(), lim=s.lim||{}, cli=(s.cli&&s.cli.chk)||[];
+  if(s.enq==="por_classificar") A("Classificar o enquadramento legal (só GPSR, legislação específica ou produto de construção).","#sgEnq");
+  else if(s.enq==="especifica" && !t(s.enqNota)) A("Indicar a legislação específica a verificar.","#sgEnqNota");
   else if(s.enq==="construcao"){
     const c=s.c22||{};
-    if(!t(c.d)) f.push("Art. 22.º do Reg. 2024/3110: conjunto de dados 3D utilizado e sua adequação.");
-    if(!t(c.m)) f.push("Art. 22.º do Reg. 2024/3110: materiais conformes com os procedimentos aplicáveis.");
-    if(!t(c.c)) f.push("Art. 22.º do Reg. 2024/3110: verificação da compatibilidade entre dados 3D, material e tecnologia.");
-    if(!t(c.r)) f.push("Art. 22.º do Reg. 2024/3110: quem assume as responsabilidades do fabricante e coerência da informação dos fornecedores.");
+    if(!t(c.d)) A("Art. 22.º do Reg. 2024/3110: conjunto de dados 3D utilizado e sua adequação.","#sgC22d");
+    if(!t(c.m)) A("Art. 22.º do Reg. 2024/3110: materiais conformes com os procedimentos aplicáveis.","#sgC22m");
+    if(!t(c.c)) A("Art. 22.º do Reg. 2024/3110: verificação da compatibilidade entre dados 3D, material e tecnologia.","#sgC22c");
+    if(!t(c.r)) A("Art. 22.º do Reg. 2024/3110: quem assume as responsabilidades do fabricante e coerência da informação dos fornecedores.","#sgC22r");
   }
   // Características e utilização: bastam as seleções (ou o texto antigo equivalente). Não se exige o que não for relevante.
-  if(!(s.mats||[]).length && !t(mat) && !t(s.matTxt)) f.push("Material utilizado (secção 2).");
-  if((s.mats||[]).includes("outro") && !t(s.matOutro)) f.push("Indicar qual é o outro material (secção 2).");
-  (s.matRefs||[]).forEach(r=>{ const m=S.materiais.find(x=>x.ref===r); if(m) matInfoFalta(m,true).forEach(x=>f.push(`Material ${m.ref}: falta ${x} (Materiais e stock).`)); });
-  if(!s.proc && !t(s.tec)) f.push("Processo de fabrico (secção 2).");
-  if(s.proc==="outro" && !t(s.procOutro) && !t(s.tec)) f.push("Indicar qual é o outro processo de fabrico (secção 2).");
-  if(!(s.usos||[]).length && !t(s.fin)) f.push("Utilização prevista (secção 3).");
-  if((s.usos||[]).includes("outra") && !t(s.usosOutro) && !t(s.fin)) f.push("Indicar qual é a outra utilização (secção 3).");
-  if(!(s.users||[]).length && !t(s.uti)) f.push("Utilizadores previstos (secção 3).");
-  if(!s.semRiscos && !(s.riscos||[]).length) f.push("Riscos (secção 4): seleciona os que se aplicam ou marca «Nenhum risco identificado na avaliação inicial».");
-  (s.riscos||[]).forEach(r=>{
-    const q=[]; if(!r.grav) q.push("a gravidade"); if(!r.prob) q.push("a probabilidade"); if(!t(r.medida)) q.push("a medida preventiva"); if(!r.est) q.push("o estado");
-    if(q.length) f.push(`Risco «${r.tipo}»: indicar ${segJunta(q)}.`);
-    if(r.tipo==="Outros" && !t(r.desc)) f.push("Risco «Outros»: indicar qual é o risco.");
-    if(r.est==="verificar") f.push(`Risco «${r.tipo}» necessita de verificação: realiza-a e atualiza o estado do risco.`);
-    if(r.est==="nao") f.push(`Risco «${r.tipo}» não controlado: define uma medida eficaz e atualiza o estado, ou não aprovar o produto.`);
+  if(!(s.mats||[]).length && !t(mat) && !t(s.matTxt)) A("Material utilizado (secção 2).","#sgMats");
+  if((s.mats||[]).includes("outro") && !t(s.matOutro)) A("Indicar qual é o outro material (secção 2).","#sgMatOutro");
+  (s.matRefs||[]).forEach(r=>{ const m=S.materiais.find(x=>x.ref===r); if(m) matInfoFalta(m,true).forEach(x=>A(`Material ${m.ref}: falta ${x} (Materiais e stock).`, matFaltaAlvo(m,x))); });
+  if(!s.proc && !t(s.tec)) A("Processo de fabrico (secção 2).","#sgProc");
+  if(s.proc==="outro" && !t(s.procOutro) && !t(s.tec)) A("Indicar qual é o outro processo de fabrico (secção 2).","#sgProcOutro");
+  if(!(s.usos||[]).length && !t(s.fin)) A("Utilização prevista (secção 3).","#sgUsos");
+  if((s.usos||[]).includes("outra") && !t(s.usosOutro) && !t(s.fin)) A("Indicar qual é a outra utilização (secção 3).","#sgUsosOutro");
+  if(!(s.users||[]).length && !t(s.uti)) A("Utilizadores previstos (secção 3).","#sgUsers");
+  if(!s.semRiscos && !(s.riscos||[]).length) A("Riscos (secção 4): seleciona os que se aplicam ou marca «Nenhum risco identificado na avaliação inicial».","#sgRiscoOpts");
+  (s.riscos||[]).forEach((r,ri)=>{
+    const q=[]; const rs=(c)=>`[data-r="${ri}"][data-f="${c}"]`; if(!r.grav) q.push("a gravidade"); if(!r.prob) q.push("a probabilidade"); if(!t(r.medida)) q.push("a medida preventiva"); if(!r.est) q.push("o estado");
+    if(q.length) A(`Risco «${r.tipo}»: indicar ${segJunta(q)}.`, rs(!r.grav?"grav":!r.prob?"prob":!t(r.medida)?"medida":"est"));
+    if(r.tipo==="Outros" && !t(r.desc)) A("Risco «Outros»: indicar qual é o risco.", rs("desc"));
+    if(r.est==="verificar") A(`Risco «${r.tipo}» necessita de verificação: realiza-a e atualiza o estado do risco.`, rs("est"));
+    if(r.est==="nao") A(`Risco «${r.tipo}» não controlado: define uma medida eficaz e atualiza o estado, ou não aprovar o produto.`, rs("est"));
   });
   // Verificações: «não realizado» e «não aplicável» não reprovam nem impedem a aprovação por si.
   // Só impedem: «realizado» sem data ou sem resultado, resultado insatisfatório por corrigir, «não aplicável» sem justificação
   // e uma verificação não realizada que o titular marcou como necessária para esclarecer um risco.
-  (s.verifs||[]).forEach(v=>{
+  (s.verifs||[]).forEach((v,vi)=>{ const vs=(c)=>`[data-v="${vi}"][data-f="${c}"]`;
     if(v.estado==="realizado"){
       const q=[]; if(!t(v.data)) q.push("a data"); if(v.satisf!=="sim" && v.satisf!=="nao") q.push("o resultado (satisfatório ou insatisfatório)");
-      if(q.length) f.push(`Verificação «${v.t}»: registar ${q.join(" e ")}.`);
-      if(v.satisf==="nao" && !v.corrigido) f.push(`Verificação «${v.t}» com resultado insatisfatório: corrige e repete, ou marca-a como corrigida.`);
-    } else if(v.estado==="nao_aplicavel" && !t(v.just)) f.push(`Verificação «${v.t}» não aplicável: indicar a justificação.`);
+      if(q.length) A(`Verificação «${v.t}»: registar ${q.join(" e ")}.`, vs(!t(v.data)?"data":"satisf"));
+      if(v.satisf==="nao" && !v.corrigido) A(`Verificação «${v.t}» com resultado insatisfatório: corrige e repete, ou marca-a como corrigida.`, vs("corrigido"));
+    } else if(v.estado==="nao_aplicavel" && !t(v.just)) A(`Verificação «${v.t}» não aplicável: indicar a justificação.`, vs("just"));
   });
   const imp=(s.verifs||[]).filter(v=>v.estado==="nao_realizado" && v.importante);
-  if(imp.length) f.push(`${imp.length} verificação(ões) não realizada(s) e marcada(s) como necessária(s) para esclarecer um risco: ${imp.map(v=>"«"+v.t+"»").join(", ")}. Realiza-a, ou desmarca «necessária» se já não for preciso.`);
-  if(!(s.verifs||[]).some(v=>v.estado==="realizado") && !t(s.concl) && !t(lim.obs) && !s.conclMod) f.push("Nenhuma verificação foi realizada: explica nas observações do titular (secção 8) ou nas observações das limitações (secção 6) em que informação assenta a conclusão. Ter usado o produto sem problemas não basta por si.");
-  if(!lim.tem) f.push("Responder à pergunta sobre limitações técnicas (secção 6).");
+  if(imp.length) A(`${imp.length} verificação(ões) não realizada(s) e marcada(s) como necessária(s) para esclarecer um risco: ${imp.map(v=>"«"+v.t+"»").join(", ")}. Realiza-a, ou desmarca «necessária» se já não for preciso.`, `[data-v="${(s.verifs||[]).indexOf(imp[0])}"][data-f="importante"]`);
+  if(!(s.verifs||[]).some(v=>v.estado==="realizado") && !t(s.concl) && !t(lim.obs) && !s.conclMod) A("Nenhuma verificação foi realizada: explica nas observações do titular (secção 8) ou nas observações das limitações (secção 6) em que informação assenta a conclusão. Ter usado o produto sem problemas não basta por si.","#sgConcl");
+  if(!lim.tem) A("Responder à pergunta sobre limitações técnicas (secção 6).","#sgLimTem");
   else if(lim.tem==="sim"){
-    if(!(lim.tipos||[]).length) f.push("Limitações técnicas: indicar quais (secção 6).");
-    else if(lim.tipos.includes("outra") && !t(lim.outra)) f.push("Limitações técnicas: indicar qual é a outra limitação (secção 6).");
+    if(!(lim.tipos||[]).length) A("Limitações técnicas: indicar quais (secção 6).","#sgLimTipos");
+    else if(lim.tipos.includes("outra") && !t(lim.outra)) A("Limitações técnicas: indicar qual é a outra limitação (secção 6).","#sgLimOutra");
   }
-  if(!cli.length) f.push("Informação ao cliente: indicar o que é necessário, ou «Nenhuma informação adicional considerada necessária» (secção 7).");
+  if(!cli.length) A("Informação ao cliente: indicar o que é necessário, ou «Nenhuma informação adicional considerada necessária» (secção 7).","#sgCli");
   else {
-    if(cli.includes("avisos") && !t(s.avisos)) f.push("Escrever os avisos de segurança indicados como necessários (secção 7).");
-    if(cli.includes("instr") && !t(s.instr)) f.push("Escrever as instruções de utilização indicadas como necessárias (secção 7).");
-    if(cli.includes("limuso") && !t(s.limuso)) f.push("Escrever as limitações de utilização indicadas como necessárias (secção 7).");
-    if(cli.includes("manut") && !t(s.manut)) f.push("Escrever os cuidados de manutenção indicados como necessários (secção 7).");
+    if(cli.includes("avisos") && !t(s.avisos)) A("Escrever os avisos de segurança indicados como necessários (secção 7).","#sgAvisos");
+    if(cli.includes("instr") && !t(s.instr)) A("Escrever as instruções de utilização indicadas como necessárias (secção 7).","#sgInstr");
+    if(cli.includes("limuso") && !t(s.limuso)) A("Escrever as limitações de utilização indicadas como necessárias (secção 7).","#sgLimuso");
+    if(cli.includes("manut") && !t(s.manut)) A("Escrever os cuidados de manutenção indicados como necessários (secção 7).","#sgManut");
   }
-  if(t(s.faltas)) f.push("Há informação em falta registada. Resolve-a e apaga-a do campo «Informação em falta ou a confirmar».");
-  if(!t(s.data)) f.push("Data da avaliação.");
-  if(!t(s.resp)) f.push("Responsável pela avaliação.");
+  if(t(s.faltas)) A("Há informação em falta registada. Resolve-a e apaga-a do campo «Informação em falta ou a confirmar».","#sgFaltas");
+  if(!t(s.data)) A("Data da avaliação.","#sgData");
+  if(!t(s.resp)) A("Responsável pela avaliação.","#sgResp");
   return f;
 }
 // Sugestão da aplicação (não decide): o estado só muda por decisão do titular.
@@ -4960,12 +5285,15 @@ function sgListas(){
       corpo = ta(i,"just","Justificação (obrigatória para aprovar)");
     }
     const hs = (v.hist||[]).length ? `<div class="hint span2" style="font-size:11.5px">Alterações de estado: ${v.hist.slice(-5).map(h=>`${esc(fmtISO(h.em))} ${esc(SEG_VERIF[h.de]||h.de)} → ${esc(SEG_VERIF[h.para]||h.para)}`).join(" · ")}</div>` : "";
-    return `<div class="sg-item sg-v-${v.estado}"><div class="top"><b>${esc(v.t)}</b><button class="btn ghost sm" type="button" data-del="v${i}" aria-label="Remover verificação"${bq}>✕</button></div>
+    return `<div class="sg-item sg-v-${v.estado}"><div class="top"><span><b>${esc(v.t)}</b>${v.lote?` <span class="sg-lote">· ${esc(v.lote)}</span>`:""}</span><button class="btn ghost sm" type="button" data-del="v${i}" aria-label="Remover verificação"${bq}>✕</button></div>
     <div class="g2"><div class="f"><label>Estado</label><select data-v="${i}" data-f="estado"${bq}>${Object.keys(SEG_VERIF).map(k=>`<option value="${k}"${v.estado===k?" selected":""}>${SEG_VERIF[k]}</option>`).join("")}</select></div>
     <div class="f"><label>Natureza</label><select data-v="${i}" data-f="tipo"${bq}>${Object.keys(SEG_VTIPO).map(k=>`<option value="${k}"${v.tipo===k?" selected":""}>${SEG_VTIPO[k]}</option>`).join("")}</select></div>
+    <div class="f span2"><label>Lote ou n.º de série</label><select data-v="${i}" data-f="lote"${bq}>${loteOpcoes(dlgS.ref, v.lote||"", "Todos os lotes (verificação geral)")}</select></div>
     ${corpo}${hs}</div></div>`; }).join("")
     : `<div class="hint">Ainda sem verificações registadas.</div>`;
   $("#sgVerifResumo").innerHTML = segResumoHtml(s);
+  { const rl=segResumoLotes(s); $("#sgVerifLotes").hidden=!rl; $("#sgVerifLotes").innerHTML=rl; }
+  { const sv=$("#sgVerifLote"), sh=$("#sgHistLote"), va=sv.value, ha=sh.value; sv.innerHTML=loteOpcoes(dlgS.ref, va, "Todos os lotes (geral)"); sh.innerHTML=loteOpcoes(dlgS.ref, ha, "Todos / geral"); }
   $("#sgVerifBloq").hidden = s.estado!=="APROVADO";
   $("#sgHist").innerHTML = s.hist.length ? s.hist.slice().reverse().map(h=>`${esc(fmtISO(h.em))} · ${esc(h.nota)}`).join("<br>") : "Sem registos.";
 }
@@ -4983,7 +5311,8 @@ function sgEstado(){
   if(mudou){ box.hidden=false; box.className="sg-falta"; box.innerHTML=`<b>Alteração relevante.</b> Ao guardar, a ficha passa a PENDENTE e é preciso nova aprovação.`; }
   else if(s.estado==="APROVADO"){ box.hidden=false; box.className="sg-falta ok"; box.innerHTML=`<b>Aprovado</b> por ${esc(s.resp||"—")}, com base na informação disponível. Qualquer alteração de material, componentes, processo, utilização, riscos ou parâmetros retira a aprovação.`; }
   else if(s.estado==="NAO_APROVADO"){ box.hidden=false; box.className="sg-falta"; box.innerHTML=`<b>Não aprovado.</b> Existem riscos não controlados. Não colocar no mercado enquanto subsistirem, conforme a fundamentação.`; }
-  else if(falta.length){ box.hidden=false; box.className="sg-falta"; box.innerHTML=`<b>Falta para poder aprovar:</b><ul>${falta.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`; }
+  else if(falta.length){ box.hidden=false; box.className="sg-falta"; const prim=(falta.al||[]).find(Boolean), primV=prim?(/^(mat|art|seg|cart|par|sel):/.test(prim)?prim:"sel:"+prim):"";
+    box.innerHTML=`<b>Falta para poder aprovar:</b> ${primV?`<button type="button" class="btn ghost sm" data-vai="${esc(primV)}" style="margin-left:6px">Ir ao primeiro que falta</button>`:""} <span class="hint">ou clica num ponto da lista</span><ul>${falta.map((x,i)=>{ const al=(falta.al||[])[i]; const alvo=al?(/^(mat|art|seg|cart|par|sel):/.test(al)?al:"sel:"+al):""; return `<li>${alvo?`<a href="#" class="vai" data-vai="${esc(alvo)}">${esc(x)}</a>`:esc(x)}</li>`; }).join("")}</ul>`; }
   else { box.hidden=false; box.className="sg-falta ok"; box.innerHTML=`<b>Nada em falta.</b> Podes decidir: a aprovação continua a ser uma decisão tua.`; }
   const meses=segLegalMeses(); let ln="";
   if(s.estado!=="PENDENTE" && s.legal && s.legal!==SEG_LEGAL_REV) ln=`O enquadramento legal da aplicação foi revisto em ${fmtISO(SEG_LEGAL_REV)}, depois da decisão desta ficha (que considerou a revisão de ${fmtISO(s.legal)}). Confirma que nada mudou para este produto.`;
@@ -4993,18 +5322,19 @@ function sgEstado(){
   $("#sgConclEdBox").hidden=!s.conclMod; $("#sgConclRepor").hidden=!s.conclMod; $("#sgConclEditar").hidden=!!s.conclMod;
   $("#sgConclLab").textContent = s.conclMod ? "Conclusão automática atual (só para comparar; vale o texto que editaste)" : "Conclusão (gerada automaticamente a partir do que foi preenchido)";
   $("#sgConclEdNota").textContent = s.conclMod ? (auto!==s.conclBase ? `Os dados da ficha mudaram depois de editares este texto: revê-o. O texto automático de origem (${fmtISO(s.conclEdEm)}) continua guardado.` : `Texto editado em ${fmtISO(s.conclEdEm)}. O texto automático de origem fica guardado.`) : "";
-  const cartaoOk = s.estado==="APROVADO" && !mudou;
+  const cartaoOk = true;       // o cartão só com identificação não depende da aprovação da ficha
   { const aa=segArt(); $("#sgCartao").textContent = (aa && aa.cartao && cartaoDesat(aa, s)) ? "Cartão (rever) ⚠" : "Cartão de identificação"; }
-  $("#sgCartao").disabled=!cartaoOk; $("#sgCartao").title = cartaoOk ? "Cria o cartão de identificação para a embalagem" : "Disponível quando a ficha estiver APROVADA e sem alterações por guardar";
+  $("#sgCartao").disabled=!cartaoOk; $("#sgCartao").title = cartaoOk ? "Cria o cartão de identificação (produto, lote ou n.º de série, fabricante e quantidade) e o PDF para imprimir" : "";
   $("#sgVerifAdd").disabled = $("#sgVerifNova").disabled = $("#sgVerifCat").disabled = s.estado==="APROVADO";
   $("#sgVerifResumo").innerHTML = segResumoHtml(s);
+  { const rl=segResumoLotes(s); $("#sgVerifLotes").hidden=!rl; $("#sgVerifLotes").innerHTML=rl; }
   $("#sgAprovar").hidden = s.estado==="APROVADO"; $("#sgAprovar").disabled = falta.length>0;
   $("#sgAprovar").title = falta.length ? "Ainda falta informação ou verificações (ver o aviso no topo)." : "";
   $("#sgNaoAprov").hidden = s.estado==="NAO_APROVADO"; $("#sgPend").hidden = s.estado==="PENDENTE";
 }
 function sgGravar(){
   const d=dlgS, a=segArt(); if(!a) return false; sgLer();
-  { const nt=String($("#sgHistNota").value||"").trim(); if(nt){ d.s.hist.push({em:hojeISO(), nota:nt}); $("#sgHistNota").value=""; } }     // nota escrita e ainda sem «＋ Nota» também fica guardada
+  { const nt=String($("#sgHistNota").value||"").trim(); if(nt){ const lt=$("#sgHistLote").value; d.s.hist.push({em:hojeISO(), nota:(lt?`[${lt}] `:"")+nt, lote:lt||""}); $("#sgHistNota").value=""; } }     // nota escrita e ainda sem «＋ Nota» também fica guardada
   const novo=!a.seg;
   a.seg=JSON.parse(JSON.stringify(d.s));
   if(novo) a.seg.hist.push({em:hojeISO(), nota:"Ficha de segurança criada."});
@@ -5017,7 +5347,7 @@ function sgConfirmar(modo){
   const d=dlgS, a=segArt(); sgLer(); const s=d.s;
   $("#sgErro").textContent="";
   if(modo==="aprovar"){
-    const f=segFalta(s, a.material); if(f.length){ sgEstado(); $("#sgErro").textContent="Ainda falta informação para aprovar."; return; }
+    const f=segFalta(s, a.material); if(f.length){ sgEstado(); $("#sgErro").textContent="Ainda falta informação para aprovar: a levar-te ao primeiro ponto."; const p=(f.al||[]).find(Boolean); if(p) vaiAlvo(/^(mat|art|seg|cart|par|sel):/.test(p)?p:"sel:"+p); return; }
     d.conf="aprovar";
     $("#sgConfTxt").textContent=`Revi esta avaliação e considero os riscos de ${a.ref} controlados, com base na informação disponível, para o comercializar. Sei que é um estado interno de gestão e que não é certificação, marcação CE nem declaração de conformidade.`;
   } else {
@@ -5032,7 +5362,7 @@ function sgDecidir(){
   if(!$("#sgConfChk").checked){ $("#sgErro").textContent="Marca a confirmação para decidir."; return; }
   sgLer(); const s=d.s;
   if(d.conf==="aprovar"){
-    if(segFalta(s, a.material).length){ $("#sgErro").textContent="Ainda falta informação para aprovar."; return; }
+    { const f=segFalta(s, a.material); if(f.length){ $("#sgErro").textContent="Ainda falta informação para aprovar: a levar-te ao primeiro ponto."; const p=(f.al||[]).find(Boolean); if(p) vaiAlvo(/^(mat|art|seg|cart|par|sel):/.test(p)?p:"sel:"+p); return; } }
     s.estado="APROVADO"; s.rev=(s.rev||0)+1; s.snap=segSnap(a.material, s); s.legal=SEG_LEGAL_REV;
     s.hist.push({em:hojeISO(), nota:`Aprovado por ${s.resp} (revisão ${s.rev}). Enquadramento legal de ${fmtISO(SEG_LEGAL_REV)}.`});
   } else {
@@ -5104,8 +5434,8 @@ function docSeguranca(a){
         det = `<b>Não foi executada.</b> Não há resultado nem conclusão associados a esta verificação.\n<b>Motivo:</b> ${esc(SEG_MOTIVOS[v.motivo]||"não indicado")}${v.just?`\n<b>Observação:</b> ${esc(v.just)}`:""}${v.importante?`\nMarcada como necessária para esclarecer um risco.`:""}`;
       } else det = `${v.just?`<b>Justificação:</b> ${esc(v.just)}`:`<i style="color:#8895B0">Sem justificação registada.</i>`}`;
       const hs=(v.hist||[]).length?`\n<span style="font-size:7.5pt;color:#555">Alterações de estado: ${v.hist.slice(-5).map(h=>`${esc(fmtISO(h.em))} ${esc(SEG_VERIF[h.de]||h.de)} → ${esc(SEG_VERIF[h.para]||h.para)}`).join("; ")}</span>`:"";
-      return `<tr><td><b>${esc(v.t)}</b><br><span style="font-size:8pt">${esc(SEG_VTIPO[v.tipo]||"")}</span></td><td><b>${esc(st)}</b>${res?`<br><span style="font-size:8pt">${esc(res)}</span>`:""}</td><td style="white-space:pre-line">${det}${hs}</td></tr>`; }).join("")}</tbody></table>
-    <div style="margin-top:5pt;font-size:9pt;border:1px solid #C9D3E6;border-radius:4px;padding:5pt 7pt">${segResumoHtml(s)}</div>
+      return `<tr><td><b>${esc(v.t)}</b><br><span style="font-size:8pt">${esc(SEG_VTIPO[v.tipo]||"")}</span>${v.lote?`<br><span style="font-size:8pt"><b>${(lotesDeRef(a.ref).find(l=>l.lote===v.lote)||{}).rot==="Nº de série"?"Nº de série":"Lote"}:</b> ${esc(v.lote)}</span>`:`<br><span style="font-size:8pt">Todos os lotes</span>`}</td><td><b>${esc(st)}</b>${res?`<br><span style="font-size:8pt">${esc(res)}</span>`:""}</td><td style="white-space:pre-line">${det}${hs}</td></tr>`; }).join("")}</tbody></table>
+    <div style="margin-top:5pt;font-size:9pt;border:1px solid #C9D3E6;border-radius:4px;padding:5pt 7pt">${segResumoHtml(s)}${segResumoLotes(s)?`<div style="margin-top:4pt">${segResumoLotes(s)}</div>`:""}</div>
     <div style="font-size:8pt;margin-top:3pt">As verificações não realizadas não foram executadas e não têm resultado atribuído; a sua ausência não é, por si, uma avaliação negativa. A utilização quotidiana não é um ensaio normalizado e a ausência de fratura não prova segurança absoluta.</div>`:tx("")}
     ${sec("Limitações técnicas","Não são resultados de ensaio")}
     ${lim.tem==="sim"?`<div>Existem limitações técnicas na avaliação deste produto: ${esc(segJunta(segNomes(SEG_LIMT, lim.tipos, lim.outra))||"por indicar")}.${lim.obs?`\n${esc(lim.obs)}`:""}</div><div style="font-size:8pt;margin-top:3pt">Esta limitação explica o que não foi possível avaliar. Não é um resultado de ensaio.</div>`
@@ -5217,9 +5547,9 @@ $("#sgVerifAdd").onclick=()=>{ if(!dlgS) return; const cat=$("#sgVerifCat").valu
   if(!cat){ $("#sgErro").textContent="Escolhe o tipo de verificação."; return; }
   if(cat==="outros" && !nome){ $("#sgErro").textContent="Indica o nome do ensaio específico."; $("#sgVerifNova").focus(); return; }
   sgLer(); const t = nome ? (cat==="outros" ? nome : `${SEG_VCAT[cat]} — ${nome}`) : SEG_VCAT[cat];
-  dlgS.s.verifs.push({t, cat, tipo:SEG_VCAT_NAT[cat]||"pratica", estado:"nao_realizado", data:"", versao:"", cond:"", res:"", lim:"", proc:"", just:"", motivo:"", satisf:"", importante:false, corrigido:false, hist:[]});
+  dlgS.s.verifs.push({t, cat, tipo:SEG_VCAT_NAT[cat]||"pratica", estado:"nao_realizado", data:"", versao:"", cond:"", res:"", lim:"", proc:"", just:"", motivo:"", satisf:"", importante:false, corrigido:false, hist:[], lote:$("#sgVerifLote").value||""});
   $("#sgVerifNova").value=""; $("#sgVerifCat").value=""; $("#sgErro").textContent=""; sgListas(); sgEstado(); };
-$("#sgHistAdd").onclick=()=>{ if(!dlgS) return; const t=$("#sgHistNota").value.trim(); if(!t){ $("#sgErro").textContent="Escreve a nota."; return; } sgLer(); dlgS.s.hist.push({em:hojeISO(), nota:t}); $("#sgHistNota").value=""; $("#sgErro").textContent=""; sgListas(); sgEstado(); };
+$("#sgHistAdd").onclick=()=>{ if(!dlgS) return; const t=$("#sgHistNota").value.trim(); if(!t){ $("#sgErro").textContent="Escreve a nota."; return; } sgLer(); const lt=$("#sgHistLote").value; dlgS.s.hist.push({em:hojeISO(), nota:(lt?`[${lt}] `:"")+t, lote:lt||""}); $("#sgHistNota").value=""; $("#sgErro").textContent=""; sgListas(); sgEstado(); };
 $("#dlgSeg").addEventListener("input", e=>{
   if(!dlgS) return; const t=e.target;
   if(t.dataset.r!==undefined) dlgS.s.riscos[+t.dataset.r][t.dataset.f]=t.value;
@@ -5319,7 +5649,7 @@ function migrarLotes(st){
 }
 migrarLotes(S);
 migrarMateriais(S);
-migrarConf(S); migrarForn(S);
+migrarConf(S); migrarForn(S); migrarProc(S);
 // SCM-P001 passou a «Porta-Chaves Oval…» (v3.7). Só muda se o nome ainda for o antigo de origem, para não apagar um nome que o titular tenha escolhido.
 const NOME_TERMO = "impressão 3D em material termoplástico";
 function nomeProdTermo(n){
@@ -5796,6 +6126,7 @@ function ctPreencher(){
   $("#ctTitulo2").value=cc.titulo||""; $("#ctDesc").value=cc.desc||""; $("#ctMat").value=cc.mat||""; $("#ctUso").value=cc.uso||""; $("#ctCuid").value=cc.cuid||""; $("#ctLim").value=cc.lim||"";
   ctAvisosHtml(cc, ro);
   ["ctFmt","ctW","ctH","ctTitulo2","ctDesc","ctMat","ctUso","ctCuid","ctLim","ctAvisoAdd","ctIdSo"].forEach(id=>$("#"+id).disabled=ro);
+  if(!dlgC.fichaOk){ $("#ctIdSo").checked=true; $("#ctIdSo").disabled=true; $("#ctCompl").hidden=true; }
 }
 function ctLer(){
   if(dlgC.ver!==null) return; const k=dlgC.cart, c=k.c;
@@ -5803,15 +6134,15 @@ function ctLer(){
   c.titulo=$("#ctTitulo2").value.trim(); c.desc=$("#ctDesc").value.trim(); c.mat=$("#ctMat").value.trim(); c.uso=$("#ctUso").value.trim(); c.cuid=$("#ctCuid").value.trim(); c.lim=$("#ctLim").value.trim();
 }
 function ctAtualizar(){
-  const a=ctArt(), s=a.seg, ro=dlgC.ver!==null, k=ctConteudo(), c=k.c||k, id=ctId();
+  const a=ctArt(), s=a.seg||{}, ro=dlgC.ver!==null, k=ctConteudo(), c=k.c||k, id=ctId();
   const kk=Object.assign({}, k, {c, idSo:dlgC.cart.idSo!==false});
   $("#ctPersF").hidden=$("#ctPersF2").hidden = $("#ctFmt").value!=="pers";
   const q=ctQ(id.h, id.h&&id.h.serieIni?0:null), aj=cartaoAjustar(a, kk, id.txt, id.fab, id.rot, q); dlgC.cabe=aj.cabe; dlgC.k=aj.k;
   $("#ctPrev").innerHTML=cartaoRender(a, kk, id.txt, id.fab, id.rot, aj.k, q);
   const d=cartaoDim(kk); $("#ctPrevNota").textContent = `Pré-visualização a tamanho real (${d.w} × ${d.h} mm). É o que se imprime.` + (aj.cabe ? "" : " O conteúdo não cabe neste formato com letra legível: escolhe um formato maior ou reduz os textos.");
   const e=S.emitente, f=[]; if(!e.morada) f.push("a morada"); if(!e.email) f.push("o email");
-  $("#ctAviso").textContent = (f.length ? `Falta ${f.join(" e ")} do emitente em Parâmetros. O cartão deve levar a morada postal e o email do fabricante.` : "") + (!aj.cabe ? ((f.length?" ":"")+"O texto não cabe no formato escolhido.") : "");
-  const bloq = f.length>0 || !aj.cabe || ro;
+  $("#ctAviso").innerHTML = (f.length ? avHtml(avFaltaEmitente(f.map(x=>/morada/.test(x)?"morada":"email"), ". O cartão deve levar a morada postal e o email do fabricante.")) : "") + (!aj.cabe ? ((f.length?" ":"")+"O texto não cabe no formato escolhido.") : "");
+  const bloq = !aj.cabe || ro;       // a falta de morada ou email avisa, mas não bloqueia (ver «Criar PDF dos cartões»)
   $("#ctOk").disabled=bloq; $("#ctAprovar").disabled=bloq || dlgC.cart.estado==="aprovado"; $("#ctGuardar").disabled=ro; $("#ctRegen").disabled=ro;
   $("#ctRestaurar").hidden=!ro;
   const des=!!(dlgC.cart.snap && dlgC.cart.snap!==JSON.stringify(cartaoFonte(a, s))); $("#ctDesat").hidden=!des || ro; $("#ctRevisto").hidden=!des || ro;
@@ -5824,13 +6155,15 @@ function ctAtualizar(){
   $("#ctVer").value = ro ? String(dlgC.ver) : "";
 }
 function abrirCartao(ref, loteSel){
-  const a=artigosCat().find(x=>x.ref===ref), s=a && a.seg;
-  if(!a || !s || s.estado!=="APROVADO"){ toast("O cartão só se cria com a ficha de segurança APROVADA."); return; }
+  const a=artigosCat().find(x=>x.ref===ref), s=(a && a.seg) || {};
+  if(!a){ toast("Produto não encontrado."); return; }
+  const fichaOk = s.estado==="APROVADO";
   const lotes=S.historico.filter(h=>ehEncomenda(h) && h.lote && h.refProd===ref).sort((x,y)=>y.lote.localeCompare(x.lote));
   const fonte=cartaoFonte(a, s);
   const cart = a.cartao ? JSON.parse(JSON.stringify(a.cartao)) : {fmt:"cartao", w:90, h:50, c:fonte, estado:"rascunho", rev:1, snap:JSON.stringify(fonte), geradoEm:hojeISO(), hist:[], idSo:true};
   cart.hist=cart.hist||[]; if(cart.idSo===undefined) cart.idSo=true;
-  dlgC={ref, lotes, cart, ver:null, guardado:!!a.cartao, cabe:true, k:1};
+  if(!fichaOk) cart.idSo=true;          // sem ficha aprovada só há cartão de identificação: os avisos de segurança exigem a ficha aprovada
+  dlgC={ref, lotes, cart, ver:null, guardado:!!a.cartao, cabe:true, k:1, fichaOk};
   $("#ctSub").textContent=ref+" · "+a.nome;
   $("#ctLote").innerHTML=lotes.map(h=>`<option value="${esc(h.id)}">${esc(h.lote)} · ${esc(h.encNumero||h.numero||"")} · ${h.qtd} un.</option>`).join("")+`<option value="">Sem lote (para preencher à mão)</option>`;
   const sel=lotes.find(h=>h.lote===loteSel) || lotes[0];
@@ -5883,13 +6216,18 @@ $("#ctRestaurar").onclick=()=>{
 };
 $("#ctOk").onclick=()=>{
   if(!dlgC || dlgC.ver!==null) return;
-  const a=ctArt(), s=a && a.seg; if(!a || !s || s.estado!=="APROVADO"){ toast("A ficha de segurança já não está aprovada."); fecharCartao(); return; }
+  const a=ctArt(); if(!a){ fecharCartao(); return; }
   ctLer(); if(!dlgC.cabe) return;
+  if(dlgC.cart.idSo===false && !(a.seg && a.seg.estado==="APROVADO")){ toast("O cartão completo, com avisos de segurança, só se cria com a ficha APROVADA. Escolhe «Só identificação»."); return; }
+  const e0=S.emitente, fe=[]; if(!e0.morada) fe.push("morada"); if(!e0.email) fe.push("email");
+  if(fe.length && !dlgC.semContacto){
+    aviso("Falta o contacto do fabricante", `Em Parâmetros falta ${fe.map(x=>x==="morada"?"a morada":"o email").join(" e ")} do emitente. O cartão de identificação deve levar a morada postal e o email do fabricante (GPSR, art. 9(6)). Podes criar já o PDF, mas o cartão sai sem esses dados.`, "Criar mesmo assim", true, ()=>{ if(dlgC){ dlgC.semContacto=true; $("#ctOk").click(); } }, "Ir para Parâmetros", ()=>irParametros(fe[0])); return; }
   const n=Math.min(200, Math.max(1, Math.round(num($("#ctQtd").value,1)))), id=ctId(), h=id.h, kk=dlgC.cart, k=dlgC.k, d=cartaoDim(kk);
   ctGuardar(false);
   const um = h && h.serieIni ? Array.from({length:n},(_,i)=>cartaoRender(a, kk, i<(h.serieQtd||1)?serieDe(h,i):"", id.fab, "Nº de série", k, i<(h.serieQtd||1)?ctQ(h,i):ctQ(h,null))).join("") : Array(n).fill(cartaoRender(a, kk, id.txt, id.fab, id.rot, k, ctQ(h,null))).join("");
   fecharCartao();
   abrirDoc(`<div class="noprint hint" style="margin-bottom:10px">Cartões a tamanho real (${d.w} × ${d.h} mm). Para PDF: «Imprimir» e escolhe «Guardar como PDF», com escala 100 %, sem «ajustar à página». Corta pelas linhas.</div><div class="cartoes">${um}</div>`);
+  setTimeout(()=>{ try{ window.print(); }catch(_){ } }, 450);
 };
 // ---- Cartão de segurança em folheto: 1 página só com os cuidados de utilização (traduzidos dos riscos e verificações da ficha) e o fabricante.
 // Não inventa nada: só mostra o que está na ficha. Não é certificação, declaração de conformidade nem marcação CE.
@@ -5905,8 +6243,10 @@ const FOL_CUID = [
   {s:"Em caso de irritação da pele, deixar de utilizar o produto.", r:["Contacto com a pele"]},
   {s:"Verificar regularmente o estado do produto.", r:["Desgaste","Fratura ou quebra","Quebra ou deformação","Desprendimento de componentes","Falha de fixação"], v:["desg"]}
 ];
-function folhetoDados(a, s0){
+function folhetoDados(a, s0, lote){
   const s=segNormalizar(JSON.parse(JSON.stringify(s0||a.seg||segNovo()))), t=x=>String(x||"").trim(), cli=(s.cli&&s.cli.chk)||[];
+  // Para um lote ou n.º de série só contam as verificações gerais e as desse lote; sem lote contam todas.
+  if(lote) s.verifs=(s.verifs||[]).filter(v=>!v.lote||v.lote===lote);
   const e=S.emitente, mats=segNomes(SEG_MATS, s.mats, s.matOutro), cad=segMatsCad(a, s);
   const proc = s.proc ? (s.proc==="outro" && t(s.procOutro) ? t(s.procOutro) : SEG_PROC[s.proc]) : t(s.tec);
   const tmax=cad.map(m=>num(m.tmax)).filter(x=>x>0), tmin=tmax.length?Math.min.apply(null,tmax):0;
@@ -5933,11 +6273,11 @@ function folhetoDados(a, s0){
   if(s.enq==="especifica" && t(s.enqNota)) leg1.push("Legislação específica indicada na ficha: "+t(s.enqNota)+".");
   const leg2=["Reg. (UE) 2023/988 (GPSR), art. 9(7): instruções e informações de segurança; art. 9(8): medidas corretivas se o produto se revelar perigoso; art. 9(11): canal para reclamações e comunicação de problemas de segurança."];
   if((s.users||[]).includes("criancas")) leg2.push("Brinquedos: Dir. 2009/48/CE (até 31/07/2030) e Reg. (UE) 2025/2509 (desde 01/08/2030), só se o produto for concebido ou destinado ao brincar de menores de 14 anos.");
-  return {a, s, d, verifs, nreal, formais, lim, riscos, avisos, semFrase, insat, nver:(s.verifs||[]).filter(v=>v.estado!=="nao_aplicavel").length, instr, manut, limuso, leg1, leg2, estado:s.estado, rev:s.rev||0, data:s.data, contacto:[e.morada,e.email].filter(Boolean).join(" · "), fab:e.marca||e.nome||"", fabNome:(e.marca&&e.nome)?e.nome:""};
+  return {a, s, lote:lote||"", d, verifs, nreal, formais, lim, riscos, avisos, semFrase, insat, nver:(s.verifs||[]).filter(v=>v.estado!=="nao_aplicavel").length, instr, manut, limuso, leg1, leg2, estado:s.estado, rev:s.rev||0, data:s.data, contacto:[e.morada,e.email].filter(Boolean).join(" · "), fab:e.marca||e.nome||"", fabNome:(e.marca&&e.nome)?e.nome:""};
 }
 function folhetoRender(f, fmt, k, marca){
   const F=FOL_FMT[fmt]||FOL_FMT.A5, e=S.emitente, logo=e.logo?`<img src="${esc(e.logo)}" alt="">`:`<img src="${LOGO_SCM}" alt="">`, a=f.a;
-  const topo=`<div class="fol-top">${logo}<div class="fe">${esc(f.fab||"Impressão 3D")}${f.fabNome?`<small>${esc(f.fabNome)}</small>`:""}</div><div class="ft">CARTÃO DE SEGURANÇA<small>Cuidados de utilização</small></div></div><div class="fol-prod">${esc(a.nome)}<small>${esc(a.ref)}</small></div>`;
+  const topo=`<div class="fol-top">${logo}<div class="fe">${esc(f.fab||"Impressão 3D")}${f.fabNome?`<small>${esc(f.fabNome)}</small>`:""}</div><div class="ft">CARTÃO DE SEGURANÇA<small>Cuidados de utilização</small></div></div><div class="fol-prod">${esc(a.nome)}<small>${esc(a.ref)}${f.lote?` · ${esc((lotesDeRef(a.ref).find(l=>l.lote===f.lote)||{}).rot==="Nº de série"?"Nº de série":"Lote")} ${esc(f.lote)}`:""}</small></div>`;
   const ul=x=>x.length?`<ul class="fol-l">${x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul>`:"";
   // Só cuidados de utilização: os traduzidos dos riscos e verificações da ficha e a indicação geral de parar de usar se algo falhar.
   const itens = f.avisos.concat(["Se a peça se partir, deformar ou tiver arestas, deixe de a utilizar e contacte o fabricante."]);
@@ -5959,27 +6299,28 @@ let dlgF=null;
 function folhetoAvisos(f, aj, aprov){
   const al=[]; if(!aprov) al.push("A ficha ainda não está APROVADA: só depois de aprovada e guardada se gera o PDF para imprimir.");
   if(!aj.cabe) al.push("O conteúdo não cabe neste formato com letra legível: escolhe um formato maior ou reduz os textos da ficha.");
-  const e=S.emitente, m=[]; if(!e.morada) m.push("a morada"); if(!e.email) m.push("o email"); if(m.length) al.push("Falta "+m.join(" e ")+" do emitente em Parâmetros (o fabricante deve poder ser contactado).");
+  const e=S.emitente, m=[]; if(!e.morada) m.push("morada"); if(!e.email) m.push("email"); if(m.length) al.push(avFaltaEmitente(m," (o fabricante deve poder ser contactado)."));
   if(f.riscos.length===0 && !f.s.semRiscos) al.push("A ficha não tem riscos registados.");
   if(!f.avisos.length && !f.instr && !f.manut && !f.limuso) al.push("A ficha ainda não dá origem a cuidados de utilização: o cartão só leva a indicação geral de parar de usar o produto se algo falhar.");
   if(f.semFrase.length) al.push("Sem frase de cuidado para: "+f.semFrase.join(", ")+". Se for preciso avisar quem usa o produto, escreve-o nos avisos da ficha.");
   if(f.insat.length) al.push("Verificação com resultado insatisfatório por corrigir: "+f.insat.join("; ")+".");
   return al;
 }
-function folhetoAtual(){ const a=segArt(); if(!a||!dlgS) return null; return folhetoDados(a, dlgS.s); }
+function folhetoAtual(){ const a=segArt(); if(!a||!dlgS) return null; return folhetoDados(a, dlgS.s, $("#flLote").value); }
 function abrirFolheto(){
-  if(!dlgS) return; const a=segArt(); if(!a) return; dlgF={ref:a.ref}; $("#flSub").textContent=a.ref+" · "+a.nome; $("#flFmt").value=$("#flFmt").value||"A5"; flAtualizar(); $("#dlgFol").hidden=false;
+  if(!dlgS) return; const a=segArt(); if(!a) return; dlgF={ref:a.ref}; $("#flSub").textContent=a.ref+" · "+a.nome; $("#flFmt").value=$("#flFmt").value||"A5"; $("#flLote").innerHTML=loteOpcoes(a.ref, "", "Todos os lotes (todos os cuidados)"); flAtualizar(); $("#dlgFol").hidden=false;
 }
 function flAtualizar(){
   const f=folhetoAtual(); if(!f) return; const fmt=$("#flFmt").value, aj=folhetoAjustar(f,fmt), ap=f.estado==="APROVADO", al=folhetoAvisos(f,aj,ap);
-  $("#flAviso").hidden=!al.length; $("#flAviso").innerHTML=al.map(esc).join("<br>"); dlgF.cabe=aj.cabe;
+  $("#flAviso").hidden=!al.length; $("#flAviso").innerHTML=al.map(avHtml).join("<br>"); dlgF.cabe=aj.cabe;
   $("#flPdf").disabled = !ap || !aj.cabe; $("#flPdf").title = ap ? "Abre o folheto para guardar em PDF ou imprimir" : "Disponível quando a ficha estiver APROVADA";
-  $("#flResumo").innerHTML = `<b>Uma página:</b> ${f.avisos.length} cuidado${f.avisos.length===1?"":"s"} de utilização, traduzido${f.avisos.length===1?"":"s"} de ${f.riscos.length} risco${f.riscos.length===1?"":"s"} e ${f.nver} verificaç${f.nver===1?"ão":"ões"} da ficha${f.instr||f.manut||f.limuso?", mais as instruções e limitações que marcaste para o cliente":""}, e os dados do fabricante.`;
+  $("#flResumo").innerHTML = `<b>Uma página${f.lote?` · ${esc(f.lote)}`:""}:</b> ${f.avisos.length} cuidado${f.avisos.length===1?"":"s"} de utilização, traduzido${f.avisos.length===1?"":"s"} de ${f.riscos.length} risco${f.riscos.length===1?"":"s"} e ${f.nver} verificaç${f.nver===1?"ão":"ões"} da ficha${f.instr||f.manut||f.limuso?", mais as instruções e limitações que marcaste para o cliente":""}, e os dados do fabricante.`;
 }
 function fecharFolheto(){ $("#dlgFol").hidden=true; dlgF=null; }
 $("#flX").onclick=fecharFolheto; $("#flFechar").onclick=fecharFolheto;
 $("#dlgFol").addEventListener("click", e=>{ if(e.target===$("#dlgFol")) fecharFolheto(); });
 $("#flFmt").addEventListener("change", ()=>{ if(dlgF) flAtualizar(); });
+$("#flLote").addEventListener("change", ()=>{ if(dlgF) flAtualizar(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && dlgF && !$("#dlgFol").hidden && $("#dlgCtPrev").hidden){ e.stopPropagation(); fecharFolheto(); } }, true);
 $("#sgCartaoSeg").onclick=abrirFolheto;
 $("#flPrever").onclick=()=>{
@@ -5988,7 +6329,7 @@ $("#flPrever").onclick=()=>{
 };
 $("#flPdf").onclick=()=>{
   if(!dlgS) return; const r=dlgS.ref, fmt=$("#flFmt").value; sgGravar(); const a=artigosCat().find(x=>x.ref===r); if(!a || !a.seg || a.seg.estado!=="APROVADO"){ toast("A ficha tem de estar APROVADA."); return; }
-  const f=folhetoDados(a, a.seg), aj=folhetoAjustar(f,fmt); if(!aj.cabe){ toast("O conteúdo não cabe neste formato."); return; }
+  const f=folhetoDados(a, a.seg, $("#flLote").value), aj=folhetoAjustar(f,fmt); if(!aj.cabe){ toast("O conteúdo não cabe neste formato."); return; }
   fecharFolheto(); fecharSeg();
   abrirDoc(`<div class="noprint hint" style="margin-bottom:10px">Cartão de segurança ${esc(FOL_FMT[fmt].n)}, 1 página. Na janela de impressão escolhe «Guardar como PDF», sem margens e com escala 100 %; o tamanho da página já vem definido. Se a janela não abrir, usa «Imprimir».</div>`+folhetoRender(f,fmt,aj.k));
   setTimeout(()=>{ try{ window.print(); }catch(_){ } }, 450);
@@ -5997,13 +6338,13 @@ $("#flPdf").onclick=()=>{
 function cartaoPrever(a, kk, id, avisos, sub){
   const q=ctQ(id.h, id.h&&id.h.serieIni?0:null), aj=cartaoAjustar(a, kk, id.txt, id.fab, id.rot, q), d=cartaoDim(kk), al=(avisos||[]).slice();
   if(!aj.cabe) al.push("O conteúdo não cabe neste formato com letra legível: escolhe um formato maior ou reduz os textos.");
-  const e=S.emitente, f=[]; if(!e.morada) f.push("a morada"); if(!e.email) f.push("o email");
-  if(f.length) al.push("Falta "+f.join(" e ")+" do emitente em Parâmetros (o cartão deve levar a morada postal e o email do fabricante).");
+  const e=S.emitente, f=[]; if(!e.morada) f.push("morada"); if(!e.email) f.push("email");
+  if(f.length) al.push(avFaltaEmitente(f," (o cartão deve levar a morada postal e o email do fabricante)."));
   cartaoPreverHtml(`<div class="cp-marca">${cartaoRender(a, kk, id.txt, id.fab, id.rot, aj.k, q)}</div>`, sub, al, `Tamanho real (${d.w} × ${d.h} mm). ${id.h?"Lote "+id.txt+".":"Sem lote: lote, fabrico, encomenda e quantidade ficam em branco."} É só uma pré-visualização: não cria cartões nem guarda alterações.`, "Pré-visualização do cartão de identificação");
 }
 function cartaoPreverHtml(html, sub, al, nota, titulo){
   $("#cpTitulo").textContent=titulo; $("#cpSub").textContent=sub||"";
-  $("#cpAlerta").hidden=!al.length; $("#cpAlerta").innerHTML=al.map(esc).join("<br>");
+  $("#cpAlerta").hidden=!al.length; $("#cpAlerta").innerHTML=al.map(avHtml).join("<br>");
   $("#cpCorpo").innerHTML=html; $("#cpNota").textContent=nota;
   $("#dlgCtPrev").hidden=false; $("#cpOk").focus();
 }
@@ -6025,7 +6366,7 @@ $("#sgPrevCart").onclick=()=>{
   const id = h ? (h.serieIni ? {txt:serieDe(h,0), rot:"Nº de série", fab:h.produzidoEm, h} : {txt:h.lote, rot:"Lote", fab:h.produzidoEm, h}) : {txt:"", rot:"Lote", fab:"", h:null};
   cartaoPrever(a, kk, id, av, a.ref+" · "+a.nome);
 };
-$("#sgCartao").onclick=()=>{ if(!dlgS) return; const r=dlgS.ref; sgGravar(); const a=artigosCat().find(x=>x.ref===r); if(!a.seg || a.seg.estado!=="APROVADO"){ return; } fecharSeg(); abrirCartao(r); };
+$("#sgCartao").onclick=()=>{ if(!dlgS) return; const r=dlgS.ref; sgGravar(); const a=artigosCat().find(x=>x.ref===r); if(!a) return; fecharSeg(); abrirCartao(r); };
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-cartao]"); if(!b) return; const h=S.historico.find(x=>x.id===b.dataset.cartao); if(h) abrirCartao(h.refProd, h.lote); });
 
 
@@ -6409,6 +6750,9 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"4.3", t:"Nova página «Processos de fabrico»: por produto, monta a estrutura entradas → processo → produto (por exemplo filamento e argolas de metal → montagem manual → porta-chaves embalado), vê o consumo previsto e registado de cada encomenda e imprime os consumos em PDF. Os consumos dos componentes só contam e saem do stock quando a encomenda fica Embalada. Cartão de identificação: já se cria e imprime em PDF mesmo com a ficha de segurança por aprovar (o cartão completo, com avisos, continua a pedir a ficha aprovada); se faltar a morada ou o email em Parâmetros, a app avisa e deixa escolher entre ir preencher ou criar mesmo assim."},
+  {v:"4.2", t:"A app identifica o que falta e leva-te diretamente ao campo: na ficha de segurança cada ponto de «Falta para poder aprovar» é um atalho que abre a secção, mostra o campo e realça-o; o mesmo nos materiais (fabricante, lote, FDS), nos avisos dos cartões e do folheto (morada e email em Parâmetros), nos documentos em falta da Fiscalização e na publicação (repositório e token)."},
+  {v:"4.1", t:"Ficha de segurança por lote ou n.º de série: cada verificação e cada nota do histórico podem ficar ligadas a um lote ou n.º de série da mesma referência (por exemplo, a versão preta e a versão branca), ou a todos. A ficha mostra o resumo por lote, o dossiê indica o lote em cada verificação, e o cartão de segurança pode ser gerado para um lote, com as verificações gerais e as desse lote."},
   {v:"4.0", t:"Novo módulo Fiscalização e Conformidade: painel com os indicadores principais; lista de verificação por produto (conforme, por verificar, não aplicável, necessita de correção) com observações e sem declarar conformidade sozinha; registo de reclamações e incidentes e de ações corretivas e preventivas, ligados à ficha de segurança e ao lote; preparação de documentação para fiscalização com dossier técnico em PDF (índice, versão documental, paginação, logótipo), documentos à escolha e sem dados pessoais de clientes por defeito. Controlo documental: as versões da ficha de segurança ficam guardadas e consulta-se a versão válida na data de fabrico; alterações a materiais ou parâmetros de fabrico sinalizam a revisão dos produtos afetados sem mudar conclusões; os lotes eliminados ficam num registo permanente. O enquadramento legal distingue obrigações legais, normas técnicas, recomendações e boas práticas, com diploma e artigo. Fornecedores: registo central com referência permanente SCM-FORN001, SCM-FORN002… (nome comercial e denominação legal separados, n.º fiscal internacional, morada, fonte e data de verificação), suporte para a Amazon e para vendedores terceiros da Amazon.es sem herdarem os dados da Amazon, prevenção de duplicados, associação a materiais SCM-MAT e a lotes de compra e atualização em lote com revisão antes de gravar. Número de inscrição na Ordem dos Engenheiros nos documentos, em letra pequena. Botões Encargos, Fiscalização e Balanço anual afastados. Estado das encomendas com o passo «Embalado» à parte (cor própria e filtro «Embalados» no estado e no histórico públicos). Cartão de identificação com a encomenda e a quantidade do lote (ou «Unidade n de N» nos números de série). Rodapé de aviso. A indicação da versão já não abre as atualizações: o botão «Atualizações» fica ao lado de «Parâmetros». Publicação no GitHub: os tokens ficam guardados neste dispositivo logo que são colados, «Publicar a app» a partir do zip ou do html (envia só o que mudou e renova a cache do telemóvel) e publicação automática opcional do estado e do histórico. Botão «Pré-visualizar cartão» na ficha de segurança e «Pré-visualizar» no cartão: mostram o cartão a tamanho real, com marca de água, sem criar nem guardar nada. Cartão de segurança em folheto de 2 páginas (A5, A6 ou DL): dados técnicos na primeira e indicações de segurança na segunda, com os riscos e as verificações da ficha traduzidos em cuidados de utilização em frases simples (por exemplo «Evitar impactos fortes e utilização que possa provocar a quebra da peça.») e os dados do fabricante, com a base legal em letra pequena; pré-visualização e PDF para imprimir. O cartão de identificação passa a ser um cartão à parte, só com identificação, encomenda e quantidade, também com pré-visualização. O cartão de segurança traduz os riscos e as verificações da ficha em cuidados de utilização em linguagem simples («Não expor a temperaturas elevadas.», «Verificar regularmente o estado do produto.», etc.) e termina com o bloco do fabricante. Todas as referências de produto (SCM-P…) terminam em «por impressão 3D em material termoplástico», também as novas ou editadas. Referências: botão «Exportar para o FIZ», com o ficheiro CSV de importação de artigos no formato do FIZ (a referência vai à frente da designação). Correções: em Materiais, a compra escrita em «Rastreabilidade» sem carregar em «Juntar lote» já não se perde ao guardar (e os lotes passam a poder ser editados); a nota escrita na ficha de segurança sem «＋ Nota» também fica guardada; o lote da embalagem em uso fica registado na produção. «Guardar» passou a manter o cartão aberto (material, artigo, fornecedor, ocorrência, ação, referência e falhas de produção) e há «Guardar e sair» para fechar; guardar um registo novo e voltar a guardar atualiza-o, não o duplica. Os custos lançados no Balanço («Custos que a app não regista»: software e outros custos operacionais do ano) passam a ser diluídos no preço por hora de máquina, com um teto em % da produção (Parâmetros) para o valor por unidade não subir muito. O cartão de segurança passou a ter uma só página, só com os cuidados de utilização e os dados do fabricante."},
   {v:"3.9", t:"Materiais internos com referência sequencial permanente SCM-MAT-001, SCM-MAT-002… e três tipos: filamentos, embalagens e outros. Os materiais de embalagem juntam-se ao orçamento, em Comercial, e o seu custo dilui-se no campo Embalagem; o stock da embalagem desce quando a encomenda passa a Embalado. Cada material tem informação técnica (fabricante, composição, FDS, ficha técnica, conformidade declarada pelo fornecedor, contacto alimentar) e rastreabilidade (lotes de compra, fornecedor, documento, validade). Na ficha de segurança do produto podes ligar materiais do cadastro: a informação aparece na ficha e no PDF, assinala o que falta e alerta para incoerências. Materiais e stock passam a ter separadores, pesquisa e páginas ajustadas ao ecrã, sem scroll."},
   {v:"3.8", t:"Gerador de cartões de informação e segurança: formatos 90 × 50 mm, A7, A6 e personalizado; o conteúdo é preenchido a partir da ficha do produto e da avaliação de riscos (designação, descrição, material, utilização prevista, cuidados, limitações, avisos, fabricante e lote ou nº de série) sem inventar o que falta, que fica assinalado para revisão; avisos sugeridos só para os riscos identificados, editáveis; pré-visualização a tamanho real igual ao que se imprime (com PDF pelo Imprimir); o cartão fica guardado por referência, com versões anteriores, estado rascunho/aprovado e indicação de que pode necessitar de atualização quando a ficha muda (nunca se atualiza sozinho). A ficha de segurança ganhou os campos «limitações de utilização» e «cuidados de manutenção»."},
@@ -6727,6 +7071,7 @@ function puLer(){
   c.pasta=puPasta($("#puPasta").value);
   puGuardar(c); return c;
 }
+function puIrAoCampo(e){ const m=String(e&&e.message||e); irAoCampo(/token/i.test(m)?"#puToken":/pasta/i.test(m)?"#puPasta":"#puRepo"); }
 function puValidar(c){
   if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) throw new Error("Escreve o repositório do site no formato dono/nome, por exemplo joao/orca-site.");
   if(!c.token) throw new Error("Falta o token do GitHub para publicar.");
@@ -6769,7 +7114,7 @@ let puOcupado=false;
 async function puExecutar(quais, auto){
   if(puOcupado) return;
   const c=puLer();
-  try{ puValidar(c); }catch(e){ if(auto) return; aviso("Falta preencher", esc(syncMsgErro(e))); return; }
+  try{ puValidar(c); }catch(e){ if(auto) return; aviso("Falta preencher", esc(syncMsgErro(e)), "OK", false, null, "Ir ao campo", ()=>puIrAoCampo(e)); return; }
   if(!(window.crypto && crypto.subtle)){ if(!auto) aviso("Não foi possível", esc(syncMsgErro(new Error("semcrypto")))); return; }
   puOcupado=true; ["puTudo","puEstadoBtn","puHistBtn"].forEach(id=>{ $("#"+id).disabled=true; });
   try{
@@ -6823,7 +7168,7 @@ function puPrepararHtml(t){
 }
 async function puPublicarApp(file){
   if(puOcupado) return; const c=puLer();
-  try{ puValidar(c); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))); return; }
+  try{ puValidar(c); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e)), "OK", false, null, "Ir ao campo", ()=>puIrAoCampo(e)); return; }
   if(!(window.crypto && crypto.subtle && window.DecompressionStream)){ aviso("Não foi possível", "Este navegador não permite ler o zip. Usa o Chrome, o Edge ou o Safari recentes."); return; }
   puOcupado=true; ["puTudo","puEstadoBtn","puHistBtn","puAppBtn"].forEach(id=>{ $("#"+id).disabled=true; });
   try{
@@ -7150,13 +7495,14 @@ function renderHis(){
       ehEncomenda(h) ? btn("ghost","data-resumo",h.id,"Resumo","Resumo da encomenda") : "",
       ehEncomenda(h) ? btn("ghost","data-fenc",h.id,"Ficha encomenda","Ficha da encomenda em PDF, com detalhes e sem lucro") : "",
       ehEncomenda(h) ? btn("ghost","data-ref",h.id,"Referência","Referência do produto (SCM-P, SCM-PROT ou SCM-S)") : "",
+      (ehEncomenda(h) && h.refProd && !/^SCM-S/.test(h.refProd)) ? btn("ghost","data-proc",h.id,"Processo","Estrutura de fabrico e consumos desta encomenda") : "",
       btn("ghost","data-hcopy",h.id,"Copiar","Copiar o texto deste orçamento"),
       btn("ghost","data-rep",h.id,"Repetir","Nova encomenda igual a esta, ligada a ela (histórico do produto e diluição das falhas)"),
       (h.oferta || h.rejeitado) ? "" : `<button class="btn sm ${h.ofertado?"ofOn":"ofOff"}" data-ofer="${esc(h.id)}" aria-pressed="${!!h.ofertado}"${h.pago?" disabled":""} title="${h.pago?"Já está paga: passa a Não pago para marcar como oferta":(h.ofertado?"É uma oferta: conta para as amortizações, sem cobrança nem lucro. Clica para retirar":"Marcar como oferta: conta para as amortizações, mas não fatura nem dá lucro")}">${h.ofertado?"Oferta ativa":"Oferta"}</button>`,
       cadeiaProduto(h.id).length>1 ? btn("ghost","data-prodhist",h.id,"Produto","Histórico deste produto (todas as repetições e as falhas)") : "",
       h.produzido ? btn("ghost","data-ficha",h.id,"Ficha","Ficha pós-produção "+(h.prodNumero||"")) : "",
       h.produzido ? btn("ghost","data-falhas",h.id,"Falhas","Ver ou corrigir as falhas de produção") : "",
-      (h.lote && !h.rejeitado) ? `<button class="btn sm ghost" type="button" data-cartao="${esc(h.id)}"${(((S.artigos||[]).find(x=>x.ref===h.refProd)||{}).seg||{}).estado==="APROVADO"?"":" disabled"} title="${(((S.artigos||[]).find(x=>x.ref===h.refProd)||{}).seg||{}).estado==="APROVADO"?"Cartão de identificação para a embalagem":"Disponível quando a ficha de segurança do produto estiver APROVADA"}">Cartão</button>` : ""
+      (h.lote && !h.rejeitado) ? `<button class="btn sm ghost" type="button" data-cartao="${esc(h.id)}" title="Cartão de identificação deste lote, com PDF para imprimir">Cartão</button>` : ""
     ].join("");
     const perigo = [
       h.pago ? btn("ghost","data-unpago",h.id,"Desfazer pagamento","Passa a não pago e retira o registo da Faturação") : "",
@@ -7302,11 +7648,13 @@ function renderHis(){
     const h = S.historico.find(x=>x.id===b.dataset.emb); if(!h || !h.produzido) return;
     if(estaEmbalado(h)){
       if(!(await confirmar("Passar a não embalado?", `<b>${esc(h.numero||"Esta encomenda")}</b> passa a não embalado.${h.pago?" O pagamento também é retirado da Faturação, porque só se pode receber depois de embalar.":""}`, "Passar a não embalado"))) return;
-      delete h.embalado; delete h.embaladoEm; reporEmbalagem(h); if(h.pago) desmarcarPago(h);
+      delete h.embalado; delete h.embaladoEm; reporEmbalagem(h); reporProcConsumo(h); if(h.pago) desmarcarPago(h);
       save(); renderHis(); if(typeof renderFat==="function") renderFat(); toast("Marcado como não embalado.");
     } else {
-      h.embalado=true; h.embaladoEm=hojeISO(); const emFalta=abaterEmbalagem(h); save(); renderHis(); renderMats(); if(typeof renderFat==="function") renderFat();
-      toast(`${h.numero||"Encomenda"} embalada.${ehOferta(h)?"":" Já podes marcar como paga."}${h.embAbatido?" Stock da embalagem abatido.":""}${emFalta.length?" Atenção: o stock de "+emFalta.join(", ")+" não chegava.":""}`, emFalta.length?8000:4000);
+      h.embalado=true; h.embaladoEm=hojeISO(); const emFalta=abaterEmbalagem(h);
+      let nProc=0; if(h.refProd && !/^SCM-S/.test(h.refProd) && procGuardado(h.refProd)){ const rp=procRegistar(h, h.refProd); nProc=rp.n; rp.falta.forEach(x=>emFalta.push(x)); }
+      save(); renderHis(); renderMats(); if(typeof renderFat==="function") renderFat();
+      toast(`${h.numero||"Encomenda"} embalada.${ehOferta(h)?"":" Já podes marcar como paga."}${h.embAbatido?" Stock da embalagem abatido.":""}${nProc?" Consumo dos componentes registado.":""}${emFalta.length?" Atenção: o stock de "+emFalta.join(", ")+" não chegava.":""}`, emFalta.length?8000:4000);
     }
   });
   $$("[data-plc]").forEach(b=> b.onclick = ()=>{
@@ -7414,20 +7762,20 @@ function conEmitenteFalta(){
 function conOcorrAbertas(ref){ return S.ocorr.filter(o=>(!ref||o.ref===ref) && !["resolvida","encerrada"].includes(o.estado)); }
 // Documentos em falta, por tipo: obrig (tem base legal), rec (recomendado), rev (rever), info (só informação)
 function dossFalta(a){
-  const F=[], s=a.seg, add=(t,n)=>F.push({t,n});
-  const ef=conEmitenteFalta(); if(ef.length) add("Identificação do fabricante incompleta em Parâmetros: falta "+ef.join(", ")+" (GPSR, art. 9(6)).","obrig");
-  if(!String(a.desc||"").trim()) add("Descrição do produto por preencher, na ficha do artigo (GPSR, art. 9(2)).","obrig");
-  if(!s) add("Sem ficha de avaliação de segurança (GPSR, art. 9(2)).","obrig");
+  const F=[], s=a.seg, add=(t,n,al)=>F.push({t,n,al:al||""});
+  const ef=conEmitenteFalta(); if(ef.length) add("Identificação do fabricante incompleta em Parâmetros: falta "+ef.join(", ")+" (GPSR, art. 9(6)).","obrig","par:"+({"nome legal":"nome","morada":"morada","email":"email"}[ef[0]]||"nome"));
+  if(!String(a.desc||"").trim()) add("Descrição do produto por preencher, na ficha do artigo (GPSR, art. 9(2)).","obrig","art:"+a.ref+"|#arDesc");
+  if(!s) add("Sem ficha de avaliação de segurança (GPSR, art. 9(2)).","obrig","seg:"+a.ref+"|");
   else {
-    if(s.estado!=="APROVADO") add(`Ficha de segurança ${SEG_EST[s.estado]||s.estado}: a análise de riscos ainda não está concluída (GPSR, art. 9(2)).`,"obrig");
-    if(!(s.usos||[]).length && !String(s.fin||"").trim()) add("Utilização prevista por preencher na ficha de segurança.","obrig");
+    if(s.estado!=="APROVADO") add(`Ficha de segurança ${SEG_EST[s.estado]||s.estado}: a análise de riscos ainda não está concluída (GPSR, art. 9(2)).`,"obrig","seg:"+a.ref+"|#sgFalta");
+    if(!(s.usos||[]).length && !String(s.fin||"").trim()) add("Utilização prevista por preencher na ficha de segurança.","obrig","seg:"+a.ref+"|#sgUsos");
   }
   const L=segMatsCad(a, s||{}); if(!L.length) add("Sem materiais do cadastro ligados ao produto (boa prática).","rec");
-  L.forEach(m=>{ const f=matInfoFalta(m); if(f.length) add(`Material ${m.ref}: falta ${f.join("; ")}.`,"rec"); });
+  L.forEach(m=>{ const f=matInfoFalta(m); if(f.length) add(`Material ${m.ref}: falta ${f.join("; ")}.`,"rec",matFaltaAlvo(m,f[0])); });
   const lots=conLotes(a.ref).filter(h=>h.produzido);
   if(!lots.length) add("Ainda sem produção registada: não há lotes para rastrear.","info");
-  lots.forEach(h=>{ const f=conLoteFalta(h); if(f.length) add(`Lote ${h.lote}: falta ${f.join("; ")}.`,"rec"); });
-  if(!a.cartao || a.cartao.estado!=="aprovado") add("Sem cartão de identificação aprovado. A identificação, o fabricante e as instruções também podem constar da embalagem ou de documento que acompanhe o produto.","rec");
+  lots.forEach(h=>{ const f=conLoteFalta(h); if(f.length){ const ef2=matLotesEf(h), mid=Object.keys(h.abatido||{}).find(id=>!ef2[id]); add(`Lote ${h.lote}: falta ${f.join("; ")}.`,"rec", mid?`mat:${mid}|rast|#mtLLote`:""); } });
+  if(!a.cartao || a.cartao.estado!=="aprovado") add("Sem cartão de identificação aprovado. A identificação, o fabricante e as instruções também podem constar da embalagem ou de documento que acompanhe o produto.","rec","cart:"+a.ref);
   const it=conArt(a).itens, pv=CON_ITENS.filter(x=>!it[x.id]||it[x.id].e==="pv").length;
   if(pv) add(`Lista de verificação: ${pv} ${pv===1?"ponto por verificar":"pontos por verificar"}.`,"rec");
   conRevisoes(a).forEach(t=>add(t,"rev"));
@@ -7675,7 +8023,7 @@ function conProdPane(a, tab){
   } else if(tab==="falta"){
     const F=dossFalta(a), G=[["obrig","Em falta (com base legal)","er"],["rev","A rever","w"],["rec","Recomendado","nu"],["info","Informação",""]];
     p.innerHTML=`<div class="hint" style="margin-bottom:8px">Distingue o que a lei exige do que é recomendado. Uma falta recomendada não impede o dossier, mas convém tratá-la.</div>`+
-      (G.map(([k,t,cl])=>{ const L=F.filter(x=>x.n===k); return L.length?`<h3 style="margin:10px 0 6px;font-size:14px"><span class="con-chip ${cl}">${t}</span></h3><ul style="margin:0 0 0 18px;font-size:13px;line-height:1.55">${L.map(x=>`<li>${esc(x.t)}</li>`).join("")}</ul>`:""; }).join("") || `<div class="con-aviso ok">Nada em falta para este produto.</div>`);
+      (G.map(([k,t,cl])=>{ const L=F.filter(x=>x.n===k); return L.length?`<h3 style="margin:10px 0 6px;font-size:14px"><span class="con-chip ${cl}">${t}</span></h3><ul style="margin:0 0 0 18px;font-size:13px;line-height:1.55">${L.map(x=>`<li>${x.al?`<a href="#" class="vai" data-vai="${esc(x.al)}">${esc(x.t)}</a>`:esc(x.t)}</li>`).join("")}</ul>`:""; }).join("") || `<div class="con-aviso ok">Nada em falta para este produto.</div>`);
   } else {
     const V=(a.segVers||[]);
     p.innerHTML=`<h3 style="margin:0 0 6px;font-size:14px">Versões da ficha de segurança</h3>
@@ -7811,7 +8159,7 @@ function fsAtualizar(refazLotes){
   const lid=$("#fsLote").value, L=conLotes(r).filter(h=>!lid||h.lote===lid), s=a.seg, mats=segMatsCad(a,s||{}), F=dossFalta(a), it=conArt(a).itens, ver=CON_ITENS.filter(x=>it[x.id]&&it[x.id].e!=="pv").length;
   const v=lid&&L[0]&&L[0].produzidoEm?conVerEm(a,L[0].produzidoEm):null, nv=(conArt(a).dossiVer||0)+1;
   $("#fsInfo").innerHTML=`<div class="con-k"><b>${esc(a.ref)} · ${esc(a.nome)}</b> · ${chipFicha(a)} · ${L.length} ${L.length===1?"lote":"lotes"} · ${mats.length} ${mats.length===1?"material ligado":"materiais ligados"} · ${ver}/${CON_ITENS.length} pontos verificados · ${S.ocorr.filter(o=>o.ref===r).length} ocorrências${v?` · ficha válida na data de fabrico: revisão ${v.rev} (${esc(SEG_EST[v.estado]||v.estado)})`:""}<br>Versão documental a gerar: <b>DOS-${esc(r)}-v${nv}</b></div>`+
-    (F.filter(x=>x.n!=="info").length ? `<ul style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.5">${F.filter(x=>x.n!=="info").slice(0,10).map(x=>`<li>${x.n==="obrig"?"<b>Em falta (base legal):</b> ":x.n==="rev"?"<b>A rever:</b> ":"Recomendado: "}${esc(x.t)}</li>`).join("")}${F.length>10?`<li>… e mais ${F.length-10}</li>`:""}</ul>` : `<div class="con-aviso ok">Sem documentos em falta.</div>`)+`<div class="hint" style="margin-top:4px">O dossier pode ser gerado mesmo com faltas: as partes sem informação aparecem identificadas como «por preencher».</div>`;
+    (F.filter(x=>x.n!=="info").length ? `<ul style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.5">${F.filter(x=>x.n!=="info").slice(0,10).map(x=>`<li>${x.n==="obrig"?"<b>Em falta (base legal):</b> ":x.n==="rev"?"<b>A rever:</b> ":"Recomendado: "}${x.al?`<a href="#" class="vai" data-vai="${esc(x.al)}">${esc(x.t)}</a>`:esc(x.t)}</li>`).join("")}${F.length>10?`<li>… e mais ${F.length-10}</li>`:""}</ul>` : `<div class="con-aviso ok">Sem documentos em falta.</div>`)+`<div class="hint" style="margin-top:4px">O dossier pode ser gerado mesmo com faltas: as partes sem informação aparecem identificadas como «por preencher».</div>`;
 }
 
 // ---- dossier técnico em PDF
@@ -9032,7 +9380,7 @@ let syncOcupado=false;
 function syncBotoes(on){ syncOcupado=!on; ["syTestar","syAuto","syEnviar","syReceber"].forEach(id=>{ $("#"+id).disabled=!on; }); }
 function aplicarDadosImportados(d){
   S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d);
-  migrarRefs(S); migrarEmb(S); migrarCatalogo(S); migrarSeg(S); migrarLotes(S); migrarNomeP001(S); migrarNomesProd(S); migrarMateriais(S); migrarConf(S); migrarForn(S);
+  migrarRefs(S); migrarEmb(S); migrarCatalogo(S); migrarSeg(S); migrarLotes(S); migrarNomeP001(S); migrarNomesProd(S); migrarMateriais(S); migrarConf(S); migrarForn(S); migrarProc(S);
   save(); fillMatSelect(); fillForm(); pintarLogo();
   $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
   render(); renderMats(); trocarTab("his");
