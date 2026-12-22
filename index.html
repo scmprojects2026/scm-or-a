@@ -969,6 +969,7 @@ a.vai{color:#0B5FD0;text-decoration:underline;text-underline-offset:2px;cursor:p
 .doc-para.com-foto .v{align-self:center}
 .doc-para .foto{grid-column:3;grid-row:1 / span 2;align-self:start;justify-self:end}
 .doc-para .foto img{display:block;width:36mm;max-height:36mm;object-fit:contain;border:.4pt solid #CFDDF0;border-radius:6pt;background:#fff}
+.mt-grande{resize:vertical;min-height:84px;max-height:60vh;line-height:1.45}
 .cli-r{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--rule)}
 .cli-x{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 @media(max-width:640px){.cli-r{grid-template-columns:1fr}.cli-x{flex-direction:row;justify-content:space-between;align-items:center;width:100%}}
@@ -2063,14 +2064,14 @@ table.doc-t + .doc-nota{margin-top:9pt}
           <div class="f mt-fil"><label for="mtTcama">Temperatura da mesa recomendada (°C)</label><input id="mtTcama" maxlength="30" autocomplete="off" placeholder="45–65"></div>
           <div class="f mt-fil"><label for="mtDens">Densidade (g/cm³)</label><input id="mtDens" maxlength="20" autocomplete="off" inputmode="decimal"></div>
           <div class="f mt-nfil"><label for="mtDim">Dimensões ou material da embalagem</label><input id="mtDim" maxlength="120" autocomplete="off" placeholder="Ex.: cartão ondulado, 20 × 15 × 8 cm"></div>
-          <div class="f span2"><label for="mtComp">Composição (polímero, aditivos, cargas)</label><textarea id="mtComp" rows="2" maxlength="400"></textarea></div>
+          <div class="f span2"><label for="mtComp">Composição (polímero, aditivos, cargas)</label><textarea id="mtComp" rows="3" maxlength="1500" class="mt-grande"></textarea></div>
           <div class="f"><label for="mtFds">Ficha de dados de segurança (FDS)</label><select id="mtFds"><option value="">Por indicar</option><option value="sim">Disponível</option><option value="nao">Não disponível</option><option value="na">Não aplicável</option></select></div>
           <div class="f"><label for="mtFdsRef">FDS: referência, versão ou ligação</label><input id="mtFdsRef" maxlength="200" autocomplete="off"></div>
           <div class="f"><label for="mtTds">Ficha técnica (TDS)</label><select id="mtTds"><option value="">Por indicar</option><option value="sim">Disponível</option><option value="nao">Não disponível</option><option value="na">Não aplicável</option></select></div>
           <div class="f"><label for="mtTdsRef">Ficha técnica: referência ou ligação</label><input id="mtTdsRef" maxlength="200" autocomplete="off"></div>
           <div class="f"><label for="mtAlim">Contacto alimentar</label><select id="mtAlim"><option value="">Por indicar</option><option value="decl">Declarado adequado pelo fornecedor</option><option value="nao">Declarado não adequado</option><option value="nd">Não declarado</option></select></div>
-          <div class="f span2"><label for="mtConf">Conformidade declarada pelo fornecedor (REACH, RoHS, outras)</label><textarea id="mtConf" rows="2" maxlength="400" placeholder="Copia o que o fornecedor declara, com a referência do documento"></textarea></div>
-          <div class="f span2"><label for="mtNotas">Notas técnicas</label><textarea id="mtNotas" rows="2" maxlength="400"></textarea></div>
+          <div class="f span2"><label for="mtConf">Conformidade declarada pelo fornecedor (REACH, RoHS, outras)</label><textarea id="mtConf" rows="3" maxlength="1500" class="mt-grande" placeholder="Copia o que o fornecedor declara, com a referência do documento"></textarea></div>
+          <div class="f span2"><label for="mtNotas">Notas técnicas</label><textarea id="mtNotas" rows="5" maxlength="5000" class="mt-grande" placeholder="Tudo o que for útil sobre este material: comportamento na impressão, testes feitos, cuidados, observações do fornecedor…"></textarea><span class="hint" id="mtNotasN"></span></div>
         </div>
         <div class="f" style="margin-top:12px"><label>Fornecedores (registo central SCM-FORN)</label><div id="mtFornLista"></div><span class="hint">Um material pode ter vários fornecedores. Os dados fiscais ficam só na ficha do fornecedor, no separador Fornecedores.</span></div>
       </div>
@@ -2348,7 +2349,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "4.5";
+const APP_VERSAO = "4.6";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -4275,6 +4276,7 @@ const MT_TEC=[["mtFabr","fabr"],["mtMarca","marca"],["mtRefForn","refForn"],["mt
 function mtTab(n){
   $$("#mtTabs [data-mt]").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.mt===n)));
   ["geral","tec","rast"].forEach(k=>{ $("#mtP-"+k).hidden = (k!==n); });
+  if(n==="tec") mtAjustaCaixas();
 }
 function mtTipoUI(){
   const tp=$("#mtTipo").value, fil=tp==="filamento";
@@ -4296,6 +4298,12 @@ function mtRenderLotes(){
     <button type="button" class="btn sm ghost" data-mtle="${i}" aria-label="Editar lote" title="Editar: passa os dados para os campos abaixo">✎</button><button type="button" class="btn sm ghost" data-mtlx="${i}" aria-label="Remover lote">✕</button></div>`).join("") : `<div class="hint">Ainda sem lotes de compra registados.</div>`;
   $("#mtNLotes").textContent = mtLotes.length ? "("+mtLotes.length+")" : "";
 }
+// Caixas de texto longas do cartão do material: crescem com o texto e a das notas mostra o contador
+function mtAjustaCaixas(){
+  $$("#dlgMat .mt-grande").forEach(el=>{ if(!el.offsetParent) return; el.style.height="auto"; el.style.height=Math.min(el.scrollHeight+2, Math.round(window.innerHeight*0.6))+"px"; });
+  const n=$("#mtNotas"), c=$("#mtNotasN"); if(n && c){ const l=n.value.length; c.textContent = l ? `${l} / 5000 caracteres` : "Até 5000 caracteres."; }
+}
+document.addEventListener("input", e=>{ if(e.target && e.target.classList && e.target.classList.contains("mt-grande")) mtAjustaCaixas(); });
 function abrirMat(id){
   matEditId = id||null; const m = id ? S.materiais.find(x=>x.id===id) : null; if(id && !m) return;
   const t=(m&&m.tec)||{};
@@ -4306,9 +4314,10 @@ function abrirMat(id){
   $("#mtNome").value = m ? m.nome : ""; $("#mtPreco").value = m ? m.precoRolo : ""; $("#mtPeso").value = m ? m.pesoRolo : ""; $("#mtStock").value = m ? m.stock : "";
   $("#mtMin").value = m && m.min!=null ? m.min : ""; $("#mtTmax").value = m ? (m.tmax!=null?m.tmax:55) : 55; $("#mtExt").checked = m ? !!m.exterior : false; $("#mtAbr").checked = m ? !!m.abrasivo : false;
   MT_TEC.forEach(([id2,k])=>{ $("#"+id2).value = t[k]||""; });
+  mtAjustaCaixas();
   mtEditLote=null; $("#mtLAdd").textContent="＋ Juntar lote"; mtLotes = JSON.parse(JSON.stringify((m&&m.lotes)||[])); mtAtivo = m ? (m.loteAtivo||"") : ""; mtFornIds = ((m&&m.fornIds)||[]).slice(); mtFornUI();
   ["mtLLote","mtLData","mtLForn","mtLDoc","mtLQtd","mtLVal","mtLFornId"].forEach(i=>$("#"+i).value="");
-  $("#mtErro").textContent=""; mtTab("geral"); mtTipoUI(); mtRenderLotes(); $("#dlgMat").hidden=false;
+  $("#mtErro").textContent=""; mtTab("geral"); mtTipoUI(); mtRenderLotes(); $("#dlgMat").hidden=false; mtAjustaCaixas();
   setTimeout(()=>{ try{ $("#mtNome").focus(); }catch(_){} },30);
 }
 function fecharMat(){ $("#dlgMat").hidden=true; matEditId=null; }
@@ -6852,6 +6861,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"4.6", t:"Cartão do material: as Notas técnicas passam a aceitar textos longos (até 5000 caracteres, antes 400), numa caixa que cresce com o texto e com contador; a Composição e a Conformidade declarada passam a aceitar 1500 caracteres."},
   {v:"4.5", t:"Lista de clientes: o campo Cliente do orçamento passa a ser um seletor editável com os clientes da lista (escreve para procurar ou para acrescentar um novo, que fica logo na lista). A lista já nasce com os clientes que existem no histórico. Botão «Clientes» no orçamento e no Início para gerir a lista (nome, contacto, nota; editar, remover, ver quantos orçamentos tem cada um). Ao mudar o nome, podes atualizar também os orçamentos já feitos. A lista é só interna e não vai para as páginas públicas."},
   {v:"4.4", t:"A fotografia do orçamento aparece em todo o lado onde há espaço para foto: cabeçalho de todos os documentos do produto (ficha de segurança, dossier, ficha técnica, relação de materiais, lotes, registos de produção, cartão, lista de verificação, consumos da encomenda), lista de Referências, Histórico, Resumo da encomenda, Estado das encomendas, diálogos da ficha de segurança e do cartão, Processos de fabrico e Fiscalização. Se a encomenda não tiver foto própria, usa a foto do artigo ou a do último orçamento do mesmo produto."},
   {v:"4.3", t:"Nova página «Processos de fabrico»: por produto, monta a estrutura entradas → processo → produto (por exemplo filamento e argolas de metal → montagem manual → porta-chaves embalado), vê o consumo previsto e registado de cada encomenda e imprime os consumos em PDF. Os consumos dos componentes só contam e saem do stock quando a encomenda fica Embalada. Cartão de identificação: já se cria e imprime em PDF mesmo com a ficha de segurança por aprovar (o cartão completo, com avisos, continua a pedir a ficha aprovada); se faltar a morada ou o email em Parâmetros, a app avisa e deixa escolher entre ir preencher ou criar mesmo assim."},
