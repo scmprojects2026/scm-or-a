@@ -942,6 +942,7 @@ a.vai{color:#0B5FD0;text-decoration:underline;text-underline-offset:2px;cursor:p
 .doc-head{border:.7pt solid #CFDDF0;border-radius:10pt;display:grid;grid-template-columns:1fr 68mm;overflow:hidden;background:#fff}
 .doc-emit{padding:10pt 13pt;display:flex;gap:11pt;align-items:center}
 .doc-emit img{max-width:60pt;max-height:60pt;object-fit:contain;flex:none}
+.doc-emit .doc-foto{margin-left:auto;width:auto;max-width:34mm;max-height:24mm;object-fit:contain;border:.4pt solid #CFDDF0;border-radius:6pt;background:#fff}
 .doc-emit .marca{width:52pt;height:52pt;flex:none;border-radius:50%}
 .doc-emit .oe{font-size:6.5pt;color:#5A6B85;margin-top:3pt;letter-spacing:.02em}
 .doc-emit .n{font-size:15pt;font-weight:800;letter-spacing:-.02em;line-height:1.1}
@@ -968,6 +969,9 @@ a.vai{color:#0B5FD0;text-decoration:underline;text-underline-offset:2px;cursor:p
 .doc-para.com-foto .v{align-self:center}
 .doc-para .foto{grid-column:3;grid-row:1 / span 2;align-self:start;justify-self:end}
 .doc-para .foto img{display:block;width:36mm;max-height:36mm;object-fit:contain;border:.4pt solid #CFDDF0;border-radius:6pt;background:#fff}
+.cli-r{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--rule)}
+.cli-x{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+@media(max-width:640px){.cli-r{grid-template-columns:1fr}.cli-x{flex-direction:row;justify-content:space-between;align-items:center;width:100%}}
 .hthumb{width:34px;height:34px;object-fit:cover;border-radius:2px;vertical-align:middle;margin-right:8px;border:1px solid var(--rule);background:#fff}
 
 /* Tabela com cabeçalho a cor, linhas alternadas e totais destacados */
@@ -1165,6 +1169,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <button type="button" class="ini-b" data-tab="est"><span class="ini-i" aria-hidden="true">🔗</span><span class="ini-t"><b>Estado</b><small>Páginas online para os clientes</small></span><span class="ini-n" id="ini-n-est" hidden></span></button>
     <button type="button" class="ini-b" data-tab="fat"><span class="ini-i" aria-hidden="true">💶</span><span class="ini-t"><b>Faturação</b><small>Receitas, falhas e lucro</small></span><span class="ini-n" id="ini-n-fat" hidden></span></button>
     <button type="button" class="ini-b" data-tab="ref"><span class="ini-i" aria-hidden="true">🏷️</span><span class="ini-t"><b>Referências</b><small>Lista das referências dos produtos</small></span><span class="ini-n" id="ini-n-ref" hidden></span></button>
+    <button type="button" class="ini-b" id="iniCli"><span class="ini-i" aria-hidden="true">👥</span><span class="ini-t"><b>Clientes</b><small>Lista de clientes para os orçamentos</small></span></button>
     <button type="button" class="ini-b" id="iniAtual"><span class="ini-i" aria-hidden="true">📜</span><span class="ini-t"><b>Atualizações</b><small>Histórico de versões da app</small></span></button>
     </div>
   </div>
@@ -1304,7 +1309,9 @@ table.doc-t + .doc-nota{margin-top:9pt}
         <div class="f"><label>Transportadora</label><select data-f="operadora" id="selOperadora"></select><span class="hint" id="porteHint"></span></div>
         <div class="f"><label>Envio (€)</label><input type="number" min="0" step="0.1" data-f="envio"><span class="hint"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-f="envioManual" style="width:auto"> valor próprio</label></span></div>
         <div class="f"><label>Margem (%)</label><input type="number" min="0" max="90" step="1" data-f="margem"><span class="hint" id="markupHint"></span></div>
-        <div class="f span2"><label>Cliente</label><input data-f="cliente" placeholder="Nome do cliente ou empresa"></div>
+        <div class="f span2"><label for="fCliente">Cliente</label>
+          <div style="display:flex;gap:8px;align-items:center"><input data-f="cliente" id="fCliente" list="dlClientes" autocomplete="off" placeholder="Escolhe da lista ou escreve um novo" style="flex:1;min-width:0"><button type="button" class="btn sm ghost" id="btnClientes" title="Ver e editar a lista de clientes">👥 Clientes</button></div>
+          <datalist id="dlClientes"></datalist><span class="hint" id="cliHint">Se escreveres um nome novo, fica acrescentado à lista de clientes.</span></div>
         <div class="f"><label>IVA (%)</label><input type="number" min="0" step="1" data-f="iva"><span class="hint">0 se não liquidas IVA.</span></div>
         <div class="f"><label>Validade (dias)</label><input type="number" min="1" step="1" data-f="validade"></div>
         <div class="f"><label>Prazo de entrega (dias úteis)</label><input type="number" min="1" step="1" data-f="prazo"></div>
@@ -2243,6 +2250,7 @@ const PROMO_VAZIO = {oferta:false, descTipo:"nenhum", descValor:0, descNome:"", 
 
 const DEFAULTS = {
   processos:{},
+  clientes:[],
   params:{taxa:12,maquinaH:0.30,abrasivoH:0.12,kwh:0.20,wattsImp:120,wattsAquec:900,aquecMin:8,atendimento:12,taxaProjeto:25,minTrocaPlaca:6,gPurga:3,segTroca:25,margemMinDesc:15,
           modelSimples:20,modelIntermedia:25,modelComplexa:35,
           precoImp:1100,vidaH:5000,manutAno:120,horasAno:1000},
@@ -2340,7 +2348,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "4.3";
+const APP_VERSAO = "4.5";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -2852,7 +2860,7 @@ function renderRefs(){
     .filter(p=>!q || normArtigo([p.ref,p.desc,p.art.categoria,p.art.desc].join(" ")).includes(q))
     .sort((a,b)=> Object.keys(REF_TIPOS).indexOf(a.tipo)-Object.keys(REF_TIPOS).indexOf(b.tipo) || a.seq-b.seq);
   $("#rfTab").innerHTML = L.length ? `<thead><tr><th>Referência</th><th>Designação</th><th>Categoria</th><th>Un.</th><th class="num">Preço ref.</th><th class="num">Margem</th><th>Estado</th><th>Segurança</th><th class="num">Enc.</th><th>Última</th><th></th></tr></thead><tbody>
-    ${L.map(p=>{ const a=p.art, m=margemArt(a); return `<tr${p.estado==="descontinuado"?' style="opacity:.6"':""}><td><b>${esc(p.ref)}</b></td><td>${esc(p.desc)}</td><td>${esc(a.categoria||"—")}</td><td>${esc(a.unidade||"—")}</td><td class="num">${a.preco===""||a.preco==null?"—":eur(num(a.preco))}</td><td class="num">${m===null?"—":dec(m,0)+" %"}</td><td>${p.estado==="descontinuado"?'<span class="badge">descontinuado</span>':"ativo"}</td><td>${segCelula(p)}</td><td class="num">${p.n}</td><td>${dt(p.ultima)}</td><td><button class="btn ghost sm" type="button" data-art="${esc(p.ref)}">Ficha</button></td></tr>`; }).join("")}</tbody>`
+    ${L.map(p=>{ const a=p.art, m=margemArt(a); return `<tr${p.estado==="descontinuado"?' style="opacity:.6"':""}><td>${fotoMini(fotoArtigo(p.ref),30)}<b>${esc(p.ref)}</b></td><td>${esc(p.desc)}</td><td>${esc(a.categoria||"—")}</td><td>${esc(a.unidade||"—")}</td><td class="num">${a.preco===""||a.preco==null?"—":eur(num(a.preco))}</td><td class="num">${m===null?"—":dec(m,0)+" %"}</td><td>${p.estado==="descontinuado"?'<span class="badge">descontinuado</span>':"ativo"}</td><td>${segCelula(p)}</td><td class="num">${p.n}</td><td>${dt(p.ultima)}</td><td><button class="btn ghost sm" type="button" data-art="${esc(p.ref)}">Ficha</button></td></tr>`; }).join("")}</tbody>`
     : `<tbody><tr><td class="hint">${artigosCat().length ? "Nenhuma referência corresponde à pesquisa." : "Ainda não há referências."}</td></tr></tbody>`;
   window.__refsLista = L;
   $("#rfFam").innerHTML = CAE_FAMILIAS.map(f=>`<div style="margin-bottom:8px"><b>${f[0]}. ${esc(f[1])}</b><div class="hint">${esc(f[3])}</div></div>`).join("")
@@ -3224,7 +3232,7 @@ function aplicarModoOrc(){
 }
 
 function fillForm(){
-  fillRefSelect();
+  fillRefSelect(); cliPintaLista();
   $$("[data-f]").forEach(el=>{
     const k = el.dataset.f;
     if(el.type==="checkbox") el.checked = !!S.form[k]; else el.value = S.form[k];
@@ -3381,6 +3389,100 @@ function trocarTab(t){
   if(t==="pro") renderProc();
 }
 
+// ---- Lista de clientes (v4.5): alimenta o seletor do orçamento. Só interna: nunca vai para páginas públicas. ----
+function cliNorm(n){ return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim(); }
+function cliLista(){ if(!Array.isArray(S.clientes)) S.clientes=[]; return S.clientes; }
+function cliAcha(nome){ const k=cliNorm(nome); return k ? cliLista().find(c=>cliNorm(c.nome)===k) : null; }
+function cliId(){ return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function cliAdd(nome){
+  nome=String(nome||"").replace(/\s+/g," ").trim().slice(0,120);
+  if(!nome || cliAcha(nome)) return false;
+  cliLista().push({id:cliId(), nome, contacto:"", nota:"", desde:(typeof hojeISO==="function"?hojeISO():"")});
+  cliLista().sort((a,b)=>a.nome.localeCompare(b.nome,"pt")); return true;
+}
+function cliUsos(nome){ const k=cliNorm(nome); return k ? (S.historico||[]).filter(h=>cliNorm(h.form&&h.form.cliente)===k).length : 0; }
+function migrarClientes(st){
+  if(!st) return;
+  if(!Array.isArray(st.clientes)) st.clientes=[];
+  st.clientes=st.clientes.filter(c=>c && typeof c==="object" && String(c.nome||"").trim()).map(c=>({id:String(c.id||cliId()), nome:String(c.nome).replace(/\s+/g," ").trim().slice(0,120), contacto:String(c.contacto||"").slice(0,120), nota:String(c.nota||"").slice(0,300), desde:String(c.desde||"")}));
+  if(st.clientesMig!==1){            // uma só vez: junta os clientes que já existem no histórico
+    const vistos=new Set(st.clientes.map(c=>cliNorm(c.nome)));
+    (st.historico||[]).map(h=>h&&h.form&&h.form.cliente).concat([st.form&&st.form.cliente]).forEach(n=>{
+      n=String(n||"").replace(/\s+/g," ").trim().slice(0,120); const k=cliNorm(n);
+      if(k && !vistos.has(k)){ vistos.add(k); st.clientes.push({id:cliId(), nome:n, contacto:"", nota:"", desde:""}); } });
+    st.clientes.sort((a,b)=>a.nome.localeCompare(b.nome,"pt")); st.clientesMig=1;
+  }
+}
+function cliPintaLista(){
+  const dl=document.getElementById("dlClientes"); if(!dl) return;
+  dl.innerHTML=cliLista().map(c=>`<option value="${esc(c.nome)}"${c.contacto?` label="${esc(c.contacto)}"`:""}></option>`).join("");
+  const hn=document.getElementById("cliHint"); if(hn) hn.textContent = cliLista().length ? `${cliLista().length} cliente${cliLista().length!==1?"s":""} na lista. Se escreveres um nome novo, fica acrescentado.` : "A lista ainda está vazia. Se escreveres um nome novo, fica acrescentado.";
+}
+// Ao sair do campo (ou escolher da lista), um nome novo fica na lista
+document.addEventListener("change", e=>{
+  if(!e.target || e.target.id!=="fCliente") return;
+  const novo=cliAdd(e.target.value); if(novo){ save(); toast("Cliente «"+e.target.value.trim()+"» acrescentado à lista."); }
+  cliPintaLista();
+});
+let cliDraft=null, cliSel="";
+function cliAbrirLista(){
+  cliLista(); cliDraft=JSON.parse(JSON.stringify(S.clientes)); cliSel="";
+  cxAbrir({titulo:"Clientes", sub:"Lista usada no campo Cliente do orçamento. Informação interna.", larg:760,
+    corpo:`<div id="cliCorpo"></div>`,
+    botoes:[{id:"ok",txt:"Guardar"},{id:"oks",txt:"Guardar e sair"},{id:"fechar",txt:"Fechar",cls:"ghost"}],
+    fn:{ ok:()=>cliGuardar(false), oks:()=>cliGuardar(true), fechar:()=>cxFechar() },
+    on:{ click:cliClique, input:cliInput }});
+  cliRender();
+}
+function cliRender(foco){
+  const L=cliDraft, f=$("#cliBusca"), q=cliNorm(f?f.value:"");
+  const vis=L.filter(c=>!q || cliNorm(c.nome+" "+c.contacto+" "+c.nota).includes(q));
+  $("#cliCorpo").innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="cliBusca" placeholder="Procurar cliente" aria-label="Procurar cliente" style="flex:1;min-width:150px" value="${esc(f?f.value:"")}"><button type="button" class="btn" id="cliNovo">＋ Novo cliente</button></div>
+    <div class="cx-erro" id="cliErro" role="alert" style="color:#B3261E;font-size:13px;min-height:16px"></div>
+    ${vis.length ? vis.map(c=>`<div class="cli-r" data-cid="${esc(c.id)}">
+      <div class="f"><label>Nome</label><input data-cf="nome" value="${esc(c.nome)}" placeholder="Nome do cliente ou empresa" maxlength="120"></div>
+      <div class="f"><label>Contacto</label><input data-cf="contacto" value="${esc(c.contacto)}" placeholder="Telefone ou email (opcional)" maxlength="120"></div>
+      <div class="f"><label>Nota</label><input data-cf="nota" value="${esc(c.nota)}" placeholder="Opcional" maxlength="300"></div>
+      <div class="cli-x"><small class="hint">${cliUsos(c.nome)} orçamento${cliUsos(c.nome)!==1?"s":""}</small><button type="button" class="btn sm ghost" data-cdel="${esc(c.id)}" title="Retirar da lista (os orçamentos já feitos não mudam)">✕ Remover</button></div></div>`).join("")
+      : `<div class="hint">${L.length?"Nenhum cliente corresponde à pesquisa.":"A lista está vazia. Acrescenta um cliente ou escreve um nome novo no orçamento."}</div>`}`;
+  const b=$("#cliBusca"); if(b && foco==="busca"){ b.focus(); b.setSelectionRange(b.value.length,b.value.length); }
+  if(foco && foco!=="busca"){ const x=document.querySelector(`[data-cid="${foco}"] [data-cf="nome"]`); if(x){ x.focus(); x.scrollIntoView({block:"nearest"}); } }
+}
+function cliInput(e){
+  const t=e.target;
+  if(t.id==="cliBusca"){ cliRender("busca"); return; }
+  if(t.dataset.cf){ const c=cliDraft.find(x=>x.id===t.closest("[data-cid]").dataset.cid); if(c) c[t.dataset.cf]=t.value; }
+}
+function cliClique(e){
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.id==="cliNovo"){ const v=$("#cliBusca"); if(v) v.value=""; const c={id:cliId(), nome:"", contacto:"", nota:"", desde:hojeISO(), novo:1}; cliDraft.unshift(c); cliRender(c.id); return; }
+  if(t.dataset.cdel){ const c=cliDraft.find(x=>x.id===t.dataset.cdel); cliDraft=cliDraft.filter(x=>x.id!==t.dataset.cdel); cliRender(); toast("Removido da lista"+(c&&c.nome?": "+c.nome:"")+". Só fica definitivo ao guardar."); }
+}
+function cliGuardar(sair){
+  const erro=m=>{ const el=$("#cliErro"); if(el) el.textContent=m; };
+  const lim=cliDraft.map(c=>Object.assign({},c,{nome:String(c.nome||"").replace(/\s+/g," ").trim()}));
+  const novos=lim.filter(c=>c.nome); const vazios=lim.length-novos.length;
+  const vistos=new Map();
+  for(const c of novos){ const k=cliNorm(c.nome); if(vistos.has(k)){ erro(`«${c.nome}» está repetido na lista.`); return; } vistos.set(k,c); }
+  if(vazios && cliDraft.some(c=>!String(c.nome||"").trim() && (c.contacto||c.nota))){ erro("Há um cliente com contacto ou nota mas sem nome."); return; }
+  const mudados=novos.filter(c=>{ const o=S.clientes.find(x=>x.id===c.id); return o && o.nome!==c.nome && cliUsos(o.nome)>0 && cliNorm(o.nome)!==cliNorm(c.nome); }).map(c=>({de:S.clientes.find(x=>x.id===c.id).nome, para:c.nome, n:cliUsos(S.clientes.find(x=>x.id===c.id).nome)}));
+  const aplicar=(atualizarOrc)=>{
+    if(atualizarOrc) mudados.forEach(m=>{ const k=cliNorm(m.de); S.historico.forEach(h=>{ if(h.form && cliNorm(h.form.cliente)===k) h.form.cliente=m.para; }); if(S.form && cliNorm(S.form.cliente)===k) S.form.cliente=m.para; });
+    S.clientes=novos.map(c=>({id:c.id, nome:c.nome, contacto:String(c.contacto||"").trim().slice(0,120), nota:String(c.nota||"").trim().slice(0,300), desde:c.desde||""})).sort((a,b)=>a.nome.localeCompare(b.nome,"pt"));
+    save(); fillForm(); cliPintaLista(); if(typeof renderHis==="function") try{ renderHis(); }catch(_){}
+    if(sair) cxFechar(); else { cliDraft=JSON.parse(JSON.stringify(S.clientes)); cliRender(); toast("Lista de clientes guardada. A janela continua aberta."); }
+    if(sair) toast("Lista de clientes guardada.");
+  };
+  if(mudados.length){
+    const tot=mudados.reduce((s,m)=>s+m.n,0);
+    aviso("Atualizar os orçamentos já feitos?", `Mudaste o nome de ${mudados.map(m=>`<b>${esc(m.de)}</b> para <b>${esc(m.para)}</b>`).join("; ")}. Há ${tot} orçamento${tot!==1?"s":""} ou encomenda${tot!==1?"s":""} com o nome antigo. Queres mudar o nome também neles? Os documentos já impressos ou enviados não mudam.`, "Atualizar também os orçamentos", true, ()=>aplicar(true), "Só na lista", ()=>aplicar(false));
+    return;
+  }
+  aplicar(false);
+}
+{ const b=document.getElementById("btnClientes"); if(b) b.onclick=cliAbrirLista; const t=document.getElementById("iniCli"); if(t) t.onclick=cliAbrirLista; }
+
 // ---- Processos de fabrico (v4.3): estrutura entradas → processo → produto e consumos por encomenda ----
 // A estrutura é guardada por referência de produto em S.processos[ref]. É só informação interna: não vai para páginas públicas.
 const PROC_TIPOS = {impressao:"Impressão 3D", montagem:"Montagem manual", acabamento:"Acabamento", embalagem:"Embalagem", outro:"Outro"};
@@ -3496,7 +3598,7 @@ function renderProc(){
   el.innerHTML = `
     <p class="eyebrow">Processos de fabrico</p><h2>Estrutura do produto e consumos por encomenda</h2>
     <div class="hint" style="margin-bottom:12px">Monta o caminho de cada produto: <b>entradas</b> (filamento, componentes comprados, embalagem) → <b>processo</b> (impressão, montagem manual…) → <b>produto</b> no estado em que fica. A seguir escolhe uma encomenda para ver o que consumiu. O filamento e a embalagem vêm do orçamento sozinhos; os componentes que acrescentares aqui servem para registar o consumo e a rastreabilidade, e <b>não entram no preço</b> do orçamento (para isso junta-os também ao orçamento). Informação interna.</div>
-    <div class="pr-sel"><div class="f"><label for="prRef">Produto</label><select id="prRef">${opcoes}</select></div>
+    <div class="pr-sel"><div class="f"><label for="prRef">Produto</label><div style="display:flex;gap:8px;align-items:center">${fotoMini(h?fotoEnc(h):fotoArtigo(ref),44)}<select id="prRef" style="flex:1;min-width:0">${opcoes}</select></div></div>
       <div class="f"><label for="prEnc">Encomenda</label><select id="prEnc">${opEnc}</select></div></div>
     ${procGuardado(ref) ? "" : `<div class="hint" style="margin:6px 0">Estrutura inicial sugerida (ainda não guardada): Impressão 3D → Embalagem. Edita ou acrescenta etapas e fica guardada neste produto.</div>`}
     <div class="pr-flow" id="prFluxo">${procFluxoHtml(p, lin, ref)}</div>
@@ -3514,7 +3616,7 @@ function procDoc(h, ref){
   const p=procDe(ref), a=artigosCat().find(x=>x.ref===ref), lin=procLinhas(h,p), tot=lin.reduce((s,l)=>s+l.custo,0);
   const fluxo=p.etapas.map((et,i)=>{ const ents=et.entradas.map(en=>{ if(en.tipo==="fil") return "Filamento"; if(en.tipo==="emb") return "Embalagem"; if(en.tipo==="ant") return i>0?(p.etapas[i-1].saida.nome||p.etapas[i-1].nome):""; if(en.tipo==="mat"){ const m=S.materiais.find(x=>x.id===en.matId); return m?m.nome:"(material removido)"; } return en.nome||""; }).filter(Boolean).join(" + ");
     return `${i+1}. ${ents||"—"}  ➜  (${et.nome})  ➜  ${et.saida.nome||"—"}${et.saida.estado?" ["+PROC_ESTADOS[et.saida.estado]+"]":""}`; }).join("\n");
-  return `<div class="doc int">${cabecalho("CONSUMOS DA ENCOMENDA",[["Produto", ref+" · "+(a?a.nome:"")],["Lote", h.lote||"—"],["Quantidade", procQtd(h)+" un."],["Estado", procEstadoTxt(h)]],"Encomenda",h.encNumero||h.numero||"—")}
+  return `<div class="doc int">${cabecalho("CONSUMOS DA ENCOMENDA",[["Produto", ref+" · "+(a?a.nome:"")],["Lote", h.lote||"—"],["Quantidade", procQtd(h)+" un."],["Estado", procEstadoTxt(h)]],"Encomenda",h.encNumero||h.numero||"—",fotoEnc(h))}
     <div class="doc-nota" style="margin:6pt 0;white-space:pre-line"><b>Estrutura de fabrico</b>\n${esc(fluxo)}</div>
     ${dT(["Etapa","Entrada","Origem","Previsto","Registado","Custo"], lin.map(l=>[l.et,(l.ref?l.ref+" ":"")+l.nome,l.origem,procFmt(l.previsto)+" "+l.un,l.real===null?"—":procFmt(l.real)+" "+l.un,eur(l.custo)]).concat([["","","","","Total",eur(tot)]]))}
     ${dNota("Informação interna. Os componentes registados aqui não entram no preço do orçamento. Registado = o que já saiu do stock.")}</div>`;
@@ -5222,7 +5324,7 @@ function abrirSeg(ref){
   $("#sgUniaoTipo").innerHTML=opt(SEG_UNIAO,"— escolher (se aplicável) —"); $("#sgVerifCat").innerHTML=opt(SEG_VCAT,"— escolher —");
   $("#sgLegalSum").textContent="Enquadramento legal de referência (revisto em "+fmtISO(SEG_LEGAL_REV)+")";
   $("#sgLegalCorpo").innerHTML="<ul>"+SEG_LEGAL_ITENS.map(x=>`<li><b>${esc(x[0])}.</b> ${esc(x[1])}</li>`).join("")+"</ul><div>Nas disposições lidas, um produto só abrangido pelo GPSR não tem obrigação de ensaio laboratorial nem de marcação CE. Resumo informativo, não é parecer jurídico. Detalhes e fontes no documento «Enquadramento legal UE da impressão 3D».</div>";
-  $("#sgTitulo").textContent="Segurança · "+ref; $("#sgSub").textContent=a.nome;
+  $("#sgTitulo").textContent="Segurança · "+ref; $("#sgSub").innerHTML=fotoMini(fotoArtigo(ref),40)+esc(a.nome);
   $("#sgRef").textContent=ref; $("#sgNome").textContent=a.nome; $("#sgDesc").textContent=a.desc||"Sem descrição na ficha do artigo.";
   $("#sgMatFicha").textContent = a.material ? `Material da ficha do artigo: ${a.material}. Para o alterar, usa a ficha do artigo.` : "";
   $("#sgEnq").value=s.enq; $("#sgEnqNota").value=s.enqNota||""; $("#sgIdent").value=s.ident||"";
@@ -5392,7 +5494,7 @@ function docSeguranca(a){
   const usos=segNomes(SEG_USOS, s.usos, s.usosOutro).join(", "), users=segNomes(SEG_USERS, s.users).join(", "), conds=segNomes(SEG_CONDS, s.conds, s.condOutra).join(", ");
   const RS=s.riscos||[];
   return `<div class="doc int">
-    ${cabecalho("FICHA DE SEGURANÇA",[["Estado",est],["Revisão",String(rev)]],"Ficha de segurança",a.ref)}
+    ${cabecalho("FICHA DE SEGURANÇA",[["Estado",est],["Revisão",String(rev)]],"Ficha de segurança",a.ref,fotoArtigo(a.ref))}
     <div class="doc-nota">Estado interno de gestão, com base na informação disponível. Não é certificação, declaração de conformidade nem marcação CE, e não substitui as obrigações legais do fabricante.</div>
     ${sec("Identificação do produto")}
     <div class="doc-spec" style="grid-template-columns:1fr 1fr">
@@ -5649,7 +5751,7 @@ function migrarLotes(st){
 }
 migrarLotes(S);
 migrarMateriais(S);
-migrarConf(S); migrarForn(S); migrarProc(S);
+migrarConf(S); migrarForn(S); migrarProc(S); migrarClientes(S);
 // SCM-P001 passou a «Porta-Chaves Oval…» (v3.7). Só muda se o nome ainda for o antigo de origem, para não apagar um nome que o titular tenha escolhido.
 const NOME_TERMO = "impressão 3D em material termoplástico";
 function nomeProdTermo(n){
@@ -6164,7 +6266,7 @@ function abrirCartao(ref, loteSel){
   cart.hist=cart.hist||[]; if(cart.idSo===undefined) cart.idSo=true;
   if(!fichaOk) cart.idSo=true;          // sem ficha aprovada só há cartão de identificação: os avisos de segurança exigem a ficha aprovada
   dlgC={ref, lotes, cart, ver:null, guardado:!!a.cartao, cabe:true, k:1, fichaOk};
-  $("#ctSub").textContent=ref+" · "+a.nome;
+  $("#ctSub").innerHTML=fotoMini(fotoArtigo(ref),40)+esc(ref+" · "+a.nome);
   $("#ctLote").innerHTML=lotes.map(h=>`<option value="${esc(h.id)}">${esc(h.lote)} · ${esc(h.encNumero||h.numero||"")} · ${h.qtd} un.</option>`).join("")+`<option value="">Sem lote (para preencher à mão)</option>`;
   const sel=lotes.find(h=>h.lote===loteSel) || lotes[0];
   $("#ctLote").value = sel ? sel.id : "";
@@ -6421,7 +6523,7 @@ function htmlHistProduto(lista, op){
   op = op||{};
   const linhas = lista.map(h=>{
     const pj = h.producao ? num(h.producao.prejuizo) : 0;
-    return `<tr class="${op.atualId===h.id?"cur":""}"><td>${esc(h.numero||"—")}${ehEncomenda(h)&&h.encNumero?` <span class="hint">· ${esc(h.encNumero)}</span>`:""}</td><td>${esc(h.data||"")}</td><td class="num">${h.qtd}</td>
+    return `<tr class="${op.atualId===h.id?"cur":""}"><td>${fotoMini(fotoEnc(h),28)}${esc(h.numero||"—")}${ehEncomenda(h)&&h.encNumero?` <span class="hint">· ${esc(h.encNumero)}</span>`:""}</td><td>${esc(h.data||"")}</td><td class="num">${h.qtd}</td>
       <td class="num">${ehOferta(h)?"Oferta":eur(num(h.preco)/Math.max(1,num(h.qtd,1)))}</td><td>${esc(estadoTxt(h))}</td>
       <td class="num">${pj>0.004?`<span class="cv-ln">−${eur(pj)}</span>${pecasFalhadasDe(h)>0?` <span class="hint">(${pecasFalhadasDe(h)} peça${pecasFalhadasDe(h)!==1?"s":""})</span>`:""}`:"—"}</td>
 </tr>`; }).join("");
@@ -6648,7 +6750,7 @@ function abrirResumo(id){
   const l=(k,v)=>`<div class="rs-l"><span>${esc(k)}</span><b>${v}</b></div>`;
   $("#rsTitulo").textContent = h.encNumero ? `Encomenda ${h.encNumero}` : "Resumo da encomenda";
   $("#rsSub").textContent = `Orçamento ${h.numero||"—"} · ${h.data||""}${h.refProd?" · "+h.refProd:""}`;
-  const foto = fotoUrl(h.form&&h.form.fotoId);
+  const foto = fotoEnc(h);
   $("#rsCorpo").innerHTML = `
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${foto?`<img class="hthumb" src="${foto}" alt="" style="width:64px;height:64px">`:""}
       <div><div style="font-weight:800;font-size:16px">${esc(d.desc||"—")}</div><div class="hint">${esc(d.cliente||"Sem cliente")} · ${esc(estadoTxt(h))}</div>
@@ -6750,6 +6852,8 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"4.5", t:"Lista de clientes: o campo Cliente do orçamento passa a ser um seletor editável com os clientes da lista (escreve para procurar ou para acrescentar um novo, que fica logo na lista). A lista já nasce com os clientes que existem no histórico. Botão «Clientes» no orçamento e no Início para gerir a lista (nome, contacto, nota; editar, remover, ver quantos orçamentos tem cada um). Ao mudar o nome, podes atualizar também os orçamentos já feitos. A lista é só interna e não vai para as páginas públicas."},
+  {v:"4.4", t:"A fotografia do orçamento aparece em todo o lado onde há espaço para foto: cabeçalho de todos os documentos do produto (ficha de segurança, dossier, ficha técnica, relação de materiais, lotes, registos de produção, cartão, lista de verificação, consumos da encomenda), lista de Referências, Histórico, Resumo da encomenda, Estado das encomendas, diálogos da ficha de segurança e do cartão, Processos de fabrico e Fiscalização. Se a encomenda não tiver foto própria, usa a foto do artigo ou a do último orçamento do mesmo produto."},
   {v:"4.3", t:"Nova página «Processos de fabrico»: por produto, monta a estrutura entradas → processo → produto (por exemplo filamento e argolas de metal → montagem manual → porta-chaves embalado), vê o consumo previsto e registado de cada encomenda e imprime os consumos em PDF. Os consumos dos componentes só contam e saem do stock quando a encomenda fica Embalada. Cartão de identificação: já se cria e imprime em PDF mesmo com a ficha de segurança por aprovar (o cartão completo, com avisos, continua a pedir a ficha aprovada); se faltar a morada ou o email em Parâmetros, a app avisa e deixa escolher entre ir preencher ou criar mesmo assim."},
   {v:"4.2", t:"A app identifica o que falta e leva-te diretamente ao campo: na ficha de segurança cada ponto de «Falta para poder aprovar» é um atalho que abre a secção, mostra o campo e realça-o; o mesmo nos materiais (fabricante, lote, FDS), nos avisos dos cartões e do folheto (morada e email em Parâmetros), nos documentos em falta da Fiscalização e na publicação (repositório e token)."},
   {v:"4.1", t:"Ficha de segurança por lote ou n.º de série: cada verificação e cada nota do histórico podem ficar ligadas a um lote ou n.º de série da mesma referência (por exemplo, a versão preta e a versão branca), ou a todos. A ficha mostra o resumo por lote, o dossiê indica o lote em cada verificação, e o cartão de segurança pode ser gerado para um lote, com as verificações gerais e as desse lote."},
@@ -6877,7 +6981,7 @@ function renderEst(){
   $("#estLista").innerHTML = L.length ? L.map(h=>{
     const o=dadosPublicos(h), cli=(h.form&&h.form.cliente)||"";
     return `<div class="est-card${h.semPublicar?" off":""}" data-id="${esc(h.id)}">
-      <div class="est-h"><div><b>${esc(o.ref||"—")}</b>${cli?` <span class="hint">· ${esc(cli)}</span>`:""}<div class="est-d">${esc(o.desc||"—")} · ${o.qtd} un.</div></div><span class="ec-badge ${esc(o.classe)}">${esc(o.estado)}</span></div>
+      <div class="est-h"><div>${fotoMini(fotoEnc(h),30)}<b>${esc(o.ref||"—")}</b>${cli?` <span class="hint">· ${esc(cli)}</span>`:""}<div class="est-d">${esc(o.desc||"—")} · ${o.qtd} un.</div></div><span class="ec-badge ${esc(o.classe)}">${esc(o.estado)}</span></div>
       <div class="est-l"><span>Custo total por peça</span><b>${o.oferta?"Oferta":eur(o.preco)}</b></div>
       <div class="est-l"><span>Código do cliente</span><b class="est-cod">${esc(ecFmtCodigo(codigoDe(h)))}</b></div>
       <div class="est-b"><label class="est-sw"><input type="checkbox" data-est="pub"${h.semPublicar?"":" checked"}> Publicar</label>
@@ -7009,7 +7113,7 @@ function renderHistPub(){
   $("#histEstado").textContent = `${n} a mostrar de ${L.length}. ${st}`;
   $("#histLista").innerHTML = L.length ? L.map(h=>{
     const o=historicoPublico(h);
-    return `<label class="est-hr${h.semHistPub?" off":""}"><input type="checkbox" data-hp="${esc(h.id)}"${h.semHistPub?"":" checked"}><b>${esc(o.ref||"—")}</b><span class="d">${esc(o.desc||"—")}</span><span class="ec-badge ${o.classe==="pronto"?"pronto":o.classe}">${esc(o.estado)}</span>${fotoUrl(h.form&&h.form.fotoId)?`<span class="hp-fo" title="Mostrar a foto da peça na página pública"><input type="checkbox" data-hf="${esc(h.id)}"${h.semFotoPub?"":" checked"} aria-label="Mostrar foto"> 📷</span>`:""}</label>`;
+    return `<label class="est-hr${h.semHistPub?" off":""}"><input type="checkbox" data-hp="${esc(h.id)}"${h.semHistPub?"":" checked"}>${fotoMini(fotoEnc(h),26)}<b>${esc(o.ref||"—")}</b><span class="d">${esc(o.desc||"—")}</span><span class="ec-badge ${o.classe==="pronto"?"pronto":o.classe}">${esc(o.estado)}</span>${fotoUrl(h.form&&h.form.fotoId)?`<span class="hp-fo" title="Mostrar a foto da peça na página pública"><input type="checkbox" data-hf="${esc(h.id)}"${h.semFotoPub?"":" checked"} aria-label="Mostrar foto"> 📷</span>`:""}</label>`;
   }).join("") : `<div class="hint">O histórico está vazio.</div>`;
 }
 async function construirHistorico(){
@@ -7511,7 +7615,7 @@ function renderHis(){
       ehEncomenda(h) ? btn("ghost","data-unenc",h.id,"Voltar a orçamento","Desfaz o que for preciso (pagamento, produção, em produção e encomenda) até voltar a orçamento") : "",
       btn("danger","data-hdel",h.id,"Apagar","Apagar este orçamento")
     ].join("");
-    const foto = fotoUrl(h.form&&h.form.fotoId);
+    const foto = fotoEnc(h);
     return `
     <tr class="hcard st-${estado}"><td>
       <div class="hc-top">
@@ -7831,7 +7935,7 @@ function conBadge(){
 // ---- diálogo genérico
 let cxEst=null;
 function cxAbrir(o){
-  cxEst=o; $("#cxTitulo").textContent=o.titulo||""; $("#cxSub").textContent=o.sub||""; $("#cxCorpo").innerHTML=o.corpo||"";
+  cxEst=o; $("#cxTitulo").textContent=o.titulo||""; if(o.subHtml){ $("#cxSub").innerHTML=o.subHtml+esc(o.sub||""); } else $("#cxSub").textContent=o.sub||""; $("#cxCorpo").innerHTML=o.corpo||"";
   $("#cxRodape").innerHTML=(o.botoes||[]).map(b=>`<button type="button" class="btn${b.cls?" "+b.cls:""}" data-cxb="${b.id}">${esc(b.txt)}</button>`).join("");
   $("#cxBox").style.maxWidth=(o.larg||880)+"px"; $("#dlgCx").hidden=false; $("#cxCorpo").scrollTop=0;
   if(o.aoAbrir) o.aoAbrir();
@@ -7978,7 +8082,7 @@ $("#conCorpo").addEventListener("change", e=>{
 function conProduto(ref, tab){
   const a=artigosCat().find(x=>x.ref===ref); if(!a) return; conArt(a); tab=tab||"ver";
   const T=[["ver","Lista de verificação"],["fab","Fabrico e materiais"],["falta","Documentos em falta"],["hist","Histórico"]];
-  cxAbrir({titulo:`${a.ref} · ${a.nome}`, sub:"Verificação de conformidade", larg:920, ref, tab,
+  cxAbrir({titulo:`${a.ref} · ${a.nome}`, sub:"Verificação de conformidade", subHtml:fotoMini(fotoArtigo(a.ref),40), larg:920, ref, tab,
     corpo:`<div class="con-tabs" id="cpTabs">${T.map(([k,t])=>`<button type="button" class="mat-tab" data-cpt="${k}" aria-selected="${k===tab}">${t}</button>`).join("")}</div><div id="cpPane"></div>`,
     botoes:[{id:"rev",txt:"Marcar documentação como revista",cls:"ghost"},{id:"prep",txt:"Preparar documentação para fiscalização"},{id:"fechar",txt:"Fechar",cls:"ghost"}],
     fn:{ fechar:()=>{ cxFechar(); renderCon(); },
@@ -8177,9 +8281,9 @@ function dFicha(a){
   const usos=segNomes(SEG_USOS,s.usos,s.usosOutro).join(", "), users=segNomes(SEG_USERS,s.users).join(", "), conds=segNomes(SEG_CONDS,s.conds,s.condOutra).join(", ");
   const prev=(s.riscos||[]).map(r=>"• "+r.tipo).join("\n");
   const tec=s.proc ? (s.proc==="outro"&&String(s.procOutro||"").trim()?"Outro: "+s.procOutro:SEG_PROC[s.proc]) : s.tec;
-  return `<div class="doc int">${cabecalho("FICHA TÉCNICA DO PRODUTO",[["Estado do artigo",a.estado==="descontinuado"?"Descontinuado":"Ativo"]],"Produto",a.ref)}
+  return `<div class="doc int">${cabecalho("FICHA TÉCNICA DO PRODUTO",[["Estado do artigo",a.estado==="descontinuado"?"Descontinuado":"Ativo"]],"Produto",a.ref,false)}
     ${dH2("Identificação do produto")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Referência",a.ref)}${dkp("Designação",a.nome)}${dkp("Descrição",a.desc,true)}${dkv("Categoria",a.categoria)}</div>
-    ${a.foto?`<img src="${esc(a.foto)}" alt="" style="max-width:70mm;max-height:55mm;margin-top:6pt;border:1px solid #CBD5E6">`:""}
+    ${fotoArtigo(a.ref)?`<img src="${esc(fotoArtigo(a.ref))}" alt="" style="max-width:70mm;max-height:55mm;margin-top:6pt;border:1px solid #CBD5E6">`:""}
     ${dH2("Utilização")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Utilização prevista",[usos,s.fin].filter(Boolean).join(" · "),true)}${dkp("Utilizadores a que se destina",[users,s.uti].filter(Boolean).join(" · "))}${dkp("Condições de utilização",conds)}${dkp("Riscos analisados na avaliação de segurança (incluem a utilização razoavelmente previsível)",prev,true)}</div>
     ${dH2("Fabricante")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Nome legal",e.nome)}${dkv("Marca",e.marca)}${dkp("Endereço postal",e.morada)}${dkp("Endereço eletrónico",e.email)}${dkv("Ordem dos Engenheiros n.º",e.ordem)}</div>
     ${dH2("Características de fabrico")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Tecnologia de impressão",tec)}${dkp("Impressora utilizada",F.impressora)}${dkp("Material principal",[a.material,...mats.map(m=>m.ref+" "+m.nome)].filter(Boolean).filter((v,i,r)=>r.indexOf(v)===i).join(" · "),true)}${dkp("Parâmetros relevantes de impressão",s.param,true)}${dkp("Orientação de impressão",F.orient)}${dkp("Operações de acabamento",F.acab)}${dkp("Componentes adicionais",s.comp,true)}${dkv("União entre componentes",s.uniao)}${dkv("Dimensões (mm)",s.dim)}${dkv("Peso",s.peso)}</div>
@@ -8195,7 +8299,7 @@ function dMats(a,L){
 function dSeg(a,L,h0){
   const v=h0&&h0.produzidoEm?conVerEm(a,h0.produzidoEm):null; let html;
   if(h0&&h0.produzidoEm&&v) html=docSegVersao(a,v,"Versão da ficha de segurança válida na data de fabrico ("+conDt(h0.produzidoEm)+")");
-  else html=(h0&&h0.produzidoEm?dNota("Não há versão da ficha decidida até à data de fabrico ("+esc(conDt(h0.produzidoEm))+"). Apresenta-se a versão atual."):"")+(a.seg?docSeguranca(a):`<div class="doc int">${cabecalho("FICHA DE SEGURANÇA",[],"Ficha de segurança",a.ref)}${dNota("Este produto ainda não tem ficha de avaliação de segurança.")}</div>`);
+  else html=(h0&&h0.produzidoEm?dNota("Não há versão da ficha decidida até à data de fabrico ("+esc(conDt(h0.produzidoEm))+"). Apresenta-se a versão atual."):"")+(a.seg?docSeguranca(a):`<div class="doc int">${cabecalho("FICHA DE SEGURANÇA",[],"Ficha de segurança",a.ref,fotoArtigo(a.ref))}${dNota("Este produto ainda não tem ficha de avaliação de segurança.")}</div>`);
   const V=a.segVers||[];
   return html+`<div class="doc int">${dH2("Histórico de versões da ficha de segurança")}${dT(["Revisão","Estado","Data da decisão","Responsável"],V.map(x=>[x.rev,SEG_EST[x.estado]||x.estado,fmtISO(x.em),x.resp||""]))}${dNota("As versões decididas ficam guardadas e nunca são substituídas.")}</div>`;
 }
@@ -8746,7 +8850,7 @@ $("#btnSave").onclick = async ()=>{
       custo:r.custo, preco:r.preco+envioDe(q), form:JSON.parse(JSON.stringify(S.form)),
       oferta:!!S.form.oferta, custoRecuperar:S.form.oferta ? r.custo : 0, snap:snapshotParametros()});
     if(!S.form.oferta){ existente.recuperado=false; delete existente.recuperadoEm; delete existente.recuperadoValor; }
-    save(); renderHis(); render(); toast("Atualizado "+S.form.numero+".");
+    cliAdd(S.form.cliente); cliPintaLista(); save(); renderHis(); render(); toast("Atualizado "+S.form.numero+".");
     return;
   }
   S.historico.push({
@@ -8758,7 +8862,7 @@ $("#btnSave").onclick = async ()=>{
     form: JSON.parse(JSON.stringify(S.form))
   });
   if(raOk){ const nh=S.historico[S.historico.length-1]; nh.refProd=raOk; nh.refTipo=lerRef(raOk).tipo; }
-  save(); render(); toast("Guardado como "+S.form.numero+(raOk?" · "+raOk:"")+".");
+  cliAdd(S.form.cliente); cliPintaLista(); save(); render(); toast("Guardado como "+S.form.numero+(raOk?" · "+raOk:"")+".");
 };
 const btnNovo = document.getElementById("btnNovo");
 if(btnNovo) btnNovo.onclick = ()=>{
@@ -8816,7 +8920,7 @@ function atribuirNumeroProd(h){
   return h.prodNumero;
 }
 
-function blocoEmitente(){
+function blocoEmitente(foto){
   const e = S.emitente;
   // O nome manda no cabeçalho; a marca vem logo por baixo.
   const titulo = e.nome || e.marca || "Impressão 3D";
@@ -8828,12 +8932,15 @@ function blocoEmitente(){
   return `<div class="doc-emit">${logo}
     <div><div class="n">${esc(titulo)}</div>
     <div class="d">${esc(linhas.join("\n"))}</div>${String(e.ordem||"").trim()?`<div class="oe">Ordem dos Engenheiros n.º ${esc(String(e.ordem).trim())}</div>`:""}</div>
+    ${foto?`<img class="doc-foto" src="${foto}" alt="">`:""}
   </div>`;
 }
-function cabecalho(titulo, campos, rotuloDoc, numeroDoc){
+// foto: indefinida = automática (documentos «Produto» usam a foto do artigo); false = sem foto; texto = essa foto
+function cabecalho(titulo, campos, rotuloDoc, numeroDoc, foto){
+  if(foto===undefined) foto = rotuloDoc==="Produto" ? fotoArtigo(numeroDoc) : "";
   const hoje = new Date().toLocaleDateString("pt-PT");
   const linhas = [[rotuloDoc||"Documento", numeroDoc||numeroAtual()], ["Data", hoje]].concat(campos||[]);
-  return `<div class="doc-head">${blocoEmitente()}
+  return `<div class="doc-head">${blocoEmitente(foto||"")}
     <div class="doc-tit"><div class="t">${esc(titulo)}</div>
       <div class="grid">${linhas.map(([k,v])=>`<span>${esc(k)}</span><span>${esc(String(v))}</span>`).join("")}</div>
     </div>
@@ -8931,7 +9038,7 @@ function docCliente(opts){
     ${pos ? cabecalho("FICHA PÓS-PRODUÇÃO", (encDoAtual()?[["Encomenda", encDoAtual()]]:[]).concat([["Produzido em", dataProd]]), "Produção", numProd)
           : cabecalho("ORÇAMENTO", [["Validade", num(f.validade,30)+" dias"], ["Prazo", num(f.prazo,5)+" dias úteis"]])}
     ${sec("Identificação")}
-    <div class="doc-para${fotoUrl(f.fotoId)?" com-foto":""}">
+    <div class="doc-para${fotoForm(f)?" com-foto":""}">
       <div class="lbl">Cliente</div><div class="v">${esc(f.cliente||"—")}</div>
       <div class="lbl">${modo?"Serviço":"Peça"}</div><div class="v">${esc(desc)}</div>
       ${refDoForm(f)?`<div class="lbl">Referência</div><div class="v">${esc(refDoForm(f))}</div>`:""}
@@ -8976,7 +9083,7 @@ function docInterno(){
       <div class="m">Custo ${eur(r.custo)} · preço ${eur(r.preco)}${r.preco>0?` · margem efetiva ${dec(r.margemEfetiva,1)} %`:""}${r.desconto>0.004?` · desconto ${eur(r.desconto)}`:""}</div>
     </div>
     ${sec("Identificação")}
-    <div class="doc-para${fotoUrl(f.fotoId)?" com-foto":""}">
+    <div class="doc-para${fotoForm(f)?" com-foto":""}">
       <div class="lbl">Peça</div><div class="v">${esc(f.desc||"—")}</div>
       ${refDoForm(f)?`<div class="lbl">Referência</div><div class="v">${esc(refDoForm(f))}</div>`:""}
       ${f.cliente?`<div class="lbl">Cliente</div><div class="v">${esc(f.cliente)}</div>`:""}
@@ -9044,12 +9151,12 @@ function docEncomenda(h, op){
     return `${ctrl}<div class="doc int">
       ${cabecalho("FICHA DE ENCOMENDA", [["Orçamento", h.numero||"—"], ["Produto", h.refProd||"—"], ["Estado", estadoTxt(h)]], "Encomenda", h.encNumero||h.numero||"—")}
       ${sec("Identificação")}
-      <div class="doc-para${fotoUrl(f.fotoId)?" com-foto":""}">
+      <div class="doc-para${fotoForm(f,h.refProd)?" com-foto":""}">
         <div class="lbl">Peça</div><div class="v">${esc(f.desc||"—")}</div>
       ${refDoForm(f)?`<div class="lbl">Referência</div><div class="v">${esc(refDoForm(f))}</div>`:""}
         ${f.cliente?`<div class="lbl">Cliente</div><div class="v">${esc(f.cliente)}</div>`:""}
         ${f.nota?`<div class="lbl">Notas</div><div class="v">${esc(f.nota)}</div>`:""}
-        ${blocoFoto(f)}
+        ${blocoFoto(f,h.refProd)}
       </div>
       ${sec("Etapas")}
       <table class="doc-t"><thead><tr><th>Etapa</th><th>Referência</th><th class="r">Data</th></tr></thead><tbody>
@@ -9129,6 +9236,16 @@ function fotoUrl(id){
   const u = id && S.fotos ? S.fotos[id] : "";
   return (typeof u==="string" && FOTO_OK.test(u)) ? u : "";     // só imagens válidas entram nos documentos
 }
+// Foto do artigo: a da ficha do artigo ou, se não tiver, a do orçamento mais recente do mesmo produto.
+function fotoArtigo(ref){
+  if(!ref) return "";
+  const a=(artigosCat()||[]).find(x=>x.ref===ref); let u=a?fotoUrl(a.foto):""; if(u) return u;
+  for(let i=S.historico.length-1;i>=0;i--){ const x=S.historico[i]; if(x.refProd===ref && !x.rejeitado){ u=fotoUrl(x.form&&x.form.fotoId); if(u) return u; } }
+  return "";
+}
+function fotoEnc(h){ return h ? (fotoUrl(h.form&&h.form.fotoId) || fotoArtigo(h.refProd)) : ""; }
+function fotoForm(f, ref){ return f ? (fotoUrl(f.fotoId) || fotoArtigo(ref||f.refArtigo||f.refProd)) : ""; }
+function fotoMini(u, px){ return u ? `<img class="hthumb" src="${u}" alt="" style="width:${px||34}px;height:${px||34}px">` : ""; }
 function limparFotos(){                                          // apaga as que já nenhum orçamento usa
   if(!S.fotos) return;
   const usadas = new Set([S.form && S.form.fotoId]);
@@ -9144,8 +9261,8 @@ function pintarFoto(){
                      : `<span class="hint" style="text-align:center;padding:4px">sem<br>foto</span>`;
   const del = document.getElementById("btnFotoDel"); if(del) del.disabled = !u;
 }
-function blocoFoto(f){
-  const u = fotoUrl(f.fotoId);
+function blocoFoto(f, ref){
+  const u = fotoForm(f, ref);
   return u ? `<div class="foto"><img src="${u}" alt=""></div>` : "";
 }
 function reduzirImagem(file, lado, qualidade){
@@ -9380,7 +9497,7 @@ let syncOcupado=false;
 function syncBotoes(on){ syncOcupado=!on; ["syTestar","syAuto","syEnviar","syReceber"].forEach(id=>{ $("#"+id).disabled=!on; }); }
 function aplicarDadosImportados(d){
   S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d);
-  migrarRefs(S); migrarEmb(S); migrarCatalogo(S); migrarSeg(S); migrarLotes(S); migrarNomeP001(S); migrarNomesProd(S); migrarMateriais(S); migrarConf(S); migrarForn(S); migrarProc(S);
+  migrarRefs(S); migrarEmb(S); migrarCatalogo(S); migrarSeg(S); migrarLotes(S); migrarNomeP001(S); migrarNomesProd(S); migrarMateriais(S); migrarConf(S); migrarForn(S); migrarProc(S); migrarClientes(S);
   save(); fillMatSelect(); fillForm(); pintarLogo();
   $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
   render(); renderMats(); trocarTab("his");

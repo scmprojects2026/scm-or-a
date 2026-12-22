@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 4.3** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-4.3-b418669c`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 4.5** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-4.5-728fda75`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,8 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **4.5** — Lista de clientes: o campo Cliente do orçamento é um seletor editável ligado a uma lista (gerida no botão «Clientes»), já com os clientes do histórico.
+- **4.4** — A fotografia do orçamento aparece em todo o lado onde há espaço para foto (cabeçalho dos documentos do produto, Referências, Histórico, Resumo, Estado, diálogos, Processos, Fiscalização).
 - **4.3** — Cartão de identificação sem depender da aprovação da ficha de segurança: o cartão só com identificação (produto, lote ou n.º de série, fabricante, quantidade) já se cria e imprime em PDF mesmo com a ficha por aprovar; o cartão completo, com avisos de segurança, continua a pedir a ficha aprovada. Se faltar a morada ou o email em Parâmetros, a app avisa e deixa escolher entre ir preencher ou criar mesmo assim. O botão passou a «Criar PDF dos cartões» e abre logo a impressão." Nova página «Processos de fabrico»: por produto, monta a estrutura entradas → processo → produto (por exemplo filamento e argolas de metal → montagem manual → porta-chaves embalado), vê o consumo previsto e registado de cada encomenda, regista os componentes no stock e imprime os consumos em PDF.
 - **4.2** — A app identifica o que falta e leva-te diretamente ao campo: na ficha de segurança cada ponto de «Falta para poder aprovar» é um atalho que abre a secção, mostra o campo e realça-o; o mesmo nos materiais (fabricante, lote, FDS), nos avisos dos cartões e do folheto (morada e email em Parâmetros), nos documentos em falta da Fiscalização e na publicação (repositório e token).
 - **4.1** — Ficha de segurança por lote ou n.º de série: cada verificação e cada nota do histórico podem ficar ligadas a um lote ou n.º de série da mesma referência (por exemplo, a versão preta e a versão branca), ou a todos. A ficha mostra o resumo por lote, o dossiê indica o lote em cada verificação, e o cartão de segurança pode ser gerado para um lote, com as verificações gerais e as desse lote.
