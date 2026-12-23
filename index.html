@@ -796,6 +796,7 @@ tr.fin-tot td{font-weight:800;border-top:2px solid #DCE8F7}
 .ini-atual{display:flex;justify-content:center;margin-top:18px}
 .ini-atual .ini-b{width:min(100%,calc(50% - 7px));min-width:240px}
 .ini-col .ini-b{width:100%}
+.ini-par{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ini-par .ini-b{min-width:0;flex-direction:column;text-align:center;justify-content:center;padding:12px 8px;gap:6px;min-height:0}.ini-par .ini-t{align-items:center;min-width:0;max-width:100%}.ini-par .ini-t b{font-size:13.5px;overflow-wrap:anywhere;hyphens:auto}.ini-par .ini-t small{font-size:11.5px}.ini-par .ini-i{width:44px;height:44px;font-size:24px}
 @media(max-width:560px){
   .ini-cols{gap:10px}.ini-col{gap:10px}
   .ini-b{flex-direction:column;text-align:center;padding:14px 8px 12px;gap:8px;min-height:152px;justify-content:center}
@@ -944,7 +945,7 @@ a.vai{color:#0B5FD0;text-decoration:underline;text-underline-offset:2px;cursor:p
 .doc-emit img{max-width:60pt;max-height:60pt;object-fit:contain;flex:none}
 .doc-emit .doc-foto{margin-left:auto;width:auto;max-width:34mm;max-height:24mm;object-fit:contain;border:.4pt solid #CFDDF0;border-radius:6pt;background:#fff}
 .doc-emit .marca{width:52pt;height:52pt;flex:none;border-radius:50%}
-.doc-emit .oe{font-size:6.5pt;color:#5A6B85;margin-top:3pt;letter-spacing:.02em}
+.doc-emit .oe{font-size:7pt;color:#5A6B85;margin-top:3pt;letter-spacing:.02em}
 .doc-emit .n{font-size:15pt;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .doc-emit .d{font-size:7.8pt;color:#5E6475;line-height:1.6;margin-top:3pt;white-space:pre-line}
 .doc-tit{border-left:.7pt solid #CFDDF0;display:flex;flex-direction:column;background:#F4F8FE}
@@ -1174,8 +1175,10 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <button type="button" class="ini-b" data-tab="ref"><span class="ini-i" aria-hidden="true">🏷️</span><span class="ini-t"><b>Referências</b><small>Lista das referências dos produtos</small></span><span class="ini-n" id="ini-n-ref" hidden></span></button>
     <button type="button" class="ini-b" id="iniCli"><span class="ini-i" aria-hidden="true">👥</span><span class="ini-t"><b>Clientes</b><small>Lista de clientes para os orçamentos</small></span></button>
     <button type="button" class="ini-b" id="iniAtDados"><span class="ini-i" aria-hidden="true">🔄</span><span class="ini-t"><b>Atualizar dados</b><small>Sincroniza com os outros dispositivos</small></span></button>
-    <button type="button" class="ini-b" id="iniAtApp"><span class="ini-i" aria-hidden="true">⬇️</span><span class="ini-t"><b>Atualizar app</b><small>Procura e instala a versão nova</small></span></button>
-    <button type="button" class="ini-b" id="iniAtual"><span class="ini-i" aria-hidden="true">📜</span><span class="ini-t"><b>Atualizações</b><small>Histórico de versões da app</small></span></button>
+    <div class="ini-par">
+    <button type="button" class="ini-b" id="iniAtual"><span class="ini-i" aria-hidden="true">📜</span><span class="ini-t"><b>Atualizações</b><small>Histórico de versões</small></span></button>
+    <button type="button" class="ini-b" id="iniAtApp"><span class="ini-i" aria-hidden="true">⬇️</span><span class="ini-t"><b>Atualizar app</b><small>Instala a versão nova</small></span></button>
+    </div>
     </div>
   </div>
   <div class="ini-larga">
@@ -1490,7 +1493,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
       <div class="f"><label>Nome</label><input data-e="nome" placeholder="Ex.: Sérgio Martins"><span class="hint">Aparece em destaque no cabeçalho.</span></div>
       <div class="f"><label>Marca</label><input data-e="marca" placeholder="Ex.: Oficina 3D"><span class="hint">Fica logo por baixo do nome.</span></div>
       <div class="f"><label>NIF</label><input data-e="nif"></div>
-      <div class="f"><label>Ordem dos Engenheiros (n.º de inscrição)</label><input data-e="ordem" placeholder="Ex.: 89175" inputmode="numeric"><span class="hint">Aparece em letra pequena, por baixo dos dados do emitente, nos documentos.</span></div>
+      <div class="f"><label>Ordem dos Engenheiros (n.º de inscrição)</label><input data-e="ordem" placeholder="Ex.: 89175" inputmode="numeric"><span class="hint">Aparece, em letra pequena no cabeçalho («O titular da empresa … é membro da Ordem dos Engenheiros n.º …»), só no relatório geral (Dossier técnico, na capa) e nos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), para o caso de fiscalização. Não consta dos orçamentos, fichas de encomenda, fichas internas, cartões, folhetos nem das páginas públicas.</span></div>
       <div class="f"><label>Telefone</label><input data-e="tel"></div>
       <div class="f"><label>Email</label><input data-e="email"></div>
       <div class="f span2"><label>Morada ou localidade</label><input data-e="morada"></div>
@@ -5588,7 +5591,7 @@ function docSeguranca(a){
   const usos=segNomes(SEG_USOS, s.usos, s.usosOutro).join(", "), users=segNomes(SEG_USERS, s.users).join(", "), conds=segNomes(SEG_CONDS, s.conds, s.condOutra).join(", ");
   const RS=s.riscos||[];
   return `<div class="doc int">
-    ${cabecalho("FICHA DE SEGURANÇA",[["Estado",est],["Revisão",String(rev)]],"Ficha de segurança",a.ref,fotoArtigo(a.ref))}
+    ${cabTec("FICHA DE SEGURANÇA",[["Estado",est],["Revisão",String(rev)]],"Ficha de segurança",a.ref,fotoArtigo(a.ref))}
     <div class="doc-nota">Estado interno de gestão, com base na informação disponível. Não é certificação, declaração de conformidade nem marcação CE, e não substitui as obrigações legais do fabricante.</div>
     ${sec("Identificação do produto")}
     <div class="doc-spec" style="grid-template-columns:1fr 1fr">
@@ -6966,7 +6969,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
-  {v:"5.0", t:"Botões «Atualizar» (cabeçalho e página inicial): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
+  {v:"5.0", t:"A pertença à Ordem dos Engenheiros (e o número) passa a constar apenas do relatório geral (Dossier técnico, para fiscalização) e dos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), já não dos orçamentos, fichas, cartões e outros documentos. Botões «Atualizar» (cabeçalho e página inicial; «Atualizar app» ao lado de «Atualizações»): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
   {v:"4.9", t:"Sempre atualizada: com a sincronização configurada, a app envia e recebe sozinha (ao abrir, ao guardar, ao voltar à janela e a cada minuto) e junta as alterações feitas em dispositivos diferentes, registo a registo (histórico, estados das encomendas, materiais, clientes, balanço…), sem ter de carregar em «Sincronizar agora». O site atualiza-se sozinho para a versão nova. Indicador no cabeçalho. Subcontratações: espaço próprio no Balanço (e nos Processos de fabrico, por encomenda) para lançar despesas de serviços feitos por terceiros: fornecedor, serviço, encomenda ligada, valor, IVA, fatura e estado de pagamento. Entram nos custos do Balanço, nas despesas justificadas do regime simplificado e são diluídas no preço dos orçamentos (custos gerais, com teto por orçamento)."},
   {v:"4.8", t:"Cartão de identificação: acrescentada a descrição do lote da peça (por exemplo «Porta-chaves duplo R, versão preta»). Vem preenchida com a descrição da encomenda, podes editá-la ou apagá-la, fica guardada no próprio lote e sai impressa em cada cartão desse lote."},
   {v:"4.7", t:"Cartão de identificação: escolhe se imprimes por lote (um cartão para o lote, com o n.º de lote e a quantidade total, ou a gama de números de série) ou por unidade (um cartão para cada peça, «Unidade 1 de 10», com o número de série próprio quando há). A escolha fica guardada no cartão do produto."},
@@ -8403,25 +8406,25 @@ function dFicha(a){
   const usos=segNomes(SEG_USOS,s.usos,s.usosOutro).join(", "), users=segNomes(SEG_USERS,s.users).join(", "), conds=segNomes(SEG_CONDS,s.conds,s.condOutra).join(", ");
   const prev=(s.riscos||[]).map(r=>"• "+r.tipo).join("\n");
   const tec=s.proc ? (s.proc==="outro"&&String(s.procOutro||"").trim()?"Outro: "+s.procOutro:SEG_PROC[s.proc]) : s.tec;
-  return `<div class="doc int">${cabecalho("FICHA TÉCNICA DO PRODUTO",[["Estado do artigo",a.estado==="descontinuado"?"Descontinuado":"Ativo"]],"Produto",a.ref,false)}
+  return `<div class="doc int">${cabTec("FICHA TÉCNICA DO PRODUTO",[["Estado do artigo",a.estado==="descontinuado"?"Descontinuado":"Ativo"]],"Produto",a.ref,false)}
     ${dH2("Identificação do produto")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Referência",a.ref)}${dkp("Designação",a.nome)}${dkp("Descrição",a.desc,true)}${dkv("Categoria",a.categoria)}</div>
     ${fotoArtigo(a.ref)?`<img src="${esc(fotoArtigo(a.ref))}" alt="" style="max-width:70mm;max-height:55mm;margin-top:6pt;border:1px solid #CBD5E6">`:""}
     ${dH2("Utilização")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Utilização prevista",[usos,s.fin].filter(Boolean).join(" · "),true)}${dkp("Utilizadores a que se destina",[users,s.uti].filter(Boolean).join(" · "))}${dkp("Condições de utilização",conds)}${dkp("Riscos analisados na avaliação de segurança (incluem a utilização razoavelmente previsível)",prev,true)}</div>
-    ${dH2("Fabricante")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Nome legal",e.nome)}${dkv("Marca",e.marca)}${dkp("Endereço postal",e.morada)}${dkp("Endereço eletrónico",e.email)}${dkv("Ordem dos Engenheiros n.º",e.ordem)}</div>
+    ${dH2("Fabricante")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Nome legal",e.nome)}${dkv("Marca",e.marca)}${dkp("Endereço postal",e.morada)}${dkp("Endereço eletrónico",e.email)}</div>
     ${dH2("Características de fabrico")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Tecnologia de impressão",tec)}${dkp("Impressora utilizada",F.impressora)}${dkp("Material principal",[a.material,...mats.map(m=>m.ref+" "+m.nome)].filter(Boolean).filter((v,i,r)=>r.indexOf(v)===i).join(" · "),true)}${dkp("Parâmetros relevantes de impressão",s.param,true)}${dkp("Orientação de impressão",F.orient)}${dkp("Operações de acabamento",F.acab)}${dkp("Componentes adicionais",s.comp,true)}${dkv("União entre componentes",s.uniao)}${dkv("Dimensões (mm)",s.dim)}${dkv("Peso",s.peso)}</div>
   </div>`;
 }
 function dMats(a,L){
   const mats=segMatsCad(a,a.seg||{}), P=L.filter(h=>h.produzido);
   const lin=[]; P.forEach(h=>{ const ef=matLotesEf(h); const ids=Array.from(new Set(Object.keys(ef).concat(Object.keys(h.abatido||{})))); ids.forEach(id=>{ const m=S.materiais.find(x=>x.id===id), r=ef[id]; lin.push([h.lote, conDt(h.produzidoEm), m?m.ref+" · "+m.nome:id, r?r.lote+(r.depois?" (registado depois, em "+fmtISO(r.depois)+(r.nota?": "+r.nota:"")+")":""):"não registado"]); }); });
-  return `<div class="doc int">${cabecalho("RELAÇÃO DE MATERIAIS UTILIZADOS",[],"Produto",a.ref)}
+  return `<div class="doc int">${cabTec("RELAÇÃO DE MATERIAIS UTILIZADOS",[],"Produto",a.ref)}
     ${mats.length?mats.map(m=>dH2(m.ref+" · "+m.nome)+`<table class="dos-t">${matRastro(m).filter(([l,v])=>v&&!["Material"].includes(l)).map(([l,v])=>`<tr><th style="width:34%">${esc(l)}</th><td style="white-space:pre-line">${esc(v)}</td></tr>`).join("")}</table>${matInfoFalta(m).length?dNota("<b>Por completar:</b> "+esc(matInfoFalta(m).join("; "))+"."):""}`).join(""):dNota("Sem materiais do cadastro ligados a este produto.")}
     ${dH2("Lotes efetivamente utilizados")}${dT(["Lote de produção","Produção","Material","Lote de compra do material"],lin)}</div>`;
 }
 function dSeg(a,L,h0){
   const v=h0&&h0.produzidoEm?conVerEm(a,h0.produzidoEm):null; let html;
   if(h0&&h0.produzidoEm&&v) html=docSegVersao(a,v,"Versão da ficha de segurança válida na data de fabrico ("+conDt(h0.produzidoEm)+")");
-  else html=(h0&&h0.produzidoEm?dNota("Não há versão da ficha decidida até à data de fabrico ("+esc(conDt(h0.produzidoEm))+"). Apresenta-se a versão atual."):"")+(a.seg?docSeguranca(a):`<div class="doc int">${cabecalho("FICHA DE SEGURANÇA",[],"Ficha de segurança",a.ref,fotoArtigo(a.ref))}${dNota("Este produto ainda não tem ficha de avaliação de segurança.")}</div>`);
+  else html=(h0&&h0.produzidoEm?dNota("Não há versão da ficha decidida até à data de fabrico ("+esc(conDt(h0.produzidoEm))+"). Apresenta-se a versão atual."):"")+(a.seg?docSeguranca(a):`<div class="doc int">${cabTec("FICHA DE SEGURANÇA",[],"Ficha de segurança",a.ref,fotoArtigo(a.ref))}${dNota("Este produto ainda não tem ficha de avaliação de segurança.")}</div>`);
   const V=a.segVers||[];
   return html+`<div class="doc int">${dH2("Histórico de versões da ficha de segurança")}${dT(["Revisão","Estado","Data da decisão","Responsável"],V.map(x=>[x.rev,SEG_EST[x.estado]||x.estado,fmtISO(x.em),x.resp||""]))}${dNota("As versões decididas ficam guardadas e nunca são substituídas.")}</div>`;
 }
@@ -8430,24 +8433,24 @@ function dLotes(a,L,h0,opt){
   const cab=["Lote ou série","Quantidade","Encomenda","Produção","Ficha válida na data","Rastreabilidade"]; if(opt.cli) cab.splice(3,0,"Cliente");
   const lin=L.map(h=>{ const v=h.produzidoEm?conVerEm(a,h.produzidoEm):null, f=conLoteFalta(h), r=[h.lote, String(h.qtd||""), h.numero||"", h.produzido?"Produzido em "+conDt(h.produzidoEm):"Ainda não produzido", v?"Rev. "+v.rev+" ("+(SEG_EST[v.estado]||v.estado)+")":"—", !h.produzido?"—":f.length?"Falta: "+f.join("; "):"Completa"]; if(opt.cli) r.splice(3,0,(h.form&&h.form.cliente)||""); return r; })
     .concat(arq.map(x=>{ const r=[x.lote, String(x.qtd||""), x.numero||"", x.produzido?"Produzido em "+conDt(x.produzidoEm):"Não produzido", "—", "Encomenda removida em "+fmtISO(x.removidoEm)+" (registo permanente)"]; if(opt.cli) r.splice(3,0,""); return r; }));
-  return `<div class="doc int">${cabecalho("HISTÓRICO DOS LOTES",[],"Produto",a.ref)}${dT(cab,lin)}${opt.cli?dNota("Identificação de clientes incluída por opção, apenas para a finalidade deste dossier."):dNota("Dados pessoais de clientes não incluídos.")}</div>`;
+  return `<div class="doc int">${cabTec("HISTÓRICO DOS LOTES",[],"Produto",a.ref)}${dT(cab,lin)}${opt.cli?dNota("Identificação de clientes incluída por opção, apenas para a finalidade deste dossier."):dNota("Dados pessoais de clientes não incluídos.")}</div>`;
 }
 function dProd(a,L){
   const P=L.filter(h=>h.produzido);
   const lin=P.map(h=>{ const p=h.producao||{}, g=Object.keys(h.abatido||{}).map(id=>{ const m=S.materiais.find(x=>x.id===id); return (m?m.ref+" "+m.nome:id)+": "+Math.round(num(h.abatido[id]))+" "+(m?matUnTxt(m):"g"); }).join("\n"); return [h.lote, conDt(h.produzidoEm), p.placas!=null?String(p.placas):"—", p.produzidas!=null?String(p.produzidas):"—", (num(p.falhouPlacas)||num(p.falhouPecas))?`${num(p.falhouPlacas)} placas, ${num(p.falhouPecas)} peças${p.motivo?" ("+p.motivo+")":""}`:"Sem falhas", g||"—"]; });
-  return `<div class="doc int">${cabecalho("REGISTOS DE PRODUÇÃO",[],"Produto",a.ref)}${dT(["Lote","Data","Placas","Peças boas","Falhas","Material consumido"],lin)}${dNota("Os registos de produção não são alterados depois de feitos. Informação acrescentada depois aparece identificada com a data.")}</div>`;
+  return `<div class="doc int">${cabTec("REGISTOS DE PRODUÇÃO",[],"Produto",a.ref)}${dT(["Lote","Data","Placas","Peças boas","Falhas","Material consumido"],lin)}${dNota("Os registos de produção não são alterados depois de feitos. Informação acrescentada depois aparece identificada com a data.")}</div>`;
 }
 function dCartao(a,L,h0){
-  const c=a.cartao; if(!c) return `<div class="doc int">${cabecalho("CARTÃO DE IDENTIFICAÇÃO",[],"Produto",a.ref)}${dNota("Este produto não tem cartão de identificação guardado.")}</div>`;
+  const c=a.cartao; if(!c) return `<div class="doc int">${cabTec("CARTÃO DE IDENTIFICAÇÃO",[],"Produto",a.ref)}${dNota("Este produto não tem cartão de identificação guardado.")}</div>`;
   const id=h0 ? (h0.serieIni?serieDe(h0,0):h0.lote) : "", rot=h0&&h0.serieIni?"Nº de série":"Lote", fab=h0&&h0.produzidoEm?conDt(h0.produzidoEm):"", q=ctQ(h0, h0&&h0.serieIni?0:null), cc=Object.assign({}, c, {idSo:c.idSo!==false}), aj=cartaoAjustar(a,cc,id,fab,rot,q), d=cartaoDim(c);
-  return `<div class="doc int">${cabecalho("CARTÃO DE IDENTIFICAÇÃO",[["Estado",c.estado==="aprovado"?"Aprovado":"Rascunho"],["Revisão",String(c.rev||1)]],"Produto",a.ref)}
+  return `<div class="doc int">${cabTec("CARTÃO DE IDENTIFICAÇÃO",[["Estado",c.estado==="aprovado"?"Aprovado":"Rascunho"],["Revisão",String(c.rev||1)]],"Produto",a.ref)}
     ${c.estado!=="aprovado"?dNota("Cartão em rascunho: ainda não foi aprovado."):c.aprovadoEm?dNota("Aprovado em "+esc(fmtISO(c.aprovadoEm))+"."):""}${aj.cabe?"":dNota("O texto do cartão não cabe no formato escolhido; reveja o cartão.")}
     <div style="margin:8pt 0">${cartaoRender(a,cc,id,fab,rot,aj.k,q)}</div><div class="hint">Formato ${d.w} × ${d.h} mm${h0?"":". Sem lote selecionado: o campo do lote está em branco."}</div></div>`;
 }
 function dLista(a){
   const it=conArt(a).itens, cont={};
   const lin=CON_ITENS.map((x,i)=>{ const v=it[x.id]||{e:"pv",obs:"",em:""}; cont[v.e]=(cont[v.e]||0)+1; return [String(i+1), x.n, x.leg?"Obrigação legal":"Boa prática", CON_EST[v.e], v.obs||"", v.em?fmtISO(v.em):""]; });
-  return `<div class="doc int">${cabecalho("LISTA DE VERIFICAÇÃO",[],"Produto",a.ref)}${dT(["N.º","Requisito","Natureza","Estado indicado","Observação","Data"],lin)}
+  return `<div class="doc int">${cabTec("LISTA DE VERIFICAÇÃO",[],"Produto",a.ref)}${dT(["N.º","Requisito","Natureza","Estado indicado","Observação","Data"],lin)}
     <div class="doc-nota">Resumo: ${Object.keys(CON_EST).map(k=>`${esc(CON_EST[k])}: ${cont[k]||0}`).join(" · ")}. O estado de cada ponto foi indicado pelo titular. Este documento não declara o produto conforme: a conclusão depende da análise dos requisitos aplicáveis.</div></div>`;
 }
 function dOcorr(a,L,h0,opt){
@@ -8456,12 +8459,12 @@ function dOcorr(a,L,h0,opt){
   const cab=["N.º","Data","Tipo e lote","Estado","Descrição e avaliação","Medidas","Ficha"]; 
   const lin=O.map(o=>[o.num, fmtISO(o.data), (OC_TIPOS[o.tipo]||o.tipo)+(o.lote?"\nLote "+o.lote:""), OC_EST[o.estado]||o.estado, o.desc+(o.aval?"\nAvaliação: "+o.aval:"")+(opt.cli&&o.cli?"\nCliente: "+o.cli:""), (o.medidas||"")+(o.corrigir?"\nCorrigir o produto":"")+(o.suspender?"\nSuspender a comercialização":""), o.segRev!=null?"Rev. "+o.segRev:"—"]);
   const fot=opt.fotos?O.filter(o=>(o.fotos||[]).length).map(o=>`<div style="margin:4pt 0;font-size:8pt"><b>${esc(o.num)}</b><br>${o.fotos.map(f=>`<img src="${esc(f)}" alt="" style="height:30mm;margin-right:4pt;border:1px solid #CBD5E6">`).join("")}</div>`).join(""):"";
-  return `<div class="doc int">${cabecalho("RECLAMAÇÕES E AÇÕES CORRETIVAS",[],"Produto",a.ref)}${dH2("Reclamações e incidentes")}${dT(cab,lin)}${fot}
+  return `<div class="doc int">${cabTec("RECLAMAÇÕES E AÇÕES CORRETIVAS",[],"Produto",a.ref)}${dH2("Reclamações e incidentes")}${dT(cab,lin)}${fot}
     ${dH2("Ações corretivas e preventivas")}${dT(["N.º","Estado","Problema e causa provável","Medidas corretivas e preventivas","Implementação e resultado","É necessário"],A.map(x=>[x.num, AC_EST[x.estado]||x.estado, x.problema+(x.causa?"\nCausa: "+x.causa:""), (x.corretivas?"Corretivas: "+x.corretivas:"")+(x.preventivas?"\nPreventivas: "+x.preventivas:""), (x.data?fmtISO(x.data):"")+(x.resultado?"\n"+x.resultado:""), Object.keys(x.prec||{}).map(k=>AC_PREC[k]).join("\n")]))}
     ${dNota(opt.cli?"Identificação de clientes incluída por opção.":"Dados pessoais de clientes não incluídos.")}</div>`;
 }
 function dLegal(){
-  return `<div class="doc int">${cabecalho("ENQUADRAMENTO LEGAL APLICÁVEL",[],"Documento","Legal")}${dNota("Resumo de apoio, não é aconselhamento jurídico: confirma o texto consolidado no EUR-Lex. Os requisitos dependem do produto e aplicam-se de forma proporcional. Não se exige marcação CE, declaração UE de conformidade nem ensaios laboratoriais sem fundamento legal ou técnico.")}
+  return `<div class="doc int">${cabTec("ENQUADRAMENTO LEGAL APLICÁVEL",[],"Documento","Legal")}${dNota("Resumo de apoio, não é aconselhamento jurídico: confirma o texto consolidado no EUR-Lex. Os requisitos dependem do produto e aplicam-se de forma proporcional. Não se exige marcação CE, declaração UE de conformidade nem ensaios laboratoriais sem fundamento legal ou técnico.")}
     ${dT(["Natureza","Diploma e artigo","Requisito","Aplica-se"],CON_LEGAL.map(x=>[x.c, x.d+", "+x.a, x.t, x.q]))}</div>`;
 }
 function dossierGerar(a, lid, docs, opt){
@@ -8469,8 +8472,10 @@ function dossierGerar(a, lid, docs, opt){
   const L=conLotes(a.ref).filter(h=>!lid||h.lote===lid), h0=lid?L[0]:null, titulos=Object.fromEntries(DOS_DOCS), n=docs.length;
   c.dossi.push({ver:verDoc, em:hojeISO(), lote:lid||"", docs:docs.slice()}); save();
   const B={ficha:dFicha, mats:dMats, seg:dSeg, lotes:dLotes, prod:dProd, cartao:dCartao, lista:dLista, ocorr:dOcorr, legal:dLegal};
-  const secs=docs.map((k,i)=>`<section class="dos-sec"><div class="dos-tag"><span>Documento ${i+1} de ${n} · ${esc(titulos[k])}</span><span>${esc(a.ref)} · ${esc(verDoc)}${lid?" · lote "+esc(lid):""}</span></div>${B[k](a,L,h0,opt)}</section>`).join("");
-  const capa=`<div class="doc int">${cabecalho("DOSSIER TÉCNICO",[["Versão documental",verDoc],["Lote",lid||"Todos os lotes"]],"Produto",a.ref)}
+  let secs; dosEmCurso=true;
+  try{ secs=docs.map((k,i)=>`<section class="dos-sec"><div class="dos-tag"><span>Documento ${i+1} de ${n} · ${esc(titulos[k])}</span><span>${esc(a.ref)} · ${esc(verDoc)}${lid?" · lote "+esc(lid):""}</span></div>${B[k](a,L,h0,opt)}</section>`).join(""); }finally{ dosEmCurso=false; }
+  docOrdem=true; let cabCapa; try{ cabCapa=cabecalho("DOSSIER TÉCNICO",[["Versão documental",verDoc],["Lote",lid||"Todos os lotes"]],"Produto",a.ref); }finally{ docOrdem=false; }
+  const capa=`<div class="doc int">${cabCapa}
     <div class="doc-nota">Documento interno de apoio a uma eventual fiscalização. Reúne informação já registada na aplicação. <b>Não é certificação, declaração de conformidade nem marcação CE</b>, e não garante a conformidade legal do produto. A documentação técnica conserva-se durante 10 anos após a colocação do produto no mercado (Regulamento (UE) 2023/988, art. 9(3)).</div>
     ${dH2("Identificação do dossier")}<div class="doc-spec" style="grid-template-columns:1fr 1fr">${dkp("Referência do produto",a.ref)}${dkp("Designação",a.nome)}${dkp("Versão documental",verDoc)}${dkp("Data de geração",new Date().toLocaleDateString("pt-PT"))}${dkp("Lote de produção",lid||"Todos os lotes")}${dkp("Ficha de segurança",a.seg?(SEG_EST[a.seg.estado]||a.seg.estado)+" (revisão "+(a.seg.rev||0)+")":"Sem ficha")}</div>
     ${dH2("Índice dos documentos")}<ol class="dos-ind">${docs.map(k=>`<li>${esc(titulos[k])}</li>`).join("")}</ol>
@@ -9042,6 +9047,10 @@ function atribuirNumeroProd(h){
   return h.prodNumero;
 }
 
+let docOrdem=false, dosEmCurso=false;     // a pertença à Ordem dos Engenheiros só consta do relatório geral (Dossier técnico) e dos documentos técnicos
+// Cabeçalho dos documentos técnicos (ficha técnica, ficha de segurança/avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal):
+// leva a Ordem dos Engenheiros. Dentro do dossier só a capa a leva (uma vez), para não a repetir em cada secção.
+function cabTec(...a){ const ant=docOrdem; docOrdem=!dosEmCurso; try{ return cabecalho(...a); }finally{ docOrdem=ant; } }
 function blocoEmitente(foto){
   const e = S.emitente;
   // O nome manda no cabeçalho; a marca vem logo por baixo.
@@ -9053,7 +9062,7 @@ function blocoEmitente(foto){
     : `<img class="marca" src="${LOGO_SCM}" alt="SCM Projects">`;
   return `<div class="doc-emit">${logo}
     <div><div class="n">${esc(titulo)}</div>
-    <div class="d">${esc(linhas.join("\n"))}</div>${String(e.ordem||"").trim()?`<div class="oe">Ordem dos Engenheiros n.º ${esc(String(e.ordem).trim())}</div>`:""}</div>
+    <div class="d">${esc(linhas.join("\n"))}</div>${(docOrdem && String(e.ordem||"").trim())?`<div class="oe">O titular da empresa ${esc(String(e.marca||"SCM Projects").trim())} é membro da Ordem dos Engenheiros n.º ${esc(String(e.ordem).trim())}.</div>`:""}</div>
     ${foto?`<img class="doc-foto" src="${foto}" alt="">`:""}
   </div>`;
 }
