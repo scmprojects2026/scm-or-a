@@ -1,5 +1,5 @@
 // SCM OrçaPrint3D — funciona sem rede. O nome da CACHE leva a versão e uma marca do index.html (a app renova-o sozinha ao publicar).
-const CACHE = "scm-orca-4.8-a7e62d94";
+const CACHE = "scm-orca-4.9-b4615b37";
 const FICHEIROS = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png", "scm-orca.ico", "portes.json"];
 
 self.addEventListener("install", e => {
@@ -15,6 +15,13 @@ self.addEventListener("fetch", e => {
   if(url.origin !== location.origin) return;                       // GitHub e outros: sempre direto à rede
   if(/\/(estado|historico)\.(json|html)$/.test(url.pathname)){      // páginas e dados públicos: rede primeiro
     e.respondWith(fetch(req).catch(() => caches.match(req)));
+    return;
+  }
+  if(req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname)){   // a própria app: rede primeiro (versão nova assim que existe), cache se estiver sem rede
+    e.respondWith(fetch(req, {cache: "no-cache"}).then(res => {
+      if(res && res.ok){ const c = res.clone(); caches.open(CACHE).then(ca => ca.put("index.html", c)); }
+      return res;
+    }).catch(() => caches.match(req).then(r => r || caches.match("index.html")).then(r => r || caches.match("./"))));
     return;
   }
   e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => {
