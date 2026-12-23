@@ -1560,14 +1560,20 @@ table.doc-t + .doc-nota{margin-top:9pt}
   </div>
 
   <div class="card" style="max-width:720px">
-    <p class="eyebrow">Dados</p>
-    <div class="row">
-      <button class="btn ghost" id="btnExport">Exportar cópia de segurança</button>
-      <button class="btn ghost" id="btnImport">Importar</button>
+    <p class="eyebrow">Dados e cópias de segurança</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" id="btnExport">Fazer cópia de segurança (.json)</button>
+      <button class="btn ghost" id="btnImport">Importar ficheiro .json</button>
       <input type="file" id="fileImport" accept=".json,application/json,text/plain" hidden>
       <button class="btn danger" id="btnWipe">Apagar tudo</button>
     </div>
-    <div class="hint" style="margin-top:12px">Tudo fica gravado só neste dispositivo. Se formatares ou mudares de máquina, exporta primeiro, ou usa a sincronização abaixo.</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" id="bkEnviar" type="button">⬆️ Enviar cópia para o GitHub</button>
+      <button class="btn ghost" id="bkReceber" type="button">⬇️ Importar cópia do GitHub</button>
+    </div>
+    <label class="est-sw" style="margin:10px 0 0"><input type="checkbox" id="bkAuto" checked> <span>Enviar a cópia para o GitHub automaticamente<span class="hint" style="display:block;margin-top:2px">Uma por dia, quando houver alterações; ficam as últimas 30.</span></span></label>
+    <div class="hint" id="bkEstado" style="margin-top:8px"></div>
+    <div class="hint" style="margin-top:8px">Tudo fica gravado neste dispositivo. As cópias para o GitHub vão <b>cifradas</b> para o repositório <b>privado</b> da sincronização (pasta <i>backups</i>), com o mesmo token e a mesma palavra-passe de cifra, definidos abaixo. Se formatares ou mudares de máquina, importa a cópia mais recente.</div>
   </div>
 
   <div class="card" id="syncCard">
@@ -6969,7 +6975,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
-  {v:"5.0", t:"A pertença à Ordem dos Engenheiros (e o número) passa a constar apenas do relatório geral (Dossier técnico, para fiscalização) e dos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), já não dos orçamentos, fichas, cartões e outros documentos. Botões «Atualizar» (cabeçalho e página inicial; «Atualizar app» ao lado de «Atualizações»): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
+  {v:"5.0", t:"Cópias de segurança no GitHub: botões «Enviar cópia para o GitHub» e «Importar cópia do GitHub» (cópias cifradas no repositório privado, pasta backups, com escolha da data) e envio automático diário quando há alterações (ficam as últimas 30); mantém-se o botão para fazer a cópia de segurança (.json) no dispositivo. A pertença à Ordem dos Engenheiros (e o número) passa a constar apenas do relatório geral (Dossier técnico, para fiscalização) e dos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), já não dos orçamentos, fichas, cartões e outros documentos. Botões «Atualizar» (cabeçalho e página inicial; «Atualizar app» ao lado de «Atualizações»): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
   {v:"4.9", t:"Sempre atualizada: com a sincronização configurada, a app envia e recebe sozinha (ao abrir, ao guardar, ao voltar à janela e a cada minuto) e junta as alterações feitas em dispositivos diferentes, registo a registo (histórico, estados das encomendas, materiais, clientes, balanço…), sem ter de carregar em «Sincronizar agora». O site atualiza-se sozinho para a versão nova. Indicador no cabeçalho. Subcontratações: espaço próprio no Balanço (e nos Processos de fabrico, por encomenda) para lançar despesas de serviços feitos por terceiros: fornecedor, serviço, encomenda ligada, valor, IVA, fatura e estado de pagamento. Entram nos custos do Balanço, nas despesas justificadas do regime simplificado e são diluídas no preço dos orçamentos (custos gerais, com teto por orçamento)."},
   {v:"4.8", t:"Cartão de identificação: acrescentada a descrição do lote da peça (por exemplo «Porta-chaves duplo R, versão preta»). Vem preenchida com a descrição da encomenda, podes editá-la ou apagá-la, fica guardada no próprio lote e sai impressa em cada cartão desse lote."},
   {v:"4.7", t:"Cartão de identificação: escolhe se imprimes por lote (um cartão para o lote, com o n.º de lote e a quantidade total, ou a gama de números de série) ou por unidade (um cartão para cada peça, «Unidade 1 de 10», com o número de série próprio quando há). A escolha fica guardada no cartão do produto."},
@@ -9987,6 +9993,122 @@ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   setInterval(()=>{ if(!document.hidden) procurar(); }, 600000);
   setTimeout(procurar, 4000);
 }
+// ---- Cópias de segurança no GitHub (v5.0): botões «Enviar» / «Importar» e envio automático diário. ----
+// Ficheiros cifrados (mesma cifra da sincronização) em «backups/scm-orca-backup-AAAA-MM-DD.json» do repositório privado. Guardam-se as últimas 30.
+const BK_PASTA="backups", BK_RX=/^scm-orca-backup-(\d{4}-\d{2}-\d{2})\.json$/, BK_MAX=30;
+let bkOcupado=false, bkPrivOk="";
+const bkUrl = p => "/repos/"+syncCfg().repo+"/contents/"+p.split("/").map(encodeURIComponent).join("/");
+function bkBotoes(on){ bkOcupado=!on; ["bkEnviar","bkReceber"].forEach(id=>{ const e=document.getElementById(id); if(e) e.disabled=!on; }); }
+async function bkListar(c){
+  const r=await syncGh("/repos/"+c.repo+"/contents/"+BK_PASTA); if(r.status===404) return [];
+  if(!r.ok) throw new Error(syncErroHttp(r));
+  const j=await r.json();
+  return (Array.isArray(j)?j:[]).filter(x=>x && x.type!=="dir" && BK_RX.test(String(x.name||""))).map(x=>({nome:x.name, data:BK_RX.exec(x.name)[1], sha:x.sha, path:x.path||(BK_PASTA+"/"+x.name)})).sort((a,b)=>a.data<b.data?1:-1);
+}
+async function bkPrivado(c){ if(bkPrivOk!==c.repo){ await syncRepoPrivado(c); bkPrivOk=c.repo; } }
+function bkEstadoUI(n){
+  const e=document.getElementById("bkEstado"); if(!e) return; const c=syncCfg();
+  if(!c.token || !c.repo){ e.textContent="Para enviar cópias para o GitHub, liga primeiro o repositório privado e a palavra-passe na secção «Sincronizar entre dispositivos»."; return; }
+  let t = c.bkUltimo ? "Última cópia enviada para o GitHub: "+new Date(c.bkUltimo).toLocaleDateString("pt-PT")+" às "+new Date(c.bkUltimo).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+"." : "Ainda não enviaste nenhuma cópia para o GitHub.";
+  if(n!==undefined) t+=" Cópias guardadas: "+n+".";
+  if(c.bkErro) t+=" ⚠ "+c.bkErro;
+  else if(c.bkUltimo) t += (c.bkHash===syncHashLocal()) ? " ✓ Sem alterações desde então." : " Há alterações novas por guardar na próxima cópia.";
+  e.textContent=t;
+}
+async function bkEnviarGh(c, pass){
+  await bkPrivado(c);
+  const dia=hojeISO(), nome=BK_PASTA+"/scm-orca-backup-"+dia+".json", url=bkUrl(nome);
+  S.backupEm=new Date().toISOString(); save(); atualizarFlag();
+  const snap=JSON.parse(JSON.stringify(S)), hashAgora=syncHashLocal(), ficheiro=await syncCifrar(JSON.stringify(snap), pass);
+  const conteudo=u8b64(new TextEncoder().encode(JSON.stringify(ficheiro)));
+  for(let t=0;t<2;t++){
+    let sha=null; const g=await syncGh(url); if(g.ok){ sha=(await g.json()).sha; } else if(g.status!==404) throw new Error(syncErroHttp(g));
+    const corpo={message:"Cópia de segurança SCM OrçaPrint3D "+dia, content:conteudo}; if(sha) corpo.sha=sha;
+    const r=await syncGh(url,{method:"PUT", body:JSON.stringify(corpo), headers:{"Content-Type":"application/json"}});
+    if(r.ok) break; if((r.status===409||r.status===422) && t===0) continue; throw new Error(syncErroHttp(r));
+  }
+  const c2=syncCfg(); c2.bkUltimo=new Date().toISOString(); c2.bkHash=hashAgora; delete c2.bkErro; syncGuardar(c2);
+  let n=0;
+  try{ const L=await bkListar(c); n=L.length;
+    for(const x of L.slice(BK_MAX)){ const r=await syncGh(bkUrl(x.path),{method:"DELETE", body:JSON.stringify({message:"Remover cópia antiga", sha:x.sha}), headers:{"Content-Type":"application/json"}}); if(r.ok) n--; }
+  }catch(_){ }
+  bkEstadoUI(n); return {nome, n};
+}
+async function bkEnviarManual(){
+  if(syncOcupado || bkOcupado) return;
+  const {c, pass}=syncLer();
+  try{ syncValidar(c, pass); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))+"<br><br>Preenche o repositório, o token e a palavra-passe na secção «Sincronizar entre dispositivos» (uma só vez)."); return; }
+  syncBotoes(false); bkBotoes(false);
+  try{
+    const r=await bkEnviarGh(c, pass);
+    aviso("Cópia enviada para o GitHub", `Cópia cifrada dos teus dados (<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""}) guardada no repositório privado, no dia ${esc(fmtISO(hojeISO()))}. Cópias guardadas: <b>${r.n}</b> (ficam as últimas ${BK_MAX}).`);
+  }catch(e){ aviso("Cópia não enviada", esc(syncMsgErro(e))); }
+  finally{ syncBotoes(true); bkBotoes(true); }
+}
+async function bkReceberManual(){
+  if(syncOcupado || bkOcupado) return;
+  const {c, pass}=syncLer();
+  try{ syncValidar(c, pass); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))+"<br><br>Preenche o repositório, o token e a palavra-passe na secção «Sincronizar entre dispositivos» (uma só vez)."); return; }
+  syncBotoes(false); bkBotoes(false);
+  try{
+    await bkPrivado(c);
+    const L=await bkListar(c);
+    if(!L.length){ aviso("Sem cópias no GitHub", "Ainda não há cópias de segurança no repositório. Usa «Enviar cópia para o GitHub» no dispositivo que tem os dados."); return; }
+    const opts=L.map((x,i)=>`<option value="${esc(x.path)}">${esc(fmtISO(x.data))}${i===0?" (a mais recente)":""}</option>`).join("");
+    const esc1=await new Promise(res=>{
+      aviso("Importar cópia do GitHub", `Escolhe a cópia a importar:<br><select id="bkSel" style="margin-top:8px;width:100%">${opts}</select><br><br>Importar <b>substitui</b> os dados deste dispositivo. Antes disso, é descarregada uma cópia dos dados atuais.`, "Continuar", true, ()=>res(document.getElementById("bkSel").value));
+      $("#avCancel").onclick=()=>{ fecharAviso(); res(null); };
+    });
+    if(!esc1) return;
+    const r=await syncGh(bkUrl(esc1)); if(!r.ok) throw new Error(syncErroHttp(r));
+    const j=await r.json(); let txt;
+    if(j.encoding==="base64" && j.content){ txt=new TextDecoder().decode(b64u8(String(j.content).replace(/\s/g,""))); }
+    else { const r2=await syncGh(bkUrl(esc1),{headers:{Accept:"application/vnd.github.raw+json"}}); if(!r2.ok) throw new Error(syncErroHttp(r2)); txt=await r2.text(); }
+    let ficheiro; try{ ficheiro=JSON.parse(txt); }catch(_){ throw new Error("formato"); }
+    const txtD=await syncAbrir(ficheiro, pass); let d; try{ d=lerBackup(txtD); }catch(m){ throw new Error(String(m)); }
+    const m=ficheiro.meta||{}, n=(d.historico||[]).length, aqui=(S.historico||[]).length;
+    const quando=m.atualizado ? new Date(m.atualizado).toLocaleDateString("pt-PT")+" às "+new Date(m.atualizado).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}) : "data desconhecida";
+    const ok=await pergunta("Substituir os dados deste dispositivo?", `A cópia tem <b>${n}</b> orçamento${n!==1?"s":""} (guardada a ${esc(quando)}${m.disp?" por "+esc(m.disp):""}). Este dispositivo tem <b>${aqui}</b>.<br><br>Os dados atuais são substituídos pelos da cópia.`, "Importar");
+    if(ok!=="ok") return;
+    if(aqui) descarregar("scm-orca-backup-antes-de-importar.json","application/json",JSON.stringify(S,null,2));
+    aplicarDadosImportados(d);
+    let extra="";
+    const c3=syncCfg();
+    if(c3.ultimaSync && c3.token){       // com a sincronização ligada, a cópia importada passa a valer também nos outros dispositivos
+      try{
+        const remoto=await syncRemoto(c3), snap=JSON.parse(JSON.stringify(S)), txtS=JSON.stringify(Object.assign({},snap,{form:undefined}));
+        const sha=await syncGravar(c3, await syncCifrar(txtS, pass), remoto&&remoto.sha);
+        const c4=syncCfg(); c4.ultimoSha=sha; c4.etag=""; c4.localHash=syncHashLocal(snap); c4.ultimaSync=new Date().toISOString(); syncGuardar(c4); sySalvaBase(syUnidades(snap)); syEstadoOk(); syncEstado();
+        extra="<br><br>A sincronização foi atualizada: os outros dispositivos passam a ter estes dados.";
+      }catch(_){ extra="<br><br>⚠ Não consegui atualizar a sincronização agora. Carrega em «Sincronizar agora» para decidir o que fazer."; }
+    }
+    aviso("Cópia importada", `<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""} neste dispositivo.`+extra);
+  }catch(e){ aviso("Importação não concluída", esc(syncMsgErro(e))); }
+  finally{ syncBotoes(true); bkBotoes(true); }
+}
+// Automático: no máximo uma cópia por dia (ou de 6 em 6 horas se continuares a alterar), só com alterações e nunca com a app vazia.
+async function bkAutoCiclo(){
+  if(bkOcupado || syncOcupado || syCicloOn) return;
+  const c=syncCfg(); if(c.bkAuto===false || !c.token || !/^[\w.-]+\/[\w.-]+$/.test(c.repo||"")) return;
+  const pass=c.pass||syPassSessao; if(!pass || pass.length<8 || navigator.onLine===false) return;
+  const temDados = (S.historico||[]).length || (S.clientes||[]).length || ((S.fin||{}).custos||[]).length || (S.fornecedores||[]).length || (S.emitente&&S.emitente.nif);
+  if(!temDados) return;                                  // app ainda vazia: não se cria cópia (nunca substitui uma boa)
+  if(c.bkHash===syncHashLocal()) return;
+  const ult=c.bkUltimo?new Date(c.bkUltimo):null;
+  if(ult && Date.now()-ult.getTime()<6*3600000) return;
+  bkOcupado=true;
+  try{ await bkEnviarGh(c, pass); }
+  catch(e){ const k=syncCfg(); k.bkErro="Última cópia automática falhou: "+String(syncMsgErro(e)).slice(0,90); syncGuardar(k); bkEstadoUI(); }
+  finally{ bkOcupado=false; }
+}
+(function(){
+  const c=syncCfg(); $("#bkAuto").checked = c.bkAuto!==false;
+  $("#bkAuto").addEventListener("change", e=>{ const k=syncCfg(); k.bkAuto=e.target.checked; syncGuardar(k); toast(k.bkAuto?"Cópia automática para o GitHub ligada.":"Cópia automática para o GitHub desligada."); if(k.bkAuto) setTimeout(bkAutoCiclo,500); });
+  $("#bkEnviar").onclick=bkEnviarManual; $("#bkReceber").onclick=bkReceberManual;
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(bkAutoCiclo,3000); });
+  setInterval(()=>{ if(!document.hidden) bkAutoCiclo(); }, 600000);
+  setTimeout(()=>{ bkEstadoUI(); bkAutoCiclo(); }, 7000);
+})();
 $("#btnWipe").onclick = async ()=>{
   if(!(await confirmar("Apagar tudo?", "Apagar materiais, parâmetros e histórico. <b>Não há como voltar atrás.</b>", "Apagar tudo"))) return;
   S = JSON.parse(JSON.stringify(DEFAULTS));

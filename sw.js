@@ -1,5 +1,5 @@
 // SCM OrçaPrint3D — funciona sem rede. O nome da CACHE leva a versão e uma marca do index.html (a app renova-o sozinha ao publicar).
-const CACHE = "scm-orca-5.0-0fcd1ee9";
+const CACHE = "scm-orca-5.0-e2750e89";
 const FICHEIROS = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png", "scm-orca.ico", "portes.json"];
 
 self.addEventListener("install", e => {
