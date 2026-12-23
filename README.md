@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 5.0** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.0-e2750e89`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 5.0** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.0-308c4db1`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
