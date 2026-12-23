@@ -1984,8 +1984,10 @@ table.doc-t + .doc-nota{margin-top:9pt}
           <div class="g2">
             <div class="f span2" id="ctVerF" hidden><label for="ctVer">Versão</label><select id="ctVer"></select></div>
             <div class="f span2"><label for="ctLote">Lote ou número de série</label><select id="ctLote"></select></div>
+            <div class="f span2"><label for="ctLDesc">Descrição do lote da peça</label><textarea id="ctLDesc" rows="2" maxlength="200" placeholder="Ex.: Porta-chaves duplo R, versão preta (PLA preto)"></textarea><span class="hint">Só deste lote (versão, cor, material…). Vem da encomenda, podes editar; fica guardada no lote e sai em cada cartão. Deixa vazio para não imprimir.</span></div>
             <div class="f"><label for="ctFmt">Formato</label><select id="ctFmt"><option value="cartao">90 × 50 mm</option><option value="a7">A7 · 74 × 105 mm</option><option value="a6">A6 · 105 × 148 mm</option><option value="pers">Personalizado</option></select></div>
-            <div class="f"><label for="ctQtd">Número de cartões</label><input id="ctQtd" type="number" min="1" max="200" step="1" inputmode="numeric"></div>
+            <div class="f span2"><label for="ctModo">Imprimir</label><select id="ctModo"><option value="un">Por unidade: um cartão para cada peça</option><option value="lote">Por lote: um cartão para o lote inteiro</option></select><span class="hint" id="ctModoH"></span></div>
+            <div class="f"><label for="ctQtd" id="ctQtdL">Número de cartões</label><input id="ctQtd" type="number" min="1" max="200" step="1" inputmode="numeric"></div>
             <div class="f" id="ctPersF" hidden><label for="ctW">Largura (mm)</label><input id="ctW" type="number" min="30" max="190" step="1" inputmode="numeric"></div>
             <div class="f" id="ctPersF2" hidden><label for="ctH">Altura (mm)</label><input id="ctH" type="number" min="30" max="277" step="1" inputmode="numeric"></div>
           </div>
@@ -2349,7 +2351,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "4.6";
+const APP_VERSAO = "4.8";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -6213,6 +6215,7 @@ function cartaoRender(a, cart, idTxt, fab, rot, k, q){
   const sec=(tit,txt)=> String(txt||"").trim() ? `<div class="ct-s"><b>${tit}</b>${esc(String(txt).trim())}</div>` : "";
   return `<div class="cartao" style="width:${d.w}mm;height:${d.h}mm;--k:${k}"><div class="ct-top">${logo}<div class="ct-emit">${esc(e.marca||e.nome||"Impressão 3D")}${(e.marca&&e.nome)?`<small>${esc(e.nome)}</small>`:""}</div></div>
     <div class="ct-prod">${esc(c.titulo||"")}<small>${esc(a.ref)}${c.mat?" · "+esc(c.mat):""}</small>${c.desc?`<span class="ct-d">${esc(c.desc)}</span>`:""}</div>
+    ${q&&q.ld?`<div class="ct-s ct-ld"><b>Descrição do lote</b>${esc(q.ld)}</div>`:""}
     <div class="ct-id"><div><b>${esc(rot||"Lote")}</b>${idTxt?esc(idTxt):"____________"}</div><div><b>Fabrico</b>${fab?esc(fab):"__/__/____"}</div>${q?`<div><b>Encomenda</b>${q.enc?esc(q.enc):"____________"}</div><div><b>${q.i?"Unidade":"Quantidade"}</b>${q.n>0?(q.i?esc(q.i+" de "+q.n):esc(q.n+" un.")):"______"}</div>`:""}</div>
     ${cart.idSo===true ? `<div class="ct-s"><b>Informação de segurança</b>Consultar o cartão de segurança do produto.</div>` : `${sec("Utilização prevista", c.uso)}${sec("Cuidados de utilização", c.cuid)}${sec("Limitações", c.lim)}
     ${av.length?`<div class="ct-s"><b>Avisos</b><ul>${av.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`}
@@ -6226,8 +6229,20 @@ function cartaoAjustar(a, c, idTxt, fab, rot, q){
   box.remove(); return {k:+k.toFixed(3), cabe};
 }
 const ctArt = ()=> dlgC && artigosCat().find(x=>x.ref===dlgC.ref);
-function ctQ(h, i){ return {enc:h?(h.encNumero||""):"", n:h?Math.round(num(h.serieQtd||h.qtd,0)):0, i:(h&&h.serieIni&&i!=null)?i+1:0}; }
-function ctId(){ const h=dlgC.lotes.find(x=>x.id===$("#ctLote").value); return h ? (h.serieIni ? {txt:serieDe(h,0), rot:"Nº de série", fab:h.produzidoEm, h} : {txt:h.lote, rot:"Lote", fab:h.produzidoEm, h}) : {txt:"", rot:"Lote", fab:"", h:null}; }
+// Descrição do lote: a que foi escrita no cartão; se nunca foi editada, a da encomenda.
+function ctLoteDesc(h){ return !h ? "" : (h.loteDesc!==undefined ? String(h.loteDesc||"").trim() : String(h.desc||(h.form&&h.form.desc)||"").trim()); }
+function ctQ(h, i, forcar){ return {enc:h?(h.encNumero||""):"", ld:ctLoteDesc(h), n:h?Math.round(num(h.serieQtd||h.qtd,0)):0, i:(h&&(h.serieIni||forcar)&&i!=null)?i+1:0}; }
+function ctModo(){ const e=document.getElementById("ctModo"); return e && e.value==="lote" ? "lote" : "un"; }
+// Texto de identificação num cartão por lote com números de série: primeiro a último (ex.: SCM-P002-S2026-0001 a 0010)
+function serieGama(h){ const n=Math.round(num(h.serieQtd||h.qtd,0)); if(n<=1) return serieDe(h,0); const u=serieDe(h,n-1); return serieDe(h,0)+" a "+u.slice(u.lastIndexOf("-")+1); }
+function ctQtdPadrao(){ const h=dlgC && dlgC.lotes.find(x=>x.id===$("#ctLote").value); ctLDescUI(); $("#ctQtd").value = ctModo()==="lote" ? 1 : (h ? Math.min(200, Math.max(1, Math.round(num(h.qtd,1)))) : 10); ctModoUI(); }
+function ctLDescUI(){ const h=dlgC && dlgC.lotes.find(x=>x.id===$("#ctLote").value), e=$("#ctLDesc"); e.value = h ? ctLoteDesc(h) : ""; e.disabled = !h; e.placeholder = h ? e.placeholder : "Escolhe um lote para descrever"; }
+function ctModoUI(){
+  const lote=ctModo()==="lote", h=dlgC && dlgC.lotes.find(x=>x.id===$("#ctLote").value);
+  $("#ctQtdL").textContent = lote ? "Cópias do cartão do lote" : "Número de cartões";
+  $("#ctModoH").textContent = lote ? "Um só cartão com o lote (ou a gama de números de série) e a quantidade total, para a caixa ou o saco." : (h ? `Um cartão por peça, com «Unidade 1 de ${Math.round(num(h.serieQtd||h.qtd,0))}»${h.serieIni?" e o número de série próprio":""}.` : "Um cartão por peça.");
+}
+function ctId(){ const h=dlgC.lotes.find(x=>x.id===$("#ctLote").value), modo=ctModo(); return h ? (h.serieIni ? {txt:(modo==="lote"?serieGama(h):serieDe(h,0)), rot:"Nº de série", fab:h.produzidoEm, h, modo} : {txt:h.lote, rot:"Lote", fab:h.produzidoEm, h, modo}) : {txt:"", rot:"Lote", fab:"", h:null, modo}; }
 function ctConteudo(){ return dlgC.ver!==null ? dlgC.cart.hist[dlgC.ver] : dlgC.cart; }
 function ctAvisosHtml(c, ro){ $("#ctAvisos").innerHTML = (c.avisos||[]).map((x,i)=>`<div class="ct-avrow"><input type="checkbox" data-ai="${i}" data-f="inc"${x.inc?" checked":""}${ro?" disabled":""} aria-label="Incluir no cartão"><textarea data-ai="${i}" data-f="t" rows="2" maxlength="300"${ro?" disabled":""}>${esc(x.t)}</textarea><span class="sg-tag" title="Origem do aviso">${esc(x.src||"manual")}</span><button class="btn ghost sm" type="button" data-ad="${i}" aria-label="Remover aviso"${ro?" disabled":""}>✕</button></div>`).join("") || `<div class="hint">Sem avisos.</div>`; }
 function ctPreencher(){
@@ -6241,14 +6256,14 @@ function ctPreencher(){
 }
 function ctLer(){
   if(dlgC.ver!==null) return; const k=dlgC.cart, c=k.c;
-  k.idSo=$("#ctIdSo").checked; $("#ctCompl").hidden=k.idSo; k.fmt=$("#ctFmt").value; k.w=Math.round(num($("#ctW").value,90)); k.h=Math.round(num($("#ctH").value,50));
+  k.modo=ctModo(); k.idSo=$("#ctIdSo").checked; $("#ctCompl").hidden=k.idSo; k.fmt=$("#ctFmt").value; k.w=Math.round(num($("#ctW").value,90)); k.h=Math.round(num($("#ctH").value,50));
   c.titulo=$("#ctTitulo2").value.trim(); c.desc=$("#ctDesc").value.trim(); c.mat=$("#ctMat").value.trim(); c.uso=$("#ctUso").value.trim(); c.cuid=$("#ctCuid").value.trim(); c.lim=$("#ctLim").value.trim();
 }
 function ctAtualizar(){
   const a=ctArt(), s=a.seg||{}, ro=dlgC.ver!==null, k=ctConteudo(), c=k.c||k, id=ctId();
   const kk=Object.assign({}, k, {c, idSo:dlgC.cart.idSo!==false});
   $("#ctPersF").hidden=$("#ctPersF2").hidden = $("#ctFmt").value!=="pers";
-  const q=ctQ(id.h, id.h&&id.h.serieIni?0:null), aj=cartaoAjustar(a, kk, id.txt, id.fab, id.rot, q); dlgC.cabe=aj.cabe; dlgC.k=aj.k;
+  const q=ctQ(id.h, id.modo==="lote"?null:0, true), aj=cartaoAjustar(a, kk, id.txt, id.fab, id.rot, q); dlgC.cabe=aj.cabe; dlgC.k=aj.k;
   $("#ctPrev").innerHTML=cartaoRender(a, kk, id.txt, id.fab, id.rot, aj.k, q);
   const d=cartaoDim(kk); $("#ctPrevNota").textContent = `Pré-visualização a tamanho real (${d.w} × ${d.h} mm). É o que se imprime.` + (aj.cabe ? "" : " O conteúdo não cabe neste formato com letra legível: escolhe um formato maior ou reduz os textos.");
   const e=S.emitente, f=[]; if(!e.morada) f.push("a morada"); if(!e.email) f.push("o email");
@@ -6279,7 +6294,8 @@ function abrirCartao(ref, loteSel){
   $("#ctLote").innerHTML=lotes.map(h=>`<option value="${esc(h.id)}">${esc(h.lote)} · ${esc(h.encNumero||h.numero||"")} · ${h.qtd} un.</option>`).join("")+`<option value="">Sem lote (para preencher à mão)</option>`;
   const sel=lotes.find(h=>h.lote===loteSel) || lotes[0];
   $("#ctLote").value = sel ? sel.id : "";
-  $("#ctQtd").value = sel ? Math.min(200, Math.max(1, Math.round(num(sel.qtd,1)))) : 10;
+  $("#ctModo").value = cart.modo==="lote" ? "lote" : "un";
+  ctQtdPadrao();
   ctPreencher(); ctAtualizar();
   $("#dlgCart").hidden=false;
 }
@@ -6289,6 +6305,7 @@ $("#dlgCart").addEventListener("click", e=>{ if(e.target===$("#dlgCart")) fechar
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && dlgC && !$("#dlgCart").hidden) fecharCartao(); });
 function ctMudou(){ if(dlgC.cart.estado==="aprovado"){ dlgC.cart.estado="rascunho"; delete dlgC.cart.aprovadoEm; } dlgC.guardado=false; }
 $("#dlgCart").addEventListener("input", e=>{
+  if(dlgC && e.target.id==="ctLDesc"){ const h=dlgC.lotes.find(x=>x.id===$("#ctLote").value); if(h){ h.loteDesc=e.target.value.replace(/\s+/g," ").trim().slice(0,200); ctAtualizar(); } return; }
   if(!dlgC || dlgC.ver!==null) return; const t=e.target;
   if(t.dataset.ai!==undefined){ const x=dlgC.cart.c.avisos[+t.dataset.ai]; if(t.dataset.f==="inc") x.inc=t.checked; else x.t=t.value; }
   else if(!/^ct(Fmt|W|H|Titulo2|Desc|Mat|Uso|Cuid|Lim|IdSo)$/.test(t.id)) return;
@@ -6296,7 +6313,9 @@ $("#dlgCart").addEventListener("input", e=>{
 });
 $("#dlgCart").addEventListener("change", e=>{
   if(!dlgC) return; const t=e.target;
-  if(t.id==="ctLote"){ const h=dlgC.lotes.find(x=>x.id===t.value); if(h) $("#ctQtd").value=Math.min(200, Math.max(1, Math.round(num(h.qtd,1)))); ctAtualizar(); }
+  if(t.id==="ctLDesc"){ save(); toast("Descrição do lote guardada."); }
+  else if(t.id==="ctLote"){ ctQtdPadrao(); ctAtualizar(); }
+  else if(t.id==="ctModo"){ if(dlgC.ver===null){ dlgC.cart.modo=ctModo(); dlgC.guardado=false; } ctQtdPadrao(); ctAtualizar(); }
   else if(t.id==="ctVer"){ dlgC.ver = t.value==="" ? null : +t.value; ctPreencher(); ctAtualizar(); }
   else if(t.id==="ctFmt"){ if(t.value==="pers" && dlgC.ver===null){ const d=cartaoDim({fmt:dlgC.cart.fmt, w:dlgC.cart.w, h:dlgC.cart.h}); $("#ctW").value=d.w; $("#ctH").value=d.h; } }
 });
@@ -6335,9 +6354,12 @@ $("#ctOk").onclick=()=>{
     aviso("Falta o contacto do fabricante", `Em Parâmetros falta ${fe.map(x=>x==="morada"?"a morada":"o email").join(" e ")} do emitente. O cartão de identificação deve levar a morada postal e o email do fabricante (GPSR, art. 9(6)). Podes criar já o PDF, mas o cartão sai sem esses dados.`, "Criar mesmo assim", true, ()=>{ if(dlgC){ dlgC.semContacto=true; $("#ctOk").click(); } }, "Ir para Parâmetros", ()=>irParametros(fe[0])); return; }
   const n=Math.min(200, Math.max(1, Math.round(num($("#ctQtd").value,1)))), id=ctId(), h=id.h, kk=dlgC.cart, k=dlgC.k, d=cartaoDim(kk);
   ctGuardar(false);
-  const um = h && h.serieIni ? Array.from({length:n},(_,i)=>cartaoRender(a, kk, i<(h.serieQtd||1)?serieDe(h,i):"", id.fab, "Nº de série", k, i<(h.serieQtd||1)?ctQ(h,i):ctQ(h,null))).join("") : Array(n).fill(cartaoRender(a, kk, id.txt, id.fab, id.rot, k, ctQ(h,null))).join("");
+  const modo=ctModo();
+  const um = modo==="lote" ? Array(n).fill(cartaoRender(a, kk, id.txt, id.fab, id.rot, k, ctQ(h,null))).join("")
+    : (h && h.serieIni ? Array.from({length:n},(_,i)=>cartaoRender(a, kk, i<(h.serieQtd||1)?serieDe(h,i):"", id.fab, "Nº de série", k, i<(h.serieQtd||1)?ctQ(h,i):ctQ(h,null))).join("")
+      : Array.from({length:n},(_,i)=>cartaoRender(a, kk, id.txt, id.fab, id.rot, k, ctQ(h,i,true))).join(""));
   fecharCartao();
-  abrirDoc(`<div class="noprint hint" style="margin-bottom:10px">Cartões a tamanho real (${d.w} × ${d.h} mm). Para PDF: «Imprimir» e escolhe «Guardar como PDF», com escala 100 %, sem «ajustar à página». Corta pelas linhas.</div><div class="cartoes">${um}</div>`);
+  abrirDoc(`<div class="noprint hint" style="margin-bottom:10px">${modo==="lote"?"Cartão por lote":"Cartões por unidade"}: ${n} ${n!==1?"cartões":"cartão"} a tamanho real (${d.w} × ${d.h} mm). Para PDF: «Imprimir» e escolhe «Guardar como PDF», com escala 100 %, sem «ajustar à página». Corta pelas linhas.</div><div class="cartoes">${um}</div>`);
   setTimeout(()=>{ try{ window.print(); }catch(_){ } }, 450);
 };
 // ---- Cartão de segurança em folheto: 1 página só com os cuidados de utilização (traduzidos dos riscos e verificações da ficha) e o fabricante.
@@ -6447,7 +6469,7 @@ $("#flPdf").onclick=()=>{
 };
 // Pré-visualização do cartão: a tamanho real, com marca de água, sem criar nem guardar nada. Funciona também com a ficha por aprovar.
 function cartaoPrever(a, kk, id, avisos, sub){
-  const q=ctQ(id.h, id.h&&id.h.serieIni?0:null), aj=cartaoAjustar(a, kk, id.txt, id.fab, id.rot, q), d=cartaoDim(kk), al=(avisos||[]).slice();
+  const q=ctQ(id.h, id.modo==="lote"?null:(id.h&&id.h.serieIni?0:null), id.modo==="un"), aj=cartaoAjustar(a, kk, id.txt, id.fab, id.rot, q), d=cartaoDim(kk), al=(avisos||[]).slice();
   if(!aj.cabe) al.push("O conteúdo não cabe neste formato com letra legível: escolhe um formato maior ou reduz os textos.");
   const e=S.emitente, f=[]; if(!e.morada) f.push("morada"); if(!e.email) f.push("email");
   if(f.length) al.push(avFaltaEmitente(f," (o cartão deve levar a morada postal e o email do fabricante)."));
@@ -6861,6 +6883,8 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"4.8", t:"Cartão de identificação: acrescentada a descrição do lote da peça (por exemplo «Porta-chaves duplo R, versão preta»). Vem preenchida com a descrição da encomenda, podes editá-la ou apagá-la, fica guardada no próprio lote e sai impressa em cada cartão desse lote."},
+  {v:"4.7", t:"Cartão de identificação: escolhe se imprimes por lote (um cartão para o lote, com o n.º de lote e a quantidade total, ou a gama de números de série) ou por unidade (um cartão para cada peça, «Unidade 1 de 10», com o número de série próprio quando há). A escolha fica guardada no cartão do produto."},
   {v:"4.6", t:"Cartão do material: as Notas técnicas passam a aceitar textos longos (até 5000 caracteres, antes 400), numa caixa que cresce com o texto e com contador; a Composição e a Conformidade declarada passam a aceitar 1500 caracteres."},
   {v:"4.5", t:"Lista de clientes: o campo Cliente do orçamento passa a ser um seletor editável com os clientes da lista (escreve para procurar ou para acrescentar um novo, que fica logo na lista). A lista já nasce com os clientes que existem no histórico. Botão «Clientes» no orçamento e no Início para gerir a lista (nome, contacto, nota; editar, remover, ver quantos orçamentos tem cada um). Ao mudar o nome, podes atualizar também os orçamentos já feitos. A lista é só interna e não vai para as páginas públicas."},
   {v:"4.4", t:"A fotografia do orçamento aparece em todo o lado onde há espaço para foto: cabeçalho de todos os documentos do produto (ficha de segurança, dossier, ficha técnica, relação de materiais, lotes, registos de produção, cartão, lista de verificação, consumos da encomenda), lista de Referências, Histórico, Resumo da encomenda, Estado das encomendas, diálogos da ficha de segurança e do cartão, Processos de fabrico e Fiscalização. Se a encomenda não tiver foto própria, usa a foto do artigo ou a do último orçamento do mesmo produto."},

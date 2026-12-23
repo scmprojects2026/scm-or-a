@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 4.6** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-4.6-bb4500e9`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 4.8** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-4.8-a7e62d94`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,8 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **4.8** — Cartão de identificação: descrição do lote da peça (editável, guardada no lote).
+- **4.7** — Cartão de identificação: escolher imprimir por lote (um cartão para o lote) ou por unidade (um cartão por peça).
 - **4.6** — Cartão do material: Notas técnicas até 5000 caracteres, com caixa que cresce e contador.
 - **4.5** — Lista de clientes: o campo Cliente do orçamento é um seletor editável ligado a uma lista (gerida no botão «Clientes»), já com os clientes do histórico.
 - **4.4** — A fotografia do orçamento aparece em todo o lado onde há espaço para foto (cabeçalho dos documentos do produto, Referências, Histórico, Resumo, Estado, diálogos, Processos, Fiscalização).
