@@ -1140,7 +1140,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <h1 style="color:var(--sheet)"><span class="mk">SCM</span><span>Projects</span><span class="o3d">OrçaPrint<i>3D</i></span><span id="appVersao" class="ver" title="Versão da aplicação">v3.0</span></h1>
     <div class="hint" style="margin-top:6px;color:#9BA29A">Orçamentação de impressão 3D pelo custo real de produção</div>
   </div>
-  <div class="meta"><span id="syFlag" class="syflag" role="status" aria-live="polite" hidden></span><button type="button" id="btnAcerca" class="verBtn" title="Sobre esta aplicação">ℹ️ Acerca da App</button></div>
+  <div class="meta"><span id="syFlag" class="syflag" role="status" aria-live="polite" hidden></span><button type="button" id="btnAtualizar" class="verBtn" title="Atualiza os dados (sincroniza) e procura uma versão nova da app">🔄 Atualizar</button> <button type="button" id="btnAcerca" class="verBtn" title="Sobre esta aplicação">ℹ️ Acerca da App</button></div>
 </header>
 
 <nav class="tabs noprint" id="navVolta" aria-label="Voltar à página inicial" hidden>
@@ -1173,6 +1173,8 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <button type="button" class="ini-b" data-tab="fat"><span class="ini-i" aria-hidden="true">💶</span><span class="ini-t"><b>Faturação</b><small>Receitas, falhas e lucro</small></span><span class="ini-n" id="ini-n-fat" hidden></span></button>
     <button type="button" class="ini-b" data-tab="ref"><span class="ini-i" aria-hidden="true">🏷️</span><span class="ini-t"><b>Referências</b><small>Lista das referências dos produtos</small></span><span class="ini-n" id="ini-n-ref" hidden></span></button>
     <button type="button" class="ini-b" id="iniCli"><span class="ini-i" aria-hidden="true">👥</span><span class="ini-t"><b>Clientes</b><small>Lista de clientes para os orçamentos</small></span></button>
+    <button type="button" class="ini-b" id="iniAtDados"><span class="ini-i" aria-hidden="true">🔄</span><span class="ini-t"><b>Atualizar dados</b><small>Sincroniza com os outros dispositivos</small></span></button>
+    <button type="button" class="ini-b" id="iniAtApp"><span class="ini-i" aria-hidden="true">⬇️</span><span class="ini-t"><b>Atualizar app</b><small>Procura e instala a versão nova</small></span></button>
     <button type="button" class="ini-b" id="iniAtual"><span class="ini-i" aria-hidden="true">📜</span><span class="ini-t"><b>Atualizações</b><small>Histórico de versões da app</small></span></button>
     </div>
   </div>
@@ -2355,7 +2357,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "4.9";
+const APP_VERSAO = "5.0";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -6964,6 +6966,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"5.0", t:"Botões «Atualizar» (cabeçalho e página inicial): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
   {v:"4.9", t:"Sempre atualizada: com a sincronização configurada, a app envia e recebe sozinha (ao abrir, ao guardar, ao voltar à janela e a cada minuto) e junta as alterações feitas em dispositivos diferentes, registo a registo (histórico, estados das encomendas, materiais, clientes, balanço…), sem ter de carregar em «Sincronizar agora». O site atualiza-se sozinho para a versão nova. Indicador no cabeçalho. Subcontratações: espaço próprio no Balanço (e nos Processos de fabrico, por encomenda) para lançar despesas de serviços feitos por terceiros: fornecedor, serviço, encomenda ligada, valor, IVA, fatura e estado de pagamento. Entram nos custos do Balanço, nas despesas justificadas do regime simplificado e são diluídas no preço dos orçamentos (custos gerais, com teto por orçamento)."},
   {v:"4.8", t:"Cartão de identificação: acrescentada a descrição do lote da peça (por exemplo «Porta-chaves duplo R, versão preta»). Vem preenchida com a descrição da encomenda, podes editá-la ou apagá-la, fica guardada no próprio lote e sai impressa em cada cartão desse lote."},
   {v:"4.7", t:"Cartão de identificação: escolhe se imprimes por lote (um cartão para o lote, com o n.º de lote e a quantidade total, ou a gama de números de série) ou por unidade (um cartão para cada peça, «Unidade 1 de 10», com o número de série próprio quando há). A escolha fica guardada no cartão do produto."},
@@ -7281,6 +7284,8 @@ function puPasta(t){ return String(t||"").trim().replace(/^\/+|\/+$/g,""); }
 function puTokenGuardar(){
   const v=String($("#puToken").value||"").trim(); if(!v) return;
   const c=puCfg(); c.token=v; puGuardar(c); $("#puToken").value=""; $("#puToken").placeholder="•••••• (guardado neste dispositivo)";
+  try{ const k=syncCfg(); if(!k.token){ k.token=v; syncGuardar(k); $("#syToken").placeholder="•••••• (guardado neste dispositivo)"; } }catch(_){ }
+  tokenEstadoUI(); ligMostrar=false; try{ ligacaoUI(); }catch(_){ }
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_){ }
   toast("Token guardado neste dispositivo.");
 }
@@ -7288,7 +7293,7 @@ function puLer(){
   const c=puCfg();
   c.repo=String($("#puRepo").value||"").trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,"");
   const tk=String($("#puToken").value||"").trim(); if(tk) c.token=tk;
-  c.pasta=puPasta($("#puPasta").value);
+  c.pasta=puPasta($("#puPasta").value); setTimeout(()=>{ try{ ligacaoUI(); }catch(_){ } },0);
   puGuardar(c); return c;
 }
 function puIrAoCampo(e){ const m=String(e&&e.message||e); irAoCampo(/token/i.test(m)?"#puToken":/pasta/i.test(m)?"#puPasta":"#puRepo"); }
@@ -7442,7 +7447,8 @@ async function puAutoCorrer(){
   $("#puAuto").checked=!!c.auto; $("#puAuto").addEventListener("change", e=>{ const k=puCfg(); k.auto=e.target.checked; puGuardar(k); toast(k.auto?"Publicação automática ligada.":"Publicação automática desligada."); if(k.auto) puAutoAgendar(); });
   $("#puAppBtn").onclick=()=>$("#puAppFile").click(); $("#puAppFile").addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; if(f) puPublicarApp(f); });
   $("#puTudo").onclick=()=>puExecutar("tudo"); $("#puEstadoBtn").onclick=()=>puExecutar("estado"); $("#puHistBtn").onclick=()=>puExecutar("hist");
-  $("#puEsquecer").onclick=()=>{ const c=puCfg(); delete c.token; puGuardar(c); $("#puToken").value=""; $("#puToken").placeholder="github_pat_…"; toast("Token esquecido neste dispositivo."); };
+  $("#puEsquecer").onclick=async ()=>{ if(!(await confirmar("Esquecer o token?", "O token deixa de estar guardado neste dispositivo e tens de o colar outra vez para publicar. Só faz isto se quiseres mudar de token.", "Esquecer token"))) return;
+    const c=puCfg(); delete c.token; puGuardar(c); $("#puToken").value=""; $("#puToken").placeholder="github_pat_…"; tokenEstadoUI(); ligacaoUI(); toast("Token esquecido neste dispositivo."); };
   puRender();
 })();
 // ---- Portes: atualizar preços a partir do ficheiro portes.json (publicado com o site ou carregado à mão) ----
@@ -9570,7 +9576,7 @@ function syncLer(){
   if(c.lembrar) c.pass=pass; else delete c.pass;
   c.auto = $("#syAutoOn").checked;
   if(pass && pass.length>=8) syPassSessao=pass;
-  syncGuardar(c);
+  syncGuardar(c); try{ ligacaoUI(); }catch(_){ }
   if(repo && pub().repoSync!==repo){ pub().repoSync=repo; save(); }   // cópia do endereço (não secreto) dentro dos dados
   return {c, pass};
 }
@@ -9690,14 +9696,95 @@ async function syncExecutar(modo){
   $("#syToken").placeholder = c.token ? "•••••• (guardado neste dispositivo)" : "github_pat_…";
   $("#syAutoOn").checked = c.auto!==false;
   ["syRepo","syDisp","syLembrar","syAutoOn"].forEach(id=> $("#"+id).addEventListener("change", ()=>{ syncLer(); if(id==="syAutoOn"){ syAtualizaAutoTxt(); if($("#syAutoOn").checked) syAgendar(500); } }));
-  { const guardaTk=()=>{ const v=String($("#syToken").value||"").trim(); if(!v) return; const k=syncCfg(); k.token=v; syncGuardar(k); $("#syToken").value=""; $("#syToken").placeholder="•••••• (guardado neste dispositivo)"; try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_){ } toast("Token guardado neste dispositivo."); };
+  { const guardaTk=()=>{ const v=String($("#syToken").value||"").trim(); if(!v) return; const k=syncCfg(); k.token=v; syncGuardar(k); $("#syToken").value=""; $("#syToken").placeholder="•••••• (guardado neste dispositivo)"; try{ const p=puCfg(); if(!p.token){ p.token=v; puGuardar(p); $("#puToken").placeholder="•••••• (guardado neste dispositivo)"; } }catch(_){ } tokenEstadoUI(); ligMostrar=false; try{ ligacaoUI(); }catch(_){ } try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_){ } toast("Token guardado neste dispositivo."); };
     $("#syToken").addEventListener("change", guardaTk); $("#syToken").addEventListener("paste", ()=>setTimeout(guardaTk,60)); }
   $("#syTestar").onclick=()=>syncExecutar("testar"); $("#syAuto").onclick=()=>syncExecutar("auto");
   $("#syEnviar").onclick=()=>syncExecutar("enviar"); $("#syReceber").onclick=()=>syncExecutar("receber");
-  $("#syEsquecer").onclick=()=>{ const c=syncCfg(); delete c.token; delete c.pass; delete c.ultimoSha; delete c.localHash; delete c.ultimaSync; syncGuardar(c);
-    $("#syToken").value=""; $("#syPass").value=""; $("#syLembrar").checked=false; $("#syToken").placeholder="github_pat_…"; syncEstado(); toast("Token e palavra-passe esquecidos neste dispositivo."); };
+  $("#syEsquecer").onclick=async ()=>{ if(!(await confirmar("Esquecer o token e a palavra-passe?", "Deixam de estar guardados neste dispositivo e a sincronização automática pára até os colares outra vez. Só faz isto se quiseres mudar de token.", "Esquecer"))) return;
+    const c=syncCfg(); delete c.token; delete c.pass; delete c.ultimoSha; delete c.localHash; delete c.ultimaSync; syncGuardar(c);
+    $("#syToken").value=""; $("#syPass").value=""; $("#syLembrar").checked=false; $("#syToken").placeholder="github_pat_…"; syncEstado(); tokenEstadoUI(); ligacaoUI(); toast("Token e palavra-passe esquecidos neste dispositivo."); };
   syncEstado();
 })();
+// ---- Token do GitHub: fica sempre guardado neste dispositivo (fora dos dados, das cópias de segurança e da sincronização). ----
+// Um só token serve a publicação e a sincronização: se só um dos dois estiver preenchido, o outro usa o mesmo. Só se apaga com «Esquecer token» (com confirmação).
+function tokenEstadoUI(){
+  [["syToken", syncCfg().token],["puToken", puCfg().token]].forEach(([id,tk])=>{
+    const el=document.getElementById(id); if(!el) return; const f=el.closest(".f")||el.parentNode; let d=document.getElementById(id+"Est");
+    if(!d){ d=document.createElement("div"); d.id=id+"Est"; d.className="hint"; d.style.marginTop="4px"; f.appendChild(d); }
+    d.textContent = tk ? "✓ Token guardado neste dispositivo (fica aqui sempre; não vai para as cópias nem para o GitHub)." : "Ainda sem token neste dispositivo: cola-o uma vez e fica guardado.";
+    d.style.color = tk ? "#7BC79A" : "";
+  });
+}
+function tokenPartilhar(){
+  try{
+    const k=syncCfg(), p=puCfg();
+    if(k.token && !p.token){ p.token=k.token; puGuardar(p); const e=document.getElementById("puToken"); if(e) e.placeholder="•••••• (guardado neste dispositivo)"; }
+    else if(p.token && !k.token){ k.token=p.token; syncGuardar(k); const e=document.getElementById("syToken"); if(e) e.placeholder="•••••• (guardado neste dispositivo)"; }
+    if((k.token||p.token) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  }catch(_){ }
+  tokenEstadoUI();
+}
+tokenPartilhar();
+// ---- Ligação ao GitHub guardada e oculta; botões «Atualizar» (v5.0) ----
+let ligMostrar=false;
+function ligacaoMostrar(on){ ligMostrar=!!on; ligacaoUI(); }
+function ligacaoUI(){
+  const rx=/^[\w.-]+\/[\w.-]+$/, k=syncCfg(), p=puCfg();
+  [["syncCard",["syRepo","syToken"],!!(k.token && rx.test(k.repo||""))],["puCard",["puRepo","puPasta","puToken"],!!(p.token && rx.test(p.repo||""))]].forEach(([card,ids,ok])=>{
+    const cardEl=document.getElementById(card); if(!cardEl) return;
+    ids.forEach(id=>{ const el=document.getElementById(id), f=el&&(el.closest(".f")||el.parentNode); if(f) f.style.display=(ok && !ligMostrar)?"none":""; });
+    let b=document.getElementById(card+"Lig");
+    if(!b){ b=document.createElement("div"); b.id=card+"Lig"; b.className="hint"; b.style.cssText="margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+      b.innerHTML='<span>🔒 O repositório e o token estão guardados neste dispositivo e ficam ocultos.</span><button type="button" class="btn ghost sm" data-lig="1">Alterar ligação</button>';
+      const g=cardEl.querySelector(".g2"); g.parentNode.insertBefore(b,g);
+      b.querySelector("button").onclick=()=>ligacaoMostrar(!ligMostrar); }
+    b.style.display=ok?"flex":"none"; b.querySelector("button").textContent=ligMostrar?"Ocultar":"Alterar ligação";
+  });
+}
+const appVersaoDe = t => { const m=/const APP_VERSAO = "([^"]+)"/.exec(String(t||"")); return m?m[1]:""; };
+function syEspera(ms){ return new Promise(r=>setTimeout(r,ms)); }
+async function atualizarDados(){
+  const c=syncCfg();
+  if(!c.token || !/^[\w.-]+\/[\w.-]+$/.test(c.repo||"")){
+    aviso("Atualizar dados","Este dispositivo ainda não está ligado ao GitHub. Faz isto <b>uma só vez</b> em Parâmetros → «Sincronizar entre dispositivos»: depois o token e o repositório ficam guardados e escondidos, e a app atualiza-se sozinha.","Ir para Parâmetros",true,()=>trocarTab("par")); return "sem-ligacao"; }
+  if(!c.ultimaSync){ trocarTab("par"); toast("Carrega uma vez em «Sincronizar agora» (primeira sincronização)."); return "primeira"; }
+  const pass=c.pass||syPassSessao;
+  if(!pass || pass.length<8){ trocarTab("par"); toast("Escreve a palavra-passe e marca «Lembrar a palavra-passe neste dispositivo»."); try{ $("#syPass").focus(); }catch(_){} return "sem-senha"; }
+  if(navigator.onLine===false){ toast("Sem ligação à internet."); return "offline"; }
+  for(let i=0;i<40 && (syCicloOn||syncOcupado);i++) await syEspera(500);
+  toast("A atualizar os dados…");
+  await syCiclo("manual");
+  if(syTipo==="ok"){ toast("Dados atualizados "+syMsg.replace(/^[✓⚠↻]\s*/,"").toLowerCase()+"."); return "ok"; }
+  toast(syMsg||"Não foi possível atualizar os dados."); return "erro";
+}
+async function atualizarApp(){
+  if(!/^https?:$/.test(location.protocol)){
+    aviso("Atualizar a app","Esta cópia abre-se diretamente do ficheiro e por isso não se atualiza sozinha. Para atualizar, substitui-a pelo novo <b>scm-orca.html</b> (os dados mantêm-se). No telemóvel e no site publicado, este botão instala a versão nova assim que ela estiver publicada.","OK",false); return "ficheiro"; }
+  if(navigator.onLine===false){ toast("Sem ligação à internet."); return "offline"; }
+  try{
+    try{ save(); }catch(_){}
+    const r=await fetch(location.pathname+"?_="+Date.now(), {cache:"no-store"}); if(!r.ok) throw new Error("http");
+    const nova=appVersaoDe(await r.text());
+    if(nova && nova!==APP_VERSAO){
+      toast("Versão "+nova+" encontrada. A instalar…");
+      try{ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(x=>x.unregister())); }catch(_){}
+      try{ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }catch(_){}
+      try{ await fetch(location.pathname, {cache:"reload"}); }catch(_){}      // renova também a cópia da cache HTTP do navegador
+      setTimeout(()=>location.reload(), 400); return "nova";
+    }
+    try{ const rg=await navigator.serviceWorker.getRegistration(); if(rg) rg.update().catch(()=>{}); }catch(_){}
+    toast("A app já está na versão mais recente (v"+APP_VERSAO+")."); return "igual";
+  }catch(_){ toast("Não foi possível procurar a versão nova. Verifica a ligação à internet."); return "erro"; }
+}
+async function atualizarTudo(){
+  const b=$("#btnAtualizar"); if(b){ b.disabled=true; }
+  try{ const c=syncCfg(); if(c.token && c.ultimaSync) await atualizarDados(); await atualizarApp(); }
+  finally{ if(b) b.disabled=false; }
+}
+$("#btnAtualizar").addEventListener("click", atualizarTudo);
+$("#iniAtDados").addEventListener("click", atualizarDados);
+$("#iniAtApp").addEventListener("click", atualizarApp);
+ligacaoUI();
 // ---- Sincronização automática (v4.9): mantém todos os dispositivos iguais. ----
 // Funciona registo a registo (três vias): para cada registo compara-se «o que havia na última sincronização» (só uma impressão digital por registo),
 // o que há aqui e o que há no GitHub. Só mudou aqui: fica o daqui. Só mudou lá: vem o de lá. Mudou nos dois: fica o deste dispositivo.
@@ -9829,7 +9916,7 @@ async function syFundir(c, pass, remoto){
 }
 async function syCiclo(origem){
   if(syCicloOn || syncOcupado || syAplicando) return;
-  const c=syncCfg(); if(c.auto===false || !c.token || !/^[\w.-]+\/[\w.-]+$/.test(c.repo||"") || !c.ultimaSync) return;
+  const c=syncCfg(); if((c.auto===false && origem!=="manual") || !c.token || !/^[\w.-]+\/[\w.-]+$/.test(c.repo||"") || !c.ultimaSync) return;
   const pass=c.pass||syPassSessao; if(!pass || pass.length<8){ syAtualizaAutoTxt(); return; }
   if(navigator.onLine===false){ syStatus("⚠ Sem ligação","err"); return; }
   syCicloOn=true; if(origem!=="periodico" || !syUltimoOk) syStatus("↻ A sincronizar…","busy");
@@ -9854,7 +9941,7 @@ async function syCiclo(origem){
         }catch(e){ if(/Outro dispositivo atualizou/.test(String(e&&e.message)) && tent<2){ continue; } throw e; }
       }
       // há alterações no GitHub: só se aplicam quando não estás a meio de uma edição
-      if(syOcupadoUI()){ syStatus("↻ Há alterações para receber (assim que fechares a janela)","busy"); syAgendar(6000); return; }
+      if(syOcupadoUI() && origem!=="manual"){ syStatus("↻ Há alterações para receber (assim que fechares a janela)","busy"); syAgendar(6000); return; }
       const res=await syFundir(conf, pass, r);
       if(res.aplicado) toast("Dados atualizados a partir de outro dispositivo.");
       if(res.pendente && tent<2) continue;
