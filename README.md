@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 5.1** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.1-85ca6532`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 5.2** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.2-fa1ed9b6`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,7 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **5.2** — Ao atualizar a página fica-se na mesma página (e posição do ecrã) em vez de voltar ao menu inicial.
 - **5.1** — Corrigido: erro de arranque com a ligação ao GitHub guardada; os parâmetros e dados do emitente nunca são substituídos em silêncio ao atualizar; ficheiro importado é juntado ao GitHub (nada se apaga); cópia automática antes de a sincronização alterar dados.
 - **5.0** — A pertença à Ordem dos Engenheiros e o número só constam do relatório geral (Dossier técnico) e dos documentos técnicos. Botões «Atualizar» (dados e app, ao lado de «Atualizações»); repositório e token do GitHub guardados e ocultos no dispositivo (um só token para publicar e sincronizar); «Esquecer» pede confirmação. Cópias de segurança no GitHub (enviar, importar e envio automático diário, cifradas, no repositório privado). Token, repositório e palavra-passe ficam sempre guardados (com cópia interna de recuperação); os dados também têm cópia interna automática («Recuperar cópia interna»).
 - **4.9** — Sempre atualizada: sincronização automática entre dispositivos (histórico, estados das encomendas, materiais, clientes, balanço…) e atualização automática do site; novo espaço de Subcontratações (Balanço e Processos de fabrico), diluídas no preço como os custos gerais.

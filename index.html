@@ -2366,7 +2366,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "5.1";
+const APP_VERSAO = "5.2";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -3388,6 +3388,22 @@ function renderIni(){
   set("his", enc.length); set("fat", pag.length);
   const v=$("#iniVersao"); if(v) v.textContent=APP_VERSAO;
 }
+// Lembra a página atual (endereço #página + memória da sessão) para que atualizar a página não volte ao menu inicial.
+const TAB_SESS="orcamentador3d.tab";
+function tabLembrar(t){
+  try{ sessionStorage.setItem(TAB_SESS, JSON.stringify({t, y:0})); }catch(_){}
+  try{ const h=(t==="ini")?"":"#"+t; if((location.hash||"")!==h) history.replaceState(null,"",location.pathname+location.search+h); }catch(_){}
+}
+function tabInicial(){
+  const hh=(location.hash||"").slice(1); if(NOMES_TAB[hh]) return {t:hh, y:0};
+  try{ const o=JSON.parse(sessionStorage.getItem(TAB_SESS)||"null"); if(o && NOMES_TAB[o.t]) return {t:o.t, y:+o.y||0}; }catch(_){}
+  return {t:"ini", y:0};
+}
+function tabGuardaPos(){
+  try{ const o=JSON.parse(sessionStorage.getItem(TAB_SESS)||"null")||{}; o.y=Math.round(window.scrollY||0); if(o.t) sessionStorage.setItem(TAB_SESS, JSON.stringify(o)); }catch(_){}
+}
+window.addEventListener("pagehide", tabGuardaPos);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") tabGuardaPos(); });
 function trocarTab(t){
   if(t!=="ini" && !NOMES_TAB[t]) t="ini";
   $$("nav.tabs button").forEach(x=> x.setAttribute("aria-selected", String(x.dataset.tab===t)));
@@ -3396,6 +3412,7 @@ function trocarTab(t){
   document.body.classList.toggle("na-ini", t==="ini");
   if(t==="ini") renderIni();
   try{ window.scrollTo(0,0); }catch(_){}
+  tabLembrar(t);
   if(t==="mat") matVer("menu");
   if(t==="por") renderPortes();
   if(t==="his") renderHis();
@@ -6976,6 +6993,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"5.2", t:"Ao atualizar a página (ou a app), fica-se na mesma página em que se estava, com a mesma posição no ecrã, em vez de voltar ao menu inicial. Ao abrir a app de novo, continua a abrir no menu inicial."},
   {v:"5.1", t:"Corrigido: ao atualizar a página ou a app, os dados já não desaparecem. (1) Corrigido um erro que podia impedir a app de arrancar por completo num dispositivo com a ligação ao GitHub já guardada. (2) Os parâmetros e os dados do emitente contam como dados: nunca são substituídos em silêncio por uma cópia do GitHub nem por uma cópia interna antiga. (3) Depois de importar um ficheiro de cópia de segurança, a sincronização junta o ficheiro com o GitHub (não apaga nada de nenhum dos lados). (4) Antes de uma sincronização alterar os dados deste dispositivo, guarda-se uma cópia («Antes da última sincronização» em «Recuperar cópia interna»)"},
   {v:"5.0", t:"O token, o repositório e a palavra-passe de cifra ficam sempre guardados (já não há «Lembrar»: nunca são esvaziados por um campo em branco) e têm uma segunda cópia interna no navegador, que os recupera sozinha se o armazenamento normal for apagado; os dados também têm cópia interna automática (a mais recente e a de cada um dos últimos 7 dias) com o botão «Recuperar cópia interna», e um ficheiro de dados ilegível já não é perdido. Página inicial: «Atualizações» fica debaixo de «Parâmetros» e «Atualizar app» debaixo de «Atualizar dados». Cópias de segurança no GitHub: botões «Enviar cópia para o GitHub» e «Importar cópia do GitHub» (cópias cifradas no repositório privado, pasta backups, com escolha da data) e envio automático diário quando há alterações (ficam as últimas 30); mantém-se o botão para fazer a cópia de segurança (.json) no dispositivo. A pertença à Ordem dos Engenheiros (e o número) passa a constar apenas do relatório geral (Dossier técnico, para fiscalização) e dos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), já não dos orçamentos, fichas, cartões e outros documentos. Botões «Atualizar» (cabeçalho e página inicial; «Atualizar app» ao lado de «Atualizações»): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
   {v:"4.9", t:"Sempre atualizada: com a sincronização configurada, a app envia e recebe sozinha (ao abrir, ao guardar, ao voltar à janela e a cada minuto) e junta as alterações feitas em dispositivos diferentes, registo a registo (histórico, estados das encomendas, materiais, clientes, balanço…), sem ter de carregar em «Sincronizar agora». O site atualiza-se sozinho para a versão nova. Indicador no cabeçalho. Subcontratações: espaço próprio no Balanço (e nos Processos de fabrico, por encomenda) para lançar despesas de serviços feitos por terceiros: fornecedor, serviço, encomenda ligada, valor, IVA, fatura e estado de pagamento. Entram nos custos do Balanço, nas despesas justificadas do regime simplificado e são diluídas no preço dos orçamentos (custos gerais, com teto por orçamento)."},
@@ -10218,7 +10236,7 @@ function toast(msg, ms){
 fillMatSelect(); fillForm(); pintarLogo();
 $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
 render();
-{ const hh=(location.hash||"").slice(1); trocarTab(NOMES_TAB[hh]?hh:"ini"); }
+{ const ti=tabInicial(); trocarTab(ti.t); if(ti.y>0){ const y=ti.y; [0,150,500].forEach(ms=>setTimeout(()=>{ try{ if(!document.body.classList.contains("na-ini")||ti.t==="ini") window.scrollTo(0,y); }catch(_){} }, ms)); } }
 { const bi=$("#iniAtual"); if(bi) bi.onclick=()=>abrirVersoes(); }
 atualizarFlag();
 if(!podeGravar) avisoGravar(true);
