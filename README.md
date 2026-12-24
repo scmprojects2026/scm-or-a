@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 5.3** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.3-bb8b0c2c`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 5.6** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.6-d7470db6`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,9 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **5.6** — Encargos: novo cartão «Seguro de acidentes pessoais» (apólice, histórico, inclusão opcional nos orçamentos e no Balanço).
+- **5.5** — As falhas de produção do ano diluem-se automaticamente nas horas de máquina dos orçamentos novos (com teto), em vez de subirem o preço de um só orçamento; novo indicador em Encargos.
+- **5.4** — Botão «Atualizar parâmetros fiscais» (Balanço anual): IAS, escalões de IRS e Segurança Social por ano, com pré-visualização. Lê o `fiscal.json` deste site; para ter valores novos sem mudar de versão basta editar esse ficheiro (estado «definitivo» ou «previsto») e publicá-lo. Taxas de IRS de 2026 corrigidas (Decreto-Lei n.º 212/2026).
 - **5.3** — «Custos que a app não regista» e «Subcontratações» passam para Encargos; dois indicadores novos: o que se dilui no preço e a recuperação dos custos gerais.
 - **5.2** — Ao atualizar a página fica-se na mesma página (e posição do ecrã) em vez de voltar ao menu inicial.
 - **5.1** — Corrigido: erro de arranque com a ligação ao GitHub guardada; os parâmetros e dados do emitente nunca são substituídos em silêncio ao atualizar; ficheiro importado é juntado ao GitHub (nada se apaga); cópia automática antes de a sincronização alterar dados.

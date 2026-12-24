@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "nota": "Parâmetros fiscais de referência por ano (IAS, escalões de IRS, Segurança Social). Estado «previsto» = ainda sem publicação em Diário da República. Atualiza este ficheiro quando houver valores novos e publica-o com o site.",
+ "anos": {
+  "2025": {
+   "estado": "definitivo",
+   "atualizado": "2026-12-24",
+   "ias": 522.5,
+   "ssTaxa": 21.4,
+   "ssPctServ": 70,
+   "ssPctBens": 20,
+   "fonte": "IAS: Portaria n.º 6-B/2025/1. Segurança Social: taxa de 21,4 % e rendimento relevante de 70 % (serviços) e 20 % (bens). Escalões de IRS de 2025 não incluídos."
+  },
+  "2026": {
+   "estado": "definitivo",
+   "atualizado": "2026-12-24",
+   "ias": 537.13,
+   "ssTaxa": 21.4,
+   "ssPctServ": 70,
+   "ssPctBens": 20,
+   "escaloes": [
+    {
+     "ate": 8342,
+     "taxa": 12.2
+    },
+    {
+     "ate": 12587,
+     "taxa": 15.2
+    },
+    {
+     "ate": 17838,
+     "taxa": 20.7
+    },
+    {
+     "ate": 23089,
+     "taxa": 23.6
+    },
+    {
+     "ate": 29397,
+     "taxa": 30.6
+    },
+    {
+     "ate": 43090,
+     "taxa": 34.6
+    },
+    {
+     "ate": 46566,
+     "taxa": 43.1
+    },
+    {
+     "ate": 86634,
+     "taxa": 44.6
+    },
+    {
+     "ate": null,
+     "taxa": 48
+    }
+   ],
+   "fonte": "IAS: Portaria n.º 480-A/2025/1. IRS: Decreto-Lei n.º 212/2026, de 4 de novembro (taxas dos seis primeiros escalões). Segurança Social: 21,4 %, 70 % e 20 %."
+  },
+  "2027": {
+   "estado": "previsto",
+   "atualizado": "2026-12-24",
+   "ias": 555.39,
+   "ssTaxa": 21.4,
+   "ssPctServ": 70,
+   "ssPctBens": 20,
+   "escaloes": [
+    {
+     "ate": 8666,
+     "taxa": 12.2
+    },
+    {
+     "ate": 13075,
+     "taxa": 15.2
+    },
+    {
+     "ate": 18530,
+     "taxa": 20.7
+    },
+    {
+     "ate": 23985,
+     "taxa": 23.6
+    },
+    {
+     "ate": 30538,
+     "taxa": 30.6
+    },
+    {
+     "ate": 44762,
+     "taxa": 34.6
+    },
+    {
+     "ate": 48373,
+     "taxa": 43.1
+    },
+    {
+     "ate": 89995,
+     "taxa": 44.6
+    },
+    {
+     "ate": null,
+     "taxa": 48
+    }
+   ],
+   "fonte": "IRS: limites dos escalões +3,88 % do Orçamento do Estado para 2027 (aprovado a 24/11/2026, a aguardar promulgação e publicação). IAS: 555,39 € é o valor previsto (+3,4 %); falta a portaria. Segurança Social: sem alterações conhecidas."
+  }
+ }
+}
