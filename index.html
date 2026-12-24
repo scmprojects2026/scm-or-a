@@ -2284,11 +2284,11 @@ const DEFAULTS = {
 };
 
 const KEY = "orcamentador3d.v1";
-let S;
+let S, estadoPerdido=false;      // só se recupera da cópia interna quando o ficheiro dos dados desapareceu ou ficou ilegível
 try{
-  const raw = localStorage.getItem(KEY);
+  const raw = localStorage.getItem(KEY); if(raw===null) estadoPerdido=true;
   S = raw ? Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULTS));
-}catch(e){ S = JSON.parse(JSON.stringify(DEFAULTS)); try{ const rw=localStorage.getItem(KEY); if(rw) localStorage.setItem(KEY+".corrompido", rw); }catch(_){ } }
+}catch(e){ estadoPerdido=true; S = JSON.parse(JSON.stringify(DEFAULTS)); try{ const rw=localStorage.getItem(KEY); if(rw) localStorage.setItem(KEY+".corrompido", rw); }catch(_){ } }
 if(S.params && S.params.watts!==undefined && S.params.wattsImp===undefined){
   S.params.wattsImp = S.params.watts;      // o que estava lá era o regime de impressão
   S.params.wattsAquec = 900;
@@ -2366,7 +2366,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "5.0";
+const APP_VERSAO = "5.1";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -6976,6 +6976,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"5.1", t:"Corrigido: ao atualizar a página ou a app, os dados já não desaparecem. (1) Corrigido um erro que podia impedir a app de arrancar por completo num dispositivo com a ligação ao GitHub já guardada. (2) Os parâmetros e os dados do emitente contam como dados: nunca são substituídos em silêncio por uma cópia do GitHub nem por uma cópia interna antiga. (3) Depois de importar um ficheiro de cópia de segurança, a sincronização junta o ficheiro com o GitHub (não apaga nada de nenhum dos lados). (4) Antes de uma sincronização alterar os dados deste dispositivo, guarda-se uma cópia («Antes da última sincronização» em «Recuperar cópia interna»)"},
   {v:"5.0", t:"O token, o repositório e a palavra-passe de cifra ficam sempre guardados (já não há «Lembrar»: nunca são esvaziados por um campo em branco) e têm uma segunda cópia interna no navegador, que os recupera sozinha se o armazenamento normal for apagado; os dados também têm cópia interna automática (a mais recente e a de cada um dos últimos 7 dias) com o botão «Recuperar cópia interna», e um ficheiro de dados ilegível já não é perdido. Página inicial: «Atualizações» fica debaixo de «Parâmetros» e «Atualizar app» debaixo de «Atualizar dados». Cópias de segurança no GitHub: botões «Enviar cópia para o GitHub» e «Importar cópia do GitHub» (cópias cifradas no repositório privado, pasta backups, com escolha da data) e envio automático diário quando há alterações (ficam as últimas 30); mantém-se o botão para fazer a cópia de segurança (.json) no dispositivo. A pertença à Ordem dos Engenheiros (e o número) passa a constar apenas do relatório geral (Dossier técnico, para fiscalização) e dos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), já não dos orçamentos, fichas, cartões e outros documentos. Botões «Atualizar» (cabeçalho e página inicial; «Atualizar app» ao lado de «Atualizações»): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
   {v:"4.9", t:"Sempre atualizada: com a sincronização configurada, a app envia e recebe sozinha (ao abrir, ao guardar, ao voltar à janela e a cada minuto) e junta as alterações feitas em dispositivos diferentes, registo a registo (histórico, estados das encomendas, materiais, clientes, balanço…), sem ter de carregar em «Sincronizar agora». O site atualiza-se sozinho para a versão nova. Indicador no cabeçalho. Subcontratações: espaço próprio no Balanço (e nos Processos de fabrico, por encomenda) para lançar despesas de serviços feitos por terceiros: fornecedor, serviço, encomenda ligada, valor, IVA, fatura e estado de pagamento. Entram nos custos do Balanço, nas despesas justificadas do regime simplificado e são diluídas no preço dos orçamentos (custos gerais, com teto por orçamento)."},
   {v:"4.8", t:"Cartão de identificação: acrescentada a descrição do lote da peça (por exemplo «Porta-chaves duplo R, versão preta»). Vem preenchida com a descrição da encomenda, podes editá-la ou apagá-la, fica guardada no próprio lote e sai impressa em cada cartão desse lote."},
@@ -9524,6 +9525,7 @@ $("#fileImport").onchange = e=>{
     const aplicar=()=>{
       try{
         aplicarDadosImportados(d);
+        try{ sySalvaBase({}); const k=syncCfg(); if(k.token && k.ultimaSync){ k.uniao=true; k.etag=""; syncGuardar(k); } syDirty=null; }catch(_){ }   // com a sincronização ligada, o que já está no GitHub mantém-se: junta-se tudo
         aviso("Dados importados", `<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""} no histórico e <b>${(S.materiais||[]).length}</b> materiais.${(S.historico||[]).length?"":"<br><br>O ficheiro não tinha orçamentos. Confirma que o exportaste a partir do computador onde os criaste."}`);
       }catch(err){ aviso("Erro ao importar", "Não foi possível aplicar o ficheiro: "+esc(String(err&&err.message||err))); }
     };
@@ -9535,6 +9537,9 @@ $("#fileImport").onchange = e=>{
 // ---- Sincronizar entre dispositivos: cópia cifrada num repositório PRIVADO do GitHub ----
 // O token e a palavra-passe ficam numa chave à parte do localStorage: nunca entram nas cópias de segurança.
 const SYNC_KEY = "orcamentador3d.sync", SYNC_ITER = 310000, SYNC_CAMINHO = "scm-orca-sync.enc";
+// Estado da sincronização automática: declarado aqui, antes de qualquer função que o use ao arrancar (evita erros de «inicialização» no arranque).
+const SY_BASE_KEY="orcamentador3d.sync.base", SY_LOCAL=["form","backupEm","appVersao"], SY_CONTADOR=/(^|\.)numeracao(\.|$)|Seq$|Versao$/;
+let syPassSessao="", syTimer=null, syCicloOn=false, syAplicando=false, syDirty=null, syUltimoOk=0, syMsg="", syTipo="", syTecla=0;
 let syMem=null, armazAvisado=false;
 function armazErro(){ if(armazAvisado) return; armazAvisado=true; try{ toast("⚠ O navegador não deixou guardar a ligação ao GitHub (armazenamento cheio ou bloqueado). Fica guardada numa cópia interna; liberta espaço se puderes."); }catch(_){ } }
 function syncCfg(){ let c=null; try{ c=JSON.parse(localStorage.getItem(SYNC_KEY)||"null"); }catch(_){ } return c || (syMem ? JSON.parse(JSON.stringify(syMem)) : {}); }
@@ -9686,7 +9691,8 @@ async function syncExecutar(modo){
     if(remoto) await syncAbrir(remoto.ficheiro, pass);          // confirma já a palavra-passe
     const localAlt = !c.localHash || c.localHash!==syncHashLocal();
     const remotoAlt = !!remoto && remoto.sha!==c.ultimoSha;
-    const temDados = (S.historico||[]).length>0;
+    const temDados = temDadosS(S);          // inclui parâmetros e dados do emitente (antes só contavam os orçamentos)
+    const unir = !!c.uniao;                 // acabou de se importar um ficheiro: junta-se com o GitHub em vez de enviar/receber às cegas
     if(!remoto){
       if(modo==="receber"){ aviso("Nada para receber", "Ainda não há ficheiro de sincronização no repositório. Envia primeiro os dados do outro dispositivo."); return; }
       const r=await pergunta("Primeira sincronização", `Vou guardar os dados deste dispositivo (<b>${(S.historico||[]).length}</b> orçamentos), cifrados, no repositório <b>${esc(c.repo)}</b>. Guarda bem a palavra-passe: sem ela não se recuperam.`, "Enviar");
@@ -9698,9 +9704,9 @@ async function syncExecutar(modo){
       await syncEnviar(c, pass, remoto); return;
     }
     // automático
-    if(!remotoAlt && !localAlt){ aviso("Tudo sincronizado", "Não há alterações nem aqui nem no GitHub."); syncEstado(); return; }
-    if(!remotoAlt){ await syncEnviar(c, pass, remoto); return; }
-    if(!localAlt || !temDados){ await syncReceber(c, pass, remoto, false); return; }
+    if(!remotoAlt && !localAlt && !unir){ aviso("Tudo sincronizado", "Não há alterações nem aqui nem no GitHub."); syncEstado(); return; }
+    if(!remotoAlt && !unir){ await syncEnviar(c, pass, remoto); return; }
+    if(!unir && (!localAlt || !temDados)){ await syncReceber(c, pass, remoto, false); return; }
     if(syBase()){        // com a base da última sincronização, juntam-se as alterações dos dois lados
       const r0=await syFundir(c, pass, remoto);
       aviso("Alterações reunidas", `As alterações deste dispositivo e as do GitHub foram juntadas${r0.aplicado?" e este dispositivo foi atualizado":""}${r0.enviado?", e o resultado foi enviado para o GitHub":""}. Se o mesmo registo tinha sido alterado nos dois lados, ficou o deste dispositivo.`); syncEstado(); return;
@@ -9821,11 +9827,19 @@ const durPut = (k,v)=>durOp("readwrite", s=>s.put(v,k));
 const durGet = k=>durOp("readonly", s=>s.get(k));
 const durDel = k=>durOp("readwrite", s=>s.delete(k));
 const durChaves = ()=>durOp("readonly", s=>s.getAllKeys()).then(r=>Array.isArray(r)?r:[]);
-function temDadosS(s){ return !!(s && ((s.historico||[]).length || (s.clientes||[]).length || ((s.fin||{}).custos||[]).length || (s.fornecedores||[]).length || (s.emitente&&s.emitente.nif))); }
+function temDadosS(s){
+  if(!s) return false;
+  if((s.historico||[]).length || (s.clientes||[]).length || ((s.fin||{}).custos||[]).length || (s.fornecedores||[]).length) return true;
+  try{       // parâmetros e dados do emitente também são dados: conta qualquer valor inicial que tenha sido alterado
+    for(const g of ["emitente","params"]){ const d0=DEFAULTS[g]||{}, v=s[g]||{}; for(const k of Object.keys(d0)) if(JSON.stringify(v[k])!==JSON.stringify(d0[k])) return true; }
+  }catch(_){ return true; }
+  return false;
+}
 function durAgendar(ms){ clearTimeout(durTimer); durTimer=setTimeout(durEspelhar, ms===undefined?2000:ms); }
 async function durEspelhar(){
   if(!temDadosS(S)) return;                         // nunca substitui uma cópia boa por uma app vazia
   const hoje=hojeISO(), ant=await durGet("estado");
+  if(ant && ant.n>0 && !(S.historico||[]).length) return;      // não troca uma cópia com orçamentos por um estado sem orçamentos (só «Apagar tudo» o faz)
   if(ant && ant.dia && ant.dia!==hoje && ant.n>0) await durPut("snap-"+ant.dia, ant);      // último estado do dia anterior
   await durPut("estado",{ts:Date.now(), dia:hoje, n:(S.historico||[]).length, txt:JSON.stringify(S)});
   const ks=(await durChaves()).filter(k=>/^snap-/.test(k)).sort().reverse(); for(const k of ks.slice(7)) await durDel(k);
@@ -9853,7 +9867,7 @@ async function durIniciar(){
   }
   if(ligRest){ syncPintarUI(); try{ toast("Recuperei a ligação ao GitHub (token, repositório e palavra-passe) guardada neste navegador."); }catch(_){ } }
   const e=await durGet("estado");
-  if(e && e.n>0 && e.txt && !temDadosS(S)){
+  if(e && e.n>0 && e.txt && estadoPerdido && !(S.historico||[]).length){
     try{
       const d=JSON.parse(e.txt); syAplicar(d); durRestaurou=e.dia||"";
       aviso("Dados recuperados", `Os dados deste navegador não estavam disponíveis, por isso recuperei a cópia interna mais recente: <b>${e.n}</b> orçamento${e.n!==1?"s":""} (de ${esc(fmtISO(e.dia||hojeISO()))}). Confirma que está tudo e, se tiveres a sincronização ligada, carrega em «Atualizar dados».`);
@@ -9862,11 +9876,11 @@ async function durIniciar(){
   durAgendar(1500);
 }
 async function durRecuperarUI(){
-  const ks=(await durChaves()).filter(k=>k==="estado"||/^snap-/.test(k)); const L=[];
-  for(const k of ks){ const v=await durGet(k); if(v && v.txt && v.n>0) L.push({k, dia:v.dia||"", ts:v.ts||0, n:v.n}); }
+  const ks=(await durChaves()).filter(k=>k==="estado"||k==="sync-antes"||/^snap-/.test(k)); const L=[];
+  for(const k of ks){ const v=await durGet(k); if(v && v.txt && (v.n>0 || k==="sync-antes")) L.push({k, dia:v.dia||"", ts:v.ts||0, n:v.n}); }
   L.sort((a,b)=>b.ts-a.ts);
   if(!L.length){ aviso("Cópia interna","Ainda não há nenhuma cópia interna com orçamentos neste navegador. É criada automaticamente ao guardares dados."); return; }
-  const opts=L.map((x,i)=>`<option value="${esc(x.k)}">${i===0?"Mais recente":esc(fmtISO(x.dia))} — ${x.n} orçamento${x.n!==1?"s":""}${x.ts?" ("+new Date(x.ts).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+")":""}</option>`).join("");
+  const opts=L.map((x,i)=>`<option value="${esc(x.k)}">${x.k==="sync-antes"?"Antes da última sincronização":(i===0?"Mais recente":esc(fmtISO(x.dia)))} — ${x.n} orçamento${x.n!==1?"s":""}${x.ts?" ("+new Date(x.ts).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+")":""}</option>`).join("");
   const k=await new Promise(res=>{ aviso("Recuperar cópia interna", `Esta cópia é guardada automaticamente no navegador (a mais recente e a do fim de cada um dos últimos dias).<br><select id="durSel" style="margin-top:8px;width:100%">${opts}</select><br><br>Recuperar <b>substitui</b> os dados deste dispositivo. Antes disso, é descarregada uma cópia dos dados atuais.`, "Recuperar", true, ()=>res(document.getElementById("durSel").value)); $("#avCancel").onclick=()=>{ fecharAviso(); res(null); }; });
   if(!k) return;
   const v=await durGet(k); let d; try{ d=JSON.parse(v.txt); }catch(_){ aviso("Cópia interna","Esta cópia não pôde ser lida."); return; }
@@ -9890,8 +9904,7 @@ setTimeout(durIniciar, 50);
 // Funciona registo a registo (três vias): para cada registo compara-se «o que havia na última sincronização» (só uma impressão digital por registo),
 // o que há aqui e o que há no GitHub. Só mudou aqui: fica o daqui. Só mudou lá: vem o de lá. Mudou nos dois: fica o deste dispositivo.
 // Números de série e contadores de numeração ficam sempre com o valor mais alto. O rascunho do orçamento aberto («form») não é sincronizado.
-const SY_BASE_KEY="orcamentador3d.sync.base", SY_LOCAL=["form","backupEm","appVersao"], SY_CONTADOR=/(^|\.)numeracao(\.|$)|Seq$|Versao$/;
-let syPassSessao="", syTimer=null, syCicloOn=false, syAplicando=false, syDirty=null, syUltimoOk=0, syMsg="", syTipo="";
+// (as constantes e o estado da sincronização automática estão declarados mais acima, junto de SYNC_KEY, porque a interface as usa ao arrancar)
 function syH(t){ let a=5381,b=-2128831035; for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); a=((a<<5)+a+c)|0; b=Math.imul(b^c,16777619); } return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length.toString(36); }
 function sySync(st){ const o={}; Object.keys(st||{}).forEach(k=>{ if(SY_LOCAL.indexOf(k)<0) o[k]=st[k]; }); return o; }
 function syPlano(v){ return !!v && typeof v==="object" && !Array.isArray(v); }
@@ -9966,7 +9979,6 @@ function syAtualizaAutoTxt(){
   if(!c.pass && !syPassSessao){ e.textContent="Para sincronizar sozinha, a app precisa da palavra-passe: marca «Lembrar a palavra-passe neste dispositivo»."; return; }
   e.textContent = "Sincronização automática ligada." + (syMsg ? " Estado: "+syMsg.replace(/^[✓⚠↻]\s*/,"")+"." : "");
 }
-let syTecla=0;
 ["input","keydown","change"].forEach(ev=>document.addEventListener(ev,()=>{ syTecla=Date.now(); },true));
 function syOcupadoUI(){
   if(document.querySelector(".dlg:not([hidden]), #dlgAviso:not([hidden]), #docOverlay:not([hidden])")) return true;
@@ -10003,7 +10015,7 @@ async function syFundir(c, pass, remoto){
   if(Math.max(nL,nD)>=6 && nM < Math.max(nL,nD)*0.5) throw new Error("A junção foi recusada por segurança (ficaria com menos de metade dos orçamentos). Usa «Sincronizar agora» para escolher.");
   const hL=syH(JSON.stringify(sySync(L))), hM=syH(JSON.stringify(sySync(M))), hD=syH(JSON.stringify(sySync(d)));
   let aplicado=false;
-  if(hM!==hL){ syAplicar(M); aplicado=true; }
+  if(hM!==hL){ try{ await durPut("sync-antes",{ts:Date.now(), dia:hojeISO(), n:(S.historico||[]).length, txt:JSON.stringify(S)}); }catch(_){ } syAplicar(M); aplicado=true; }
   let sha=remoto.sha, enviado=false, ficouComo=d;
   if(hM!==hD){
     try{
@@ -10011,7 +10023,7 @@ async function syFundir(c, pass, remoto){
       sha=await syncGravar(c, await syncCifrar(txtM, pass), remoto.sha); enviado=true; ficouComo=M;
     }catch(e){ if(!/Outro dispositivo atualizou/.test(String(e&&e.message))) throw e; ficouComo=d; }
   }
-  const c2=syncCfg(); c2.ultimoSha=sha; c2.etag=enviado?"":(remoto.etag||""); c2.localHash=syH(JSON.stringify(sySync(ficouComo))); c2.ultimaSync=new Date().toISOString(); syncGuardar(c2);
+  const c2=syncCfg(); delete c2.uniao; c2.ultimoSha=sha; c2.etag=enviado?"":(remoto.etag||""); c2.localHash=syH(JSON.stringify(sySync(ficouComo))); c2.ultimaSync=new Date().toISOString(); syncGuardar(c2);
   sySalvaBase(syUnidades(ficouComo)); syDirty=(enviado? syH(JSON.stringify(sySync(S)))!==c2.localHash : true);
   return {aplicado, enviado, pendente: !enviado && hM!==hD};
 }
@@ -10023,7 +10035,8 @@ async function syCiclo(origem){
   syCicloOn=true; if(origem!=="periodico" || !syUltimoOk) syStatus("↻ A sincronizar…","busy");
   try{
     for(let tent=0; tent<3; tent++){
-      const conf=syncCfg(), r=await syRemotoCond(conf);
+      let conf=syncCfg(); if(conf.uniao && conf.etag){ conf.etag=""; syncGuardar(conf); conf=syncCfg(); }
+      const unir=!!conf.uniao, r=await syRemotoCond(conf);
       if(r===null){ syStatus("⚠ Falta o ficheiro no GitHub: usa «Sincronizar agora»","err"); return; }
       let B=syBase();
       if(!B){            // dispositivo sincronizado antes desta versão: a base é o que está no GitHub, se ainda for o da última sincronização
@@ -10033,8 +10046,8 @@ async function syCiclo(origem){
       }
       const remotoAlt = r.mudou && r.sha!==conf.ultimoSha;
       if(syDirty!==false){ const hh=syncHashLocal(); syDirty = (hh!==conf.localHash); }
-      if(!remotoAlt && !syDirty){ if(r.mudou && r.etag && r.etag!==conf.etag){ conf.etag=r.etag; syncGuardar(conf); } syEstadoOk(); return; }
-      if(!remotoAlt){
+      if(!remotoAlt && !syDirty && !unir){ if(r.mudou && r.etag && r.etag!==conf.etag){ conf.etag=r.etag; syncGuardar(conf); } syEstadoOk(); return; }
+      if(!remotoAlt && !unir){
         const snap=JSON.parse(JSON.stringify(S)), txtS=JSON.stringify(Object.assign({},snap,{form:undefined}));
         try{ const sha=await syncGravar(conf, await syncCifrar(txtS, pass), conf.ultimoSha);
           const c2=syncCfg(); c2.ultimoSha=sha; c2.etag=""; c2.localHash=syncHashLocal(snap); c2.ultimaSync=new Date().toISOString(); syncGuardar(c2); sySalvaBase(syUnidades(snap));
