@@ -483,11 +483,12 @@ table.his-cards tr.hcard.st-emp::before{content:"";position:absolute;left:0;top:
 .rn-tab{max-height:300px;overflow:auto;border:1px solid #DCE8F7;border-radius:12px}
 #rnTab th{position:sticky;top:0;background:#EEF5FD;z-index:1}#rnTab td,#rnTab th{padding:6px 10px;font-size:12.5px}
 #rnTab .mud{color:#0362C9;font-weight:800}#rnTab .ant{color:var(--soft);text-decoration:line-through;font-weight:400}#rnTab .ant::after{content:" → ";display:inline-block;text-decoration:none;margin:0 4px}
-.prodhist{margin-top:10px}.prodhist:empty{display:none}
+.cols>*{min-width:0}.prodhist{margin-top:10px;min-width:0;max-width:100%}.prodhist:empty{display:none}
 .ph-box{border:1px solid #DCE8F7;border-radius:12px;overflow:hidden;background:#F7FAFE}
 .ph-t{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;font-size:12px;font-weight:800;color:#0A3F8F;background:#EEF5FD;text-transform:uppercase;letter-spacing:.06em}
 .ph-box table{width:100%;font-size:12.5px}.ph-box th,.ph-box td{padding:6px 10px;border-bottom:1px solid #E4EDF9;text-align:left;font-family:inherit}.ph-box th{font-size:11px;color:var(--soft)}
 .ph-box td.num,.ph-box th.num{text-align:right}.ph-box tr.cur td{background:#E8F1FD;font-weight:700}
+.ph-box .btn.sm{padding:3px 9px;font-size:11.5px;white-space:nowrap}.ph-box .btn.melOn{background:#FFF4D6;border-color:#E0B84A;color:#7A5600;font-weight:800}.badge.mel{background:#FFF4D6;color:#7A5600;border:1px solid #E0B84A}
 .ph-sum{padding:8px 12px;font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}.ph-sum b{color:#0A3F8F}
 .badge.of{background:#FFF1D6;border-color:#F2C46B;color:#8A5A00}
 .step.ofr{background:#FFF1D6;border-color:#F2C46B;color:#8A5A00}
@@ -1097,7 +1098,8 @@ table.doc-t + .doc-nota{margin-top:9pt}
   .row{gap:6px}
   .row .btn{flex:1 1 46%}
   /* Painel de resultado sobe para o topo: é o que interessa no telemóvel */
-  .cols{display:flex;flex-direction:column}
+  .cols{display:flex;flex-direction:column;align-items:stretch}
+  .cols>*{max-width:100%}
   .panel{order:-1}
   /* Barra fixa com o preço, sempre à vista */
 }
@@ -2375,7 +2377,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "5.6";
+const APP_VERSAO = "5.7";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -6930,16 +6932,19 @@ function htmlHistProduto(lista, op){
     return `<tr class="${op.atualId===h.id?"cur":""}"><td>${fotoMini(fotoEnc(h),28)}${esc(h.numero||"—")}${ehEncomenda(h)&&h.encNumero?` <span class="hint">· ${esc(h.encNumero)}</span>`:""}</td><td>${esc(h.data||"")}</td><td class="num">${h.qtd}</td>
       <td class="num">${ehOferta(h)?"Oferta":eur(num(h.preco)/Math.max(1,num(h.qtd,1)))}</td><td>${esc(estadoTxt(h))}</td>
       <td class="num">${pj>0.004?`<span class="cv-ln">−${eur(pj)}</span>${pecasFalhadasDe(h)>0?` <span class="hint">(${pecasFalhadasDe(h)} peça${pecasFalhadasDe(h)!==1?"s":""})</span>`:""}`:"—"}</td>
+      <td>${h.rejeitado?`<span class="hint">—</span>`:`<button type="button" class="btn sm ${h.melhor?"melOn":"ghost"}" data-melhor="${esc(h.id)}" aria-pressed="${!!h.melhor}" title="${h.melhor?"É o melhor orçamento deste produto. Clica para retirar":"Escolher este como o melhor orçamento deste produto"}">${h.melhor?"★ Melhor":"☆ Escolher"}</button>`}</td>
 </tr>`; }).join("");
   let novo = "";
   if(op.novo && !(op.atualId && lista.some(h=>h.id===op.atualId)))
-    novo = `<tr class="cur"><td>${esc(op.novo.numero||"Este orçamento")}</td><td>agora</td><td class="num">${op.novo.qtd}</td><td class="num">${eur(num(op.novo.preco)/Math.max(1,num(op.novo.qtd,1)))}</td><td>em curso</td><td class="num">—</td></tr>`;
+    novo = `<tr class="cur"><td>${esc(op.novo.numero||"Este orçamento")}</td><td>agora</td><td class="num">${op.novo.qtd}</td><td class="num">${eur(num(op.novo.preco)/Math.max(1,num(op.novo.qtd,1)))}</td><td>em curso</td><td class="num">—</td><td><span class="hint">guarda primeiro</span></td></tr>`;
   const prod = lista.filter(h=>h.produzido && !h.rejeitado);
   const un = prod.reduce((a,h)=>a+num(h.qtd),0);
   const falhas = lista.reduce((a,h)=>a+(h.producao?num(h.producao.prejuizo):0),0);
+  const mel = lista.find(h=>h.melhor);
+  const melTxt = mel ? `<span>★ Melhor orçamento: <b>${esc(mel.numero||"—")}</b> · ${ehOferta(mel)?"oferta":eur(num(mel.preco)/Math.max(1,num(mel.qtd,1)))+"/un."}${mel.melhorEm?` <span class="hint">(escolhido em ${esc(fmtISO(mel.melhorEm))})</span>`:""}</span>` : `<span class="hint">Ainda não escolheste o melhor orçamento deste produto.</span>`;
   return `<div class="ph-box"><div class="ph-t"><span>Histórico deste produto</span><span>${lista.length} orçamento${lista.length!==1?"s":""}</span></div>
-    <div class="tscroll"><table style="min-width:520px"><thead><tr><th>Orçamento</th><th>Data</th><th class="num">Un.</th><th class="num">Preço/un.</th><th>Estado</th><th class="num">Prejuízo por falhas</th></tr></thead><tbody>${linhas}${novo}</tbody></table></div>
-    <div class="ph-sum"><span><b>${prod.length}</b> produç${prod.length!==1?"ões":"ão"} · <b>${un}</b> un. produzidas</span><span>Prejuízo total por falhas: <b>${eur(falhas)}</b></span></div></div>`;
+    <div class="tscroll"><table style="min-width:600px"><thead><tr><th>Orçamento</th><th>Data</th><th class="num">Un.</th><th class="num">Preço/un.</th><th>Estado</th><th class="num">Prejuízo por falhas</th><th>Melhor</th></tr></thead><tbody>${linhas}${novo}</tbody></table></div>
+    <div class="ph-sum"><span><b>${prod.length}</b> produç${prod.length!==1?"ões":"ão"} · <b>${un}</b> un. produzidas</span><span>Prejuízo total por falhas: <b>${eur(falhas)}</b></span>${melTxt}</div></div>`;
 }
 function ligarAnterior(id){
   const pa = S.historico.find(h=>h.id===id);
@@ -7256,6 +7261,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"5.7", t:"Histórico do produto: nova coluna «Melhor» para escolher o melhor orçamento de cada produto. A escolha fica gravada no histórico dos orçamentos (selo ★ na lista), só pode haver um por produto e pode ser retirada ou mudada a qualquer momento."},
   {v:"5.6", t:"Encargos: novo cartão «Seguro de acidentes pessoais», ao lado do seguro de acidentes de trabalho. Mesma ficha (seguradora, apólice, valor anual, datas, periodicidade, estado e histórico) e opção de o incluir, ou não, nos orçamentos como custo interno por hora produtiva. O prémio entra no Balanço anual e nos indicadores de Encargos."},
   {v:"5.5", t:"As falhas de produção do ano passam a diluir-se automaticamente nas horas de máquina dos orçamentos novos (por hora, com teto em % da produção), em vez de subirem o preço de um orçamento só. A parte já diluída em encomendas diretas («Diluir falhas de…») não se conta duas vezes. Parâmetros: «Falhas diluídas nas horas de máquina» (ligar/desligar e teto). Em Encargos há um terceiro indicador: falhas do ano, o que já foi recuperado nas encomendas pagas e o que falta."},
   {v:"5.4", t:"Novo botão «Atualizar parâmetros fiscais» (Balanço anual, parâmetros fiscais): mostra o que muda no IAS, nos escalões de IRS e na Segurança Social do ano escolhido (ou de todos os anos), pede confirmação e regista a alteração. Lê o ficheiro fiscal.json do site quando existe e, se não, usa a tabela da app. Corrigidas as taxas de IRS de 2026 (Decreto-Lei n.º 212/2026). Os valores de 2027 aparecem como «previstos» até serem publicados."},
@@ -7847,7 +7853,24 @@ $("#dlgVersoes").addEventListener("click", e=>{ if(e.target===$("#dlgVersoes")) 
 document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ if(!$("#dlgAcerca").hidden) fecharAcerca(); if(!$("#dlgEstPrev").hidden) fecharEstPrev(); if(!$("#dlgVersoes").hidden) fecharVersoes(); } });
 
 
+let pdId = "";
+function escolherMelhor(id){
+  const h=S.historico.find(x=>x.id===id); if(!h) return;
+  if(h.rejeitado){ toast("Um orçamento rejeitado não pode ser o melhor."); return; }
+  if(h.melhor){ delete h.melhor; delete h.melhorEm; toast("Melhor orçamento retirado."); }
+  else {
+    cadeiaProduto(id).forEach(x=>{ delete x.melhor; delete x.melhorEm; });
+    h.melhor=true; h.melhorEm=hojeISO();
+    toast((h.numero||"Orçamento")+" escolhido como o melhor orçamento deste produto.");
+  }
+  save();
+  if(!$("#dlgProduto").hidden && pdId && S.historico.some(x=>x.id===pdId)) $("#pdCorpo").innerHTML = htmlHistProduto(cadeiaProduto(pdId), {atualId:pdId});
+  try{ renderHis(); }catch(_){}
+  try{ render(); }catch(_){}
+}
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-melhor]"); if(b){ e.preventDefault(); escolherMelhor(b.dataset.melhor); } });
 function abrirProduto(id){
+  pdId = id;
   const lista = cadeiaProduto(id), h = S.historico.find(x=>x.id===id); if(!h) return;
   $("#pdTitulo").textContent = "Histórico do produto";
   $("#pdSub").textContent = h.desc || "";
@@ -8049,7 +8072,7 @@ function renderHis(){
           ${h.form&&h.form.cliente?`<div class="hint">${esc(h.form.cliente)}</div>`:""}
           ${(()=>{ const an=S.historico.find(x=>x.id===h.anteriorId); return an?`<div class="hint">🔁 repete ${esc(an.numero||"")}</div>`:""; })()}
           ${(()=>{ const x=_fpr.get(h.id); return x ? `<div class="hint">⚠ ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · ${x.resta>0.004?"por recuperar "+eur(x.resta):"recuperado"}${x.dil>0.004?" ("+eur(x.dil)+" já diluídos)":""}</div>` : ""; })()}</div></div>
-        <div class="hc-state">${(h.emProducao&&!h.produzido&&!h.rejeitado)?ICONE_PROD:""}${est}${ehModelacao(h)?` <span class="badge" title="Orçamento de modelação">✏️ modelação</span>`:""}${ehOferta(h)?` <span class="badge of">oferta</span>`:""}${pg}${h.producao&&num(h.producao.prejuizo)>0.004?` <span class="badge fal" title="${esc((h.producao.motivo?h.producao.motivo+" · ":"")+"Para compensar: cobrar mais "+eur(h.producao.cobrarSem)+" sem IVA")}">⚠ falhas · −${eur(h.producao.prejuizo)} · cobrar +${eur(h.producao.cobrarSem)}</span>`:""}${h.oferta
+        <div class="hc-state">${(h.emProducao&&!h.produzido&&!h.rejeitado)?ICONE_PROD:""}${est}${h.melhor?` <span class="badge mel" title="Escolhido como o melhor orçamento deste produto${h.melhorEm?" em "+esc(fmtISO(h.melhorEm)):""}">★ melhor orçamento</span>`:""}${ehModelacao(h)?` <span class="badge" title="Orçamento de modelação">✏️ modelação</span>`:""}${ehOferta(h)?` <span class="badge of">oferta</span>`:""}${pg}${h.producao&&num(h.producao.prejuizo)>0.004?` <span class="badge fal" title="${esc((h.producao.motivo?h.producao.motivo+" · ":"")+"Para compensar: cobrar mais "+eur(h.producao.cobrarSem)+" sem IVA")}">⚠ falhas · −${eur(h.producao.prejuizo)} · cobrar +${eur(h.producao.cobrarSem)}</span>`:""}${h.oferta
           ? `<div class="hint" style="margin-top:4px">${h.recuperado ? "oferta · recuperada em "+esc(h.recuperadoEm||"") : "oferta · por recuperar "+eur(num(h.custoRecuperar))}</div>` : ""}</div>
       </div>
       <div class="hc-nums">
