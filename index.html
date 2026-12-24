@@ -1568,6 +1568,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn" id="bkEnviar" type="button">⬆️ Enviar cópia para o GitHub</button>
       <button class="btn ghost" id="bkReceber" type="button">⬇️ Importar cópia do GitHub</button>
+      <button class="btn ghost" id="durRec" type="button">🛟 Recuperar cópia interna</button>
     </div>
     <label class="est-sw" style="margin:10px 0 0"><input type="checkbox" id="bkAuto" checked> <span>Enviar a cópia para o GitHub automaticamente<span class="hint" style="display:block;margin-top:2px">Uma por dia, quando houver alterações; ficam as últimas 30.</span></span></label>
     <div class="hint" id="bkEstado" style="margin-top:8px"></div>
@@ -1583,7 +1584,8 @@ table.doc-t + .doc-nota{margin-top:9pt}
       <div class="f"><label>Token do GitHub</label><input id="syToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <div class="f"><label>Palavra-passe de cifra (a mesma em todos os dispositivos)</label><input id="syPass" type="password" autocomplete="off" placeholder="mínimo 8 caracteres"></div>
     </div>
-    <label class="est-sw" style="margin:10px 0"><input type="checkbox" id="syLembrar"> Lembrar a palavra-passe neste dispositivo <span class="hint">(fica guardada sem cifra neste navegador; é preciso para a sincronização automática funcionar depois de fechar a app)</span></label>
+    <input type="checkbox" id="syLembrar" checked hidden>
+    <div class="hint" style="margin:8px 0 10px">🔒 A palavra-passe, o token e o repositório ficam sempre guardados neste dispositivo (sem cifra, só aqui; nunca vão para as cópias nem para o GitHub), por isso só os escreves uma vez em cada navegador.</div>
     <label class="est-sw" style="margin:0 0 10px"><input type="checkbox" id="syAutoOn" checked> Sincronizar automaticamente <span class="hint">(ao abrir, ao guardar, ao voltar à janela e a cada minuto; junta as alterações de todos os dispositivos)</span></label>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn" id="syAuto" type="button">Sincronizar agora</button>
@@ -2286,7 +2288,7 @@ let S;
 try{
   const raw = localStorage.getItem(KEY);
   S = raw ? Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULTS));
-}catch(e){ S = JSON.parse(JSON.stringify(DEFAULTS)); }
+}catch(e){ S = JSON.parse(JSON.stringify(DEFAULTS)); try{ const rw=localStorage.getItem(KEY); if(rw) localStorage.setItem(KEY+".corrompido", rw); }catch(_){ } }
 if(S.params && S.params.watts!==undefined && S.params.wattsImp===undefined){
   S.params.wattsImp = S.params.watts;      // o que estava lá era o regime de impressão
   S.params.wattsAquec = 900;
@@ -2377,6 +2379,7 @@ function save(){
   limparFotos();
   try{ localStorage.setItem(KEY, JSON.stringify(S)); if(!podeGravar){ podeGravar=true; avisoGravar(false); atualizarFlag(); } }
   catch(e){ podeGravar=false; avisoGravar(true); atualizarFlag(); }
+  try{ durAgendar(); }catch(_){}
 }
 // Estado da gravação e da cópia de segurança, no cabeçalho.
 function atualizarFlag(){
@@ -6973,7 +6976,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
-  {v:"5.0", t:"Página inicial: «Atualizações» fica debaixo de «Parâmetros» e «Atualizar app» debaixo de «Atualizar dados». Cópias de segurança no GitHub: botões «Enviar cópia para o GitHub» e «Importar cópia do GitHub» (cópias cifradas no repositório privado, pasta backups, com escolha da data) e envio automático diário quando há alterações (ficam as últimas 30); mantém-se o botão para fazer a cópia de segurança (.json) no dispositivo. A pertença à Ordem dos Engenheiros (e o número) passa a constar apenas do relatório geral (Dossier técnico, para fiscalização) e dos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), já não dos orçamentos, fichas, cartões e outros documentos. Botões «Atualizar» (cabeçalho e página inicial; «Atualizar app» ao lado de «Atualizações»): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
+  {v:"5.0", t:"O token, o repositório e a palavra-passe de cifra ficam sempre guardados (já não há «Lembrar»: nunca são esvaziados por um campo em branco) e têm uma segunda cópia interna no navegador, que os recupera sozinha se o armazenamento normal for apagado; os dados também têm cópia interna automática (a mais recente e a de cada um dos últimos 7 dias) com o botão «Recuperar cópia interna», e um ficheiro de dados ilegível já não é perdido. Página inicial: «Atualizações» fica debaixo de «Parâmetros» e «Atualizar app» debaixo de «Atualizar dados». Cópias de segurança no GitHub: botões «Enviar cópia para o GitHub» e «Importar cópia do GitHub» (cópias cifradas no repositório privado, pasta backups, com escolha da data) e envio automático diário quando há alterações (ficam as últimas 30); mantém-se o botão para fazer a cópia de segurança (.json) no dispositivo. A pertença à Ordem dos Engenheiros (e o número) passa a constar apenas do relatório geral (Dossier técnico, para fiscalização) e dos documentos técnicos (ficha técnica, ficha de segurança e avaliação de riscos, materiais, lotes, produção, verificação, reclamações, enquadramento legal), já não dos orçamentos, fichas, cartões e outros documentos. Botões «Atualizar» (cabeçalho e página inicial; «Atualizar app» ao lado de «Atualizações»): «Atualizar dados» sincroniza com os outros dispositivos e «Atualizar app» procura e instala a versão nova no telemóvel ou navegador. O repositório e o token do GitHub ficam guardados neste dispositivo e ocultos (botão «Alterar ligação» para os ver). O token do GitHub fica sempre guardado neste dispositivo: um só token serve a publicação do site e a sincronização (colado num, passa ao outro se estiver vazio), pede-se pelo menos uma vez, aparece a indicação «Token guardado» e «Esquecer» passa a pedir confirmação. A app pede ao navegador armazenamento permanente para o token não ser apagado."},
   {v:"4.9", t:"Sempre atualizada: com a sincronização configurada, a app envia e recebe sozinha (ao abrir, ao guardar, ao voltar à janela e a cada minuto) e junta as alterações feitas em dispositivos diferentes, registo a registo (histórico, estados das encomendas, materiais, clientes, balanço…), sem ter de carregar em «Sincronizar agora». O site atualiza-se sozinho para a versão nova. Indicador no cabeçalho. Subcontratações: espaço próprio no Balanço (e nos Processos de fabrico, por encomenda) para lançar despesas de serviços feitos por terceiros: fornecedor, serviço, encomenda ligada, valor, IVA, fatura e estado de pagamento. Entram nos custos do Balanço, nas despesas justificadas do regime simplificado e são diluídas no preço dos orçamentos (custos gerais, com teto por orçamento)."},
   {v:"4.8", t:"Cartão de identificação: acrescentada a descrição do lote da peça (por exemplo «Porta-chaves duplo R, versão preta»). Vem preenchida com a descrição da encomenda, podes editá-la ou apagá-la, fica guardada no próprio lote e sai impressa em cada cartão desse lote."},
   {v:"4.7", t:"Cartão de identificação: escolhe se imprimes por lote (um cartão para o lote, com o n.º de lote e a quantidade total, ou a gama de números de série) ou por unidade (um cartão para cada peça, «Unidade 1 de 10», com o número de série próprio quando há). A escolha fica guardada no cartão do produto."},
@@ -7270,8 +7273,9 @@ const btnHO=$("#btnHistOnline"); if(btnHO) btnHO.onclick = ()=>{ trocarTab("est"
 // ---- Publicar no GitHub: envia estado.json e historico.json para o repositório do site (público) ----
 // Token e repositório ficam numa chave à parte do localStorage: nunca entram nas cópias de segurança.
 function pubKey(){ return "orcamentador3d.pub"; }
-function puCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem(pubKey())||"{}") || {}; }catch(_){ c={}; } if(!c.repo) c.repo=repoDeUrl()||GH_PADRAO.repo; if(c.pasta===undefined) c.pasta=GH_PADRAO.pasta; return c; }
-function puGuardar(c){ try{ localStorage.setItem(pubKey(), JSON.stringify(c)); return true; }catch(_){ return false; } }
+let puMem=null;
+function puCfg(){ let c=null; try{ c=JSON.parse(localStorage.getItem(pubKey())||"null"); }catch(_){ } c = c || (puMem ? JSON.parse(JSON.stringify(puMem)) : {}); if(!c.repo) c.repo=repoDeUrl()||GH_PADRAO.repo; if(c.pasta===undefined) c.pasta=GH_PADRAO.pasta; return c; }
+function puGuardar(c){ puMem=JSON.parse(JSON.stringify(c)); try{ durPut("pub", puMem); }catch(_){ } try{ localStorage.setItem(pubKey(), JSON.stringify(c)); return true; }catch(_){ armazErro(); return false; } }
 function repoDeUrl(){
   const m=urlPaginas(pub().url).match(/^https?:\/\/([\w-]+)\.github\.io(?:\/([\w.-]+))?/i);
   return m ? m[1]+"/"+(m[2] || m[1]+".github.io") : "";
@@ -7298,7 +7302,7 @@ function puTokenGuardar(){
 }
 function puLer(){
   const c=puCfg();
-  c.repo=String($("#puRepo").value||"").trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,"");
+  const rp=String($("#puRepo").value||"").trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,""); if(rp) c.repo=rp;
   const tk=String($("#puToken").value||"").trim(); if(tk) c.token=tk;
   c.pasta=puPasta($("#puPasta").value); setTimeout(()=>{ try{ ligacaoUI(); }catch(_){ } },0);
   puGuardar(c); return c;
@@ -7455,7 +7459,8 @@ async function puAutoCorrer(){
   $("#puAppBtn").onclick=()=>$("#puAppFile").click(); $("#puAppFile").addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; if(f) puPublicarApp(f); });
   $("#puTudo").onclick=()=>puExecutar("tudo"); $("#puEstadoBtn").onclick=()=>puExecutar("estado"); $("#puHistBtn").onclick=()=>puExecutar("hist");
   $("#puEsquecer").onclick=async ()=>{ if(!(await confirmar("Esquecer o token?", "O token deixa de estar guardado neste dispositivo e tens de o colar outra vez para publicar. Só faz isto se quiseres mudar de token.", "Esquecer token"))) return;
-    const c=puCfg(); delete c.token; puGuardar(c); $("#puToken").value=""; $("#puToken").placeholder="github_pat_…"; tokenEstadoUI(); ligacaoUI(); toast("Token esquecido neste dispositivo."); };
+    const c=puCfg(), tk0=c.token; try{ const k0=syncCfg(); if(tk0 && k0.token===tk0){ delete k0.token; syncGuardar(k0); $("#syToken").placeholder="github_pat_…"; } }catch(_){ }
+    delete c.token; puGuardar(c); $("#puToken").value=""; $("#puToken").placeholder="github_pat_…"; tokenEstadoUI(); ligacaoUI(); toast("Token esquecido neste dispositivo."); };
   puRender();
 })();
 // ---- Portes: atualizar preços a partir do ficheiro portes.json (publicado com o site ou carregado à mão) ----
@@ -9530,8 +9535,10 @@ $("#fileImport").onchange = e=>{
 // ---- Sincronizar entre dispositivos: cópia cifrada num repositório PRIVADO do GitHub ----
 // O token e a palavra-passe ficam numa chave à parte do localStorage: nunca entram nas cópias de segurança.
 const SYNC_KEY = "orcamentador3d.sync", SYNC_ITER = 310000, SYNC_CAMINHO = "scm-orca-sync.enc";
-function syncCfg(){ try{ return JSON.parse(localStorage.getItem(SYNC_KEY)||"{}") || {}; }catch(_){ return {}; } }
-function syncGuardar(c){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(c)); return true; }catch(_){ return false; } }
+let syMem=null, armazAvisado=false;
+function armazErro(){ if(armazAvisado) return; armazAvisado=true; try{ toast("⚠ O navegador não deixou guardar a ligação ao GitHub (armazenamento cheio ou bloqueado). Fica guardada numa cópia interna; liberta espaço se puderes."); }catch(_){ } }
+function syncCfg(){ let c=null; try{ c=JSON.parse(localStorage.getItem(SYNC_KEY)||"null"); }catch(_){ } return c || (syMem ? JSON.parse(JSON.stringify(syMem)) : {}); }
+function syncGuardar(c){ syMem=JSON.parse(JSON.stringify(c)); try{ durPut("sync", syMem); }catch(_){ } try{ localStorage.setItem(SYNC_KEY, JSON.stringify(c)); return true; }catch(_){ armazErro(); return false; } }
 function syncNomeDisp(){ return syncCfg().disp || (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Telemóvel" : "Computador"); }
 function u8b64(u){ let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
 function b64u8(t){ const s=atob(t), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
@@ -9584,13 +9591,14 @@ function syncMsgErro(e){
 }
 function syncLer(){
   const c=syncCfg(), repo=String($("#syRepo").value||"").trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,"");
-  const tok=String($("#syToken").value||"").trim(), pass=String($("#syPass").value||"");
-  Object.assign(c,{repo, token:tok||c.token||"", disp:String($("#syDisp").value||"").trim().slice(0,30), lembrar:$("#syLembrar").checked});
-  if(c.lembrar) c.pass=pass; else delete c.pass;
+  const tok=String($("#syToken").value||"").trim(), campoPass=String($("#syPass").value||""), pass=campoPass||c.pass||syPassSessao||"";
+  // nada do que já está guardado é esvaziado por um campo em branco: o repositório, o token e a palavra-passe ficam sempre
+  Object.assign(c,{repo:repo||c.repo||(S.publico&&S.publico.repoSync)||"", token:tok||c.token||"", disp:String($("#syDisp").value||"").trim().slice(0,30), lembrar:true});
+  if(pass) c.pass=pass;
   c.auto = $("#syAutoOn").checked;
   if(pass && pass.length>=8) syPassSessao=pass;
   syncGuardar(c); try{ ligacaoUI(); }catch(_){ }
-  if(repo && pub().repoSync!==repo){ pub().repoSync=repo; save(); }   // cópia do endereço (não secreto) dentro dos dados
+  if(c.repo && pub().repoSync!==c.repo){ pub().repoSync=c.repo; save(); }   // cópia do endereço (não secreto) dentro dos dados
   return {c, pass};
 }
 function syncValidar(c, pass){
@@ -9705,7 +9713,7 @@ async function syncExecutar(modo){
 }
 (function(){
   const c=syncCfg();
-  $("#syRepo").value=c.repo||(S.publico&&S.publico.repoSync)||""; $("#syDisp").value=c.disp||""; $("#syLembrar").checked=!!c.lembrar; if(c.lembrar&&c.pass) $("#syPass").value=c.pass;
+  $("#syRepo").value=c.repo||(S.publico&&S.publico.repoSync)||""; $("#syDisp").value=c.disp||""; $("#syLembrar").checked=true; if(c.pass) $("#syPass").value=c.pass;
   $("#syToken").placeholder = c.token ? "•••••• (guardado neste dispositivo)" : "github_pat_…";
   $("#syAutoOn").checked = c.auto!==false;
   ["syRepo","syDisp","syLembrar","syAutoOn"].forEach(id=> $("#"+id).addEventListener("change", ()=>{ syncLer(); if(id==="syAutoOn"){ syAtualizaAutoTxt(); if($("#syAutoOn").checked) syAgendar(500); } }));
@@ -9714,8 +9722,9 @@ async function syncExecutar(modo){
   $("#syTestar").onclick=()=>syncExecutar("testar"); $("#syAuto").onclick=()=>syncExecutar("auto");
   $("#syEnviar").onclick=()=>syncExecutar("enviar"); $("#syReceber").onclick=()=>syncExecutar("receber");
   $("#syEsquecer").onclick=async ()=>{ if(!(await confirmar("Esquecer o token e a palavra-passe?", "Deixam de estar guardados neste dispositivo e a sincronização automática pára até os colares outra vez. Só faz isto se quiseres mudar de token.", "Esquecer"))) return;
-    const c=syncCfg(); delete c.token; delete c.pass; delete c.ultimoSha; delete c.localHash; delete c.ultimaSync; syncGuardar(c);
-    $("#syToken").value=""; $("#syPass").value=""; $("#syLembrar").checked=false; $("#syToken").placeholder="github_pat_…"; syncEstado(); tokenEstadoUI(); ligacaoUI(); toast("Token e palavra-passe esquecidos neste dispositivo."); };
+    const c=syncCfg(), tk0=c.token; try{ const p0=puCfg(); if(tk0 && p0.token===tk0){ delete p0.token; puGuardar(p0); $("#puToken").placeholder="github_pat_…"; } }catch(_){ }   // o mesmo token deixa de estar guardado nos dois sítios
+    delete c.token; delete c.pass; delete c.ultimoSha; delete c.localHash; delete c.ultimaSync; syncGuardar(c);
+    $("#syToken").value=""; $("#syPass").value=""; syPassSessao=""; $("#syToken").placeholder="github_pat_…"; syncEstado(); tokenEstadoUI(); ligacaoUI(); toast("Token e palavra-passe esquecidos neste dispositivo."); };
   syncEstado();
 })();
 // ---- Token do GitHub: fica sempre guardado neste dispositivo (fora dos dados, das cópias de segurança e da sincronização). ----
@@ -9798,6 +9807,85 @@ $("#btnAtualizar").addEventListener("click", atualizarTudo);
 $("#iniAtDados").addEventListener("click", atualizarDados);
 $("#iniAtApp").addEventListener("click", atualizarApp);
 ligacaoUI();
+// ---- Cópia interna duradoura (v5.0): a ligação ao GitHub e os dados têm uma segunda cópia no navegador (IndexedDB). ----
+// Se o armazenamento normal for apagado, ficar cheio ou o ficheiro dos dados ficar ilegível, a app recupera sozinha a ligação (token, repositório, palavra-passe) e os dados.
+const DUR_DB="scm-orca-dur", DUR_ST="kv";
+let durDbP=null, durTimer=null;
+function durAbrir(){
+  if(durDbP) return durDbP;
+  durDbP=new Promise(res=>{ try{ const q=indexedDB.open(DUR_DB,1); q.onupgradeneeded=()=>{ try{ q.result.createObjectStore(DUR_ST); }catch(_){ } }; q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); q.onblocked=()=>res(null); }catch(_){ res(null); } });
+  return durDbP;
+}
+function durOp(modo, f){ return durAbrir().then(db=>new Promise(res=>{ if(!db) return res(null); try{ const t=db.transaction(DUR_ST,modo), r=f(t.objectStore(DUR_ST)); t.oncomplete=()=>res(r&&"result" in r ? r.result : true); t.onerror=t.onabort=()=>res(null); }catch(_){ res(null); } })); }
+const durPut = (k,v)=>durOp("readwrite", s=>s.put(v,k));
+const durGet = k=>durOp("readonly", s=>s.get(k));
+const durDel = k=>durOp("readwrite", s=>s.delete(k));
+const durChaves = ()=>durOp("readonly", s=>s.getAllKeys()).then(r=>Array.isArray(r)?r:[]);
+function temDadosS(s){ return !!(s && ((s.historico||[]).length || (s.clientes||[]).length || ((s.fin||{}).custos||[]).length || (s.fornecedores||[]).length || (s.emitente&&s.emitente.nif))); }
+function durAgendar(ms){ clearTimeout(durTimer); durTimer=setTimeout(durEspelhar, ms===undefined?2000:ms); }
+async function durEspelhar(){
+  if(!temDadosS(S)) return;                         // nunca substitui uma cópia boa por uma app vazia
+  const hoje=hojeISO(), ant=await durGet("estado");
+  if(ant && ant.dia && ant.dia!==hoje && ant.n>0) await durPut("snap-"+ant.dia, ant);      // último estado do dia anterior
+  await durPut("estado",{ts:Date.now(), dia:hoje, n:(S.historico||[]).length, txt:JSON.stringify(S)});
+  const ks=(await durChaves()).filter(k=>/^snap-/.test(k)).sort().reverse(); for(const k of ks.slice(7)) await durDel(k);
+}
+function syncPintarUI(){
+  const c=syncCfg(), p=puCfg();
+  try{ $("#syRepo").value=c.repo||(S.publico&&S.publico.repoSync)||""; $("#syDisp").value=c.disp||""; if(c.pass) $("#syPass").value=c.pass; $("#syAutoOn").checked=c.auto!==false;
+    $("#syToken").placeholder = c.token ? "•••••• (guardado neste dispositivo)" : "github_pat_…"; $("#puToken").placeholder = p.token ? "•••••• (guardado neste dispositivo)" : "github_pat_…";
+    $("#puRepo").value=p.repo||repoDeUrl(); $("#puPasta").value=p.pasta||""; }catch(_){ }
+  try{ tokenEstadoUI(); ligacaoUI(); syncEstado(); bkEstadoUI(); syAtualizaAutoTxt(); }catch(_){ }
+}
+let durRestaurou="";
+async function durIniciar(){
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(_){ }
+  const db=await durAbrir(); if(!db) return;
+  let ligRest=false;
+  for(const [k,nome] of [[SYNC_KEY,"sync"],[pubKey(),"pub"]]){
+    let ls=null; try{ ls=JSON.parse(localStorage.getItem(k)||"null"); }catch(_){ }
+    const id=await durGet(nome);
+    if((!ls || !ls.token) && id && id.token){
+      const m=Object.assign({}, id, ls||{}); if(!m.token) m.token=id.token; if(!m.pass && id.pass) m.pass=id.pass; if(!m.repo && id.repo) m.repo=id.repo;
+      try{ localStorage.setItem(k, JSON.stringify(m)); }catch(_){ }
+      if(nome==="sync") syMem=m; else puMem=m; ligRest=true;
+    } else if(ls && (ls.token || ls.pass || ls.repo) && JSON.stringify(ls)!==JSON.stringify(id)){ await durPut(nome, ls); }
+  }
+  if(ligRest){ syncPintarUI(); try{ toast("Recuperei a ligação ao GitHub (token, repositório e palavra-passe) guardada neste navegador."); }catch(_){ } }
+  const e=await durGet("estado");
+  if(e && e.n>0 && e.txt && !temDadosS(S)){
+    try{
+      const d=JSON.parse(e.txt); syAplicar(d); durRestaurou=e.dia||"";
+      aviso("Dados recuperados", `Os dados deste navegador não estavam disponíveis, por isso recuperei a cópia interna mais recente: <b>${e.n}</b> orçamento${e.n!==1?"s":""} (de ${esc(fmtISO(e.dia||hojeISO()))}). Confirma que está tudo e, se tiveres a sincronização ligada, carrega em «Atualizar dados».`);
+    }catch(_){ }
+  }
+  durAgendar(1500);
+}
+async function durRecuperarUI(){
+  const ks=(await durChaves()).filter(k=>k==="estado"||/^snap-/.test(k)); const L=[];
+  for(const k of ks){ const v=await durGet(k); if(v && v.txt && v.n>0) L.push({k, dia:v.dia||"", ts:v.ts||0, n:v.n}); }
+  L.sort((a,b)=>b.ts-a.ts);
+  if(!L.length){ aviso("Cópia interna","Ainda não há nenhuma cópia interna com orçamentos neste navegador. É criada automaticamente ao guardares dados."); return; }
+  const opts=L.map((x,i)=>`<option value="${esc(x.k)}">${i===0?"Mais recente":esc(fmtISO(x.dia))} — ${x.n} orçamento${x.n!==1?"s":""}${x.ts?" ("+new Date(x.ts).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+")":""}</option>`).join("");
+  const k=await new Promise(res=>{ aviso("Recuperar cópia interna", `Esta cópia é guardada automaticamente no navegador (a mais recente e a do fim de cada um dos últimos dias).<br><select id="durSel" style="margin-top:8px;width:100%">${opts}</select><br><br>Recuperar <b>substitui</b> os dados deste dispositivo. Antes disso, é descarregada uma cópia dos dados atuais.`, "Recuperar", true, ()=>res(document.getElementById("durSel").value)); $("#avCancel").onclick=()=>{ fecharAviso(); res(null); }; });
+  if(!k) return;
+  const v=await durGet(k); let d; try{ d=JSON.parse(v.txt); }catch(_){ aviso("Cópia interna","Esta cópia não pôde ser lida."); return; }
+  if((S.historico||[]).length) descarregar("scm-orca-backup-antes-de-recuperar.json","application/json",JSON.stringify(S,null,2));
+  syAplicar(d);
+  const extra=await syForcarEnvio();
+  aviso("Dados recuperados", `<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""} neste dispositivo.`+extra);
+}
+async function syForcarEnvio(passDada){
+  const c3=syncCfg(), pass=passDada||c3.pass||syPassSessao;
+  if(!(c3.ultimaSync && c3.token && pass && pass.length>=8)) return "";
+  try{
+    const remoto=await syncRemoto(c3), snap=JSON.parse(JSON.stringify(S)), txtS=JSON.stringify(Object.assign({},snap,{form:undefined}));
+    const sha=await syncGravar(c3, await syncCifrar(txtS, pass), remoto&&remoto.sha);
+    const c4=syncCfg(); c4.ultimoSha=sha; c4.etag=""; c4.localHash=syncHashLocal(snap); c4.ultimaSync=new Date().toISOString(); syncGuardar(c4); sySalvaBase(syUnidades(snap)); syEstadoOk(); syncEstado();
+    return "<br><br>A sincronização foi atualizada: os outros dispositivos passam a ter estes dados.";
+  }catch(_){ return "<br><br>⚠ Não consegui atualizar a sincronização agora. Carrega em «Atualizar dados» para decidir o que fazer."; }
+}
+setTimeout(durIniciar, 50);
 // ---- Sincronização automática (v4.9): mantém todos os dispositivos iguais. ----
 // Funciona registo a registo (três vias): para cada registo compara-se «o que havia na última sincronização» (só uma impressão digital por registo),
 // o que há aqui e o que há no GitHub. Só mudou aqui: fica o daqui. Só mudou lá: vem o de lá. Mudou nos dois: fica o deste dispositivo.
@@ -10035,7 +10123,7 @@ async function bkEnviarGh(c, pass){
 async function bkEnviarManual(){
   if(syncOcupado || bkOcupado) return;
   const {c, pass}=syncLer();
-  try{ syncValidar(c, pass); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))+"<br><br>Preenche o repositório, o token e a palavra-passe na secção «Sincronizar entre dispositivos» (uma só vez)."); return; }
+  try{ syncValidar(c, pass); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))+"<br><br>Preenche só o que falta em Parâmetros → «Sincronizar entre dispositivos». Depois disso fica guardado neste dispositivo e não pergunto mais."); return; }
   syncBotoes(false); bkBotoes(false);
   try{
     const r=await bkEnviarGh(c, pass);
@@ -10046,7 +10134,7 @@ async function bkEnviarManual(){
 async function bkReceberManual(){
   if(syncOcupado || bkOcupado) return;
   const {c, pass}=syncLer();
-  try{ syncValidar(c, pass); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))+"<br><br>Preenche o repositório, o token e a palavra-passe na secção «Sincronizar entre dispositivos» (uma só vez)."); return; }
+  try{ syncValidar(c, pass); }catch(e){ aviso("Falta preencher", esc(syncMsgErro(e))+"<br><br>Preenche só o que falta em Parâmetros → «Sincronizar entre dispositivos». Depois disso fica guardado neste dispositivo e não pergunto mais."); return; }
   syncBotoes(false); bkBotoes(false);
   try{
     await bkPrivado(c);
@@ -10070,16 +10158,7 @@ async function bkReceberManual(){
     if(ok!=="ok") return;
     if(aqui) descarregar("scm-orca-backup-antes-de-importar.json","application/json",JSON.stringify(S,null,2));
     aplicarDadosImportados(d);
-    let extra="";
-    const c3=syncCfg();
-    if(c3.ultimaSync && c3.token){       // com a sincronização ligada, a cópia importada passa a valer também nos outros dispositivos
-      try{
-        const remoto=await syncRemoto(c3), snap=JSON.parse(JSON.stringify(S)), txtS=JSON.stringify(Object.assign({},snap,{form:undefined}));
-        const sha=await syncGravar(c3, await syncCifrar(txtS, pass), remoto&&remoto.sha);
-        const c4=syncCfg(); c4.ultimoSha=sha; c4.etag=""; c4.localHash=syncHashLocal(snap); c4.ultimaSync=new Date().toISOString(); syncGuardar(c4); sySalvaBase(syUnidades(snap)); syEstadoOk(); syncEstado();
-        extra="<br><br>A sincronização foi atualizada: os outros dispositivos passam a ter estes dados.";
-      }catch(_){ extra="<br><br>⚠ Não consegui atualizar a sincronização agora. Carrega em «Sincronizar agora» para decidir o que fazer."; }
-    }
+    const extra=await syForcarEnvio(pass);
     aviso("Cópia importada", `<b>${(S.historico||[]).length}</b> orçamento${(S.historico||[]).length!==1?"s":""} neste dispositivo.`+extra);
   }catch(e){ aviso("Importação não concluída", esc(syncMsgErro(e))); }
   finally{ syncBotoes(true); bkBotoes(true); }
@@ -10107,8 +10186,10 @@ async function bkAutoCiclo(){
   setInterval(()=>{ if(!document.hidden) bkAutoCiclo(); }, 600000);
   setTimeout(()=>{ bkEstadoUI(); bkAutoCiclo(); }, 7000);
 })();
+$("#durRec").onclick=durRecuperarUI;
 $("#btnWipe").onclick = async ()=>{
-  if(!(await confirmar("Apagar tudo?", "Apagar materiais, parâmetros e histórico. <b>Não há como voltar atrás.</b>", "Apagar tudo"))) return;
+  if(!(await confirmar("Apagar tudo?", "Apagar materiais, parâmetros e histórico. <b>Não há como voltar atrás.</b> (A ligação ao GitHub — token, repositório e palavra-passe — não é apagada.)", "Apagar tudo"))) return;
+  try{ clearTimeout(durTimer); await durDel("estado"); for(const k of (await durChaves()).filter(k=>/^snap-/.test(k))) await durDel(k); }catch(_){ }
   S = JSON.parse(JSON.stringify(DEFAULTS));
   save(); fillMatSelect(); fillForm(); pintarLogo();
 $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
