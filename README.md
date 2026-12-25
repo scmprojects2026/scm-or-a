@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 5.8** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.8-380feced`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 5.9** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-5.9-a56e41a3`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,7 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **5.9** — Encargos só contam a partir do início de atividade (1/1/2027): seguros e Segurança Social não contam antes; isenção inicial da SS de 1/1/2027 a 1/1/2028.
 - **5.8** — Histórico dos orçamentos: cada orçamento mostra também o preço por unidade (sem envio e sem IVA).
 - **5.7** — Histórico do produto: coluna «Melhor» para escolher o melhor orçamento de cada produto; fica gravado no histórico dos orçamentos (selo ★). Corrigido o alargamento horizontal do separador Orçamento no telemóvel.
 - **5.6** — Encargos: novo cartão «Seguro de acidentes pessoais» (apólice, histórico, inclusão opcional nos orçamentos e no Balanço).

@@ -2378,7 +2378,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "5.8";
+const APP_VERSAO = "5.9";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -4077,19 +4077,19 @@ function finDados(ano){
   // ---- Segurança Social (estimativa) ----
   const Sx={ias, lim4:4*ias, relev:(num(C.ssPctServ)/100*brutoS+num(C.ssPctBens)/100*brutoV)/12};
   Sx.salMes = num(C.salMes);
-  const mIni=iy*12+(im-1); let mi=0; const isenN=Math.max(0,Math.round(num(C.ssIsencaoMeses,12))); for(let m=0;m<12;m++){ const k=ano*12+m; if(k>=mIni && k<mIni+isenN) mi++; } Sx.mesesIsentos=mi;
+  const mIni=iy*12+(im-1); let mi=0; const isenN=Math.max(0,Math.round(num(C.ssIsencaoMeses,12))); for(let m=0;m<12;m++){ const k=ano*12+m; if(k>=mIni && k<mIni+isenN) mi++; } Sx.mesesIsentos=mi; let ma=0; for(let m=0;m<12;m++){ if(ano*12+m>=mIni) ma++; } Sx.mesesAtivos=ma;
   let modo=C.ssModo, aviso="";
   if(modo==="acum" && !C.entidadeDif){ modo="geral"; aviso="Acumulação não aplicável: a atividade independente é para a mesma entidade (ou grupo) do emprego, por isso foi calculada como regime geral."; }
   if(modo==="acum" && !(Sx.salMes>=ias)){ modo="geral"; aviso="Acumulação não aplicável: a remuneração mensal do emprego é inferior ao IAS, por isso foi calculada como regime geral."; }
   Sx.modo=modo; Sx.aviso=aviso; Sx.base=0; Sx.ss=0;
-  if(modo==="manual"){ Sx.ss=Math.max(0,num(C.ssManual)); }
+  if(modo==="manual"){ Sx.ss=Math.max(0,num(C.ssManual))*ma/12; }
   else if(modo==="isento"){ Sx.ss=0; }
   else {
     if(modo==="acum"){ Sx.base=Math.max(0,Sx.relev-Sx.lim4); Sx.limFat = Sx.relev>0 ? R.rec*Sx.lim4/Sx.relev : null; }
     else { Sx.base = R.rec>0 ? Math.min(12*ias, Math.max(C.regime==="org"?1.5*ias:0, Sx.relev)) : 0; }
     Sx.ss = ssPerMes(C, modo, Sx.relev, R.rec>0, ias)*12;      // mesma regra do apuramento mensal da área Encargos
     Sx.ssSemIsencao=Sx.ss;
-    if(mi>0) Sx.ss = Sx.ss*(12-mi)/12;                 // isenção dos primeiros 12 meses de atividade
+    if(ma<12 || mi>0) Sx.ss = Sx.ss*Math.max(0,ma-mi)/12;     // só os meses depois do início de atividade e fora da isenção inicial
   }
   R.I=I; R.SS=Sx;
   R.liquido = R.lucroOp - R.enc - I.irs - Sx.ss;
@@ -6053,7 +6053,7 @@ const SEG_W = {k:"seguro", log:"apolices", pre:"es", P:"", titulo:"Seguro de aci
 const SEG_P = {k:"pessoal", log:"apolicesP", pre:"ep", P:"P", titulo:"Seguro de acidentes pessoais", nome:"Seguro de acidentes pessoais"};
 const ENC_PER = {anual:["Anual",1], semestral:["Semestral",2], trimestral:["Trimestral",4], mensal:["Mensal",12]};
 const ENC_EST = {ativo:"Ativo", por_contratar:"Por contratar", suspenso:"Suspenso", cancelado:"Cancelado"};
-const ENC_SIT = {isenc_ini:"Isenção inicial", acum_abaixo:"Isenção por acumulação (abaixo de 4 × IAS)", ativa:"A contribuir", isento:"Isento (definido por ti)", manual:"Valor manual", sem_rend:"Sem rendimentos"};
+const ENC_SIT = {antes:"Antes do início de atividade", isenc_ini:"Isenção inicial", acum_abaixo:"Isenção por acumulação (abaixo de 4 × IAS)", ativa:"A contribuir", isento:"Isento (definido por ti)", manual:"Valor manual", sem_rend:"Sem rendimentos"};
 let encAno = new Date().getFullYear(), encMes = 0;
 function encLer(){
   const E=S.encargos||{};
@@ -6076,9 +6076,12 @@ function seguroTaxas(sg){
   sg=sg||encLer().seguro;
   const va=Math.max(0,num(sg.valorAnual)), horas=Math.max(1, num(sg.horasPrev)>0 ? num(sg.horasPrev) : num(S.params&&S.params.horasAno,1000));
   const enc=Math.max(0,Math.round(num(sg.encPrev)));
-  const ativo = sg.estado==="ativo" && !!sg.incluir && va>0;
+  const pedido = sg.estado==="ativo" && !!sg.incluir && va>0;
+  let ini="0000-01-01"; try{ ini=finLer().inicio; }catch(_){}
+  const comecou = hojeISO()>=ini;      // os encargos só contam a partir do início de atividade
+  const ativo = pedido && comecou, espera = pedido && !comecou;
   const porHora = va/horas, porEnc = enc>0 ? va/enc : 0;
-  return {ativo, va, horas, enc, porHora, porEnc, hora:(ativo&&sg.metodo==="hora")?porHora:0, porEncomenda:(ativo&&sg.metodo==="encomenda")?porEnc:0};
+  return {ativo, espera, inicio:ini, va, horas, enc, porHora, porEnc, hora:(ativo&&sg.metodo==="hora")?porHora:0, porEncomenda:(ativo&&sg.metodo==="encomenda")?porEnc:0};
 }
 // Custos que a app não regista (Balanço anual · «Custos que a app não regista»: software, outros custos operacionais e subcontratações do ano)
 // diluídos pelas horas produtivas do ano. Cada orçamento só leva a parte das suas horas de máquina, com um teto em % da produção,
@@ -6137,7 +6140,8 @@ function seguroPremioAno(ano,tipo){
     const va=num(a.valorAnual), i=encData(a.inicio); if(!(va>0)||isNaN(i)) return;
     const d=new Date(i); let f=encData(a.renovacao); if(isNaN(f)) f=Date.UTC(d.getUTCFullYear()+1,d.getUTCMonth(),d.getUTCDate());
     if(!(f>i)) return;
-    const dur=(f-i)/DIA, y0=Date.UTC(ano,0,1), y1=Date.UTC(ano+1,0,1), ov=Math.max(0,Math.min(f,y1)-Math.max(i,y0))/DIA;
+    const ini=encData(finLer().inicio);
+    const dur=(f-i)/DIA, y0=Date.UTC(ano,0,1), y1=Date.UTC(ano+1,0,1), ov=Math.max(0,Math.min(f,y1)-Math.max(i,y0,isNaN(ini)?0:ini))/DIA;
     tot += va*ov/((dur>=360&&dur<=370)?dur:365.25);
   });
   return Math.round(tot*100)/100;
@@ -6163,17 +6167,17 @@ function encMeses(ano, extra){
   });
   if(extra && extra.mes>=0 && extra.mes<12){ M[extra.mes].vendas+=num(extra.vendas); M[extra.mes].serv+=num(extra.serv); }
   E.ssPag.forEach(p=>{ if(String(p.ref||"").slice(0,4)===y){ const i=+String(p.ref).slice(5,7)-1; if(i>=0&&i<12) M[i].pago+=num(p.valor); } });
-  let vY=0,sY=0,nEx=0,cumAnt=0,cvAnt=0,csAnt=0;
+  let vY=0,sY=0,nEx=0,nAt=0,cumAnt=0,cvAnt=0,csAnt=0;
   M.forEach((o,i)=>{
     vY+=o.vendas; sY+=o.serv;
-    const k=ano*12+i, ex=(k>=mIni && k<mIni+isenN); if(ex) nEx++;
-    const relV=pB*vY, relS=pS*sY, rel=relV+relS, med=rel/(i+1), naoEx=(i+1)-nEx;
+    const k=ano*12+i, ex=(k>=mIni && k<mIni+isenN), antes=(k<mIni); if(ex) nEx++; if(!antes) nAt++;
+    const relV=pB*vY, relS=pS*sY, rel=relV+relS, med=rel/(i+1), naoEx=Math.max(0,nAt-nEx);
     let cum;
-    if(modo==="isento") cum=0; else if(modo==="manual") cum=Math.max(0,num(C.ssManual))*(i+1)/12;
+    if(antes || modo==="isento") cum=0; else if(modo==="manual") cum=Math.max(0,num(C.ssManual))*nAt/12;
     else cum=ssPerMes(C,modo,med,(vY+sY)>0,ias)*naoEx;
     const cv=rel>0?cum*relV/rel:0, cs=rel>0?cum*relS/rel:0;
     let est;
-    if(modo==="isento") est="isento"; else if(modo==="manual") est="manual";
+    if(antes) est="antes"; else if(modo==="isento") est="isento"; else if(modo==="manual") est="manual";
     else if(ex) est="isenc_ini"; else if(modo==="acum" && med<=4*ias) est="acum_abaixo"; else if(!((vY+sY)>0)) est="sem_rend"; else est="ativa";
     Object.assign(o,{rec:o.vendas+o.serv, relV:pB*o.vendas, relS:pS*o.serv, cum, cumV:cv, cumS:cs, res:cum-cumAnt, resV:cv-cvAnt, resS:cs-csAnt, med, est, ex});
     o.dif = o.res - o.pago; cumAnt=cum; cvAnt=cv; csAnt=cs;
@@ -6326,7 +6330,7 @@ function renderEnc(){
   const nomePer = selM<0 ? "ano "+encAno : encMesTxt(selM).toLowerCase()+" de "+encAno;
   // avisos
   const av=[];
-  if(D.sim) av.push(`<b>Ano anterior ao início de atividade</b> (${esc(fmtISO(D.inicio))}): os valores são uma simulação com as regras normais, sem isenção inicial. Ainda não há contribuições a pagar.`);
+  if(D.sim) av.push(`<b>Ano anterior ao início de atividade</b> (${esc(fmtISO(D.inicio))}): os encargos (Segurança Social e seguros) só contam a partir dessa data, por isso aqui não há reserva, contribuições nem seguros imputados.`);
   if(D.aviso) av.push(esc(D.aviso));
   if(sg.estado==="ativo" && !sg.incluir && num(sg.valorAnual)>0) av.push(`O seguro está ativo mas <b>ainda não entra nos orçamentos</b>. Vê o impacto e ativa na secção do seguro.`);
   if(ISO_OK.test(sg.renovacao||"") && sg.estado==="ativo" && sg.renovacao<hoje) av.push(`A data de renovação do seguro (${esc(fmtISO(sg.renovacao))}) já passou: atualiza a apólice com o valor da renovação.`);
@@ -6336,8 +6340,8 @@ function renderEnc(){
   const kp=(t,v,s,cls)=>`<div class="kpi${cls?" "+cls:""}"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const kpis=[
     kp("Custo anual do seguro", eur(num(sg.valorAnual)), `${esc(ENC_EST[sg.estado]||"")}${sg.seguradora?" · "+esc(sg.seguradora):""}${premioAno>0?` · prémio de ${encAno}: ${eur(premioAno)}`:""}`),
-    kp("Seguro imputado por hora", tx.porHora>0 ? eur(tx.porHora)+"/h" : "—", `${dec(tx.horas,0)} h produtivas previstas · ${tx.hora>0||tx.porEncomenda>0?"incluído nos orçamentos":"não incluído nos orçamentos"}`),
-    kp("Seguro de acidentes pessoais", eur(num(pe.valorAnual)), `${esc(ENC_EST[pe.estado]||"")}${pe.seguradora?" · "+esc(pe.seguradora):""}${premioP>0?` · prémio de ${encAno}: ${eur(premioP)}`:""} · ${txP.hora>0||txP.porEncomenda>0?(txP.hora>0?eur(txP.porHora)+"/h, incluído nos orçamentos":"incluído nos orçamentos"):"fora dos orçamentos"}`),
+    kp("Seguro imputado por hora", tx.porHora>0 ? eur(tx.porHora)+"/h" : "—", `${dec(tx.horas,0)} h produtivas previstas · ${tx.hora>0||tx.porEncomenda>0?"incluído nos orçamentos":(tx.espera?"entra nos orçamentos a partir de "+fmtISO(tx.inicio):"não incluído nos orçamentos")}`),
+    kp("Seguro de acidentes pessoais", eur(num(pe.valorAnual)), `${esc(ENC_EST[pe.estado]||"")}${pe.seguradora?" · "+esc(pe.seguradora):""}${premioP>0?` · prémio de ${encAno}: ${eur(premioP)}`:""} · ${txP.hora>0||txP.porEncomenda>0?(txP.hora>0?eur(txP.porHora)+"/h, incluído nos orçamentos":"incluído nos orçamentos"):(txP.espera?"entra nos orçamentos a partir de "+fmtISO(txP.inicio):"fora dos orçamentos")}`),
     kp("Seguros imputados ("+(selM<0?"ano":"mês")+")", eur(segPer), (premioAno+premioP)>0 && selM<0 ? `${dec(segPer/(premioAno+premioP)*100,0)} % dos prémios do ano` : "nas encomendas pagas"),
     kp("Reserva Segurança Social ("+(selM<0?"ano":"mês")+")", eur(resPer), `vendas ${eur(resVPer)} · serviços ${eur(resSPer)}`, "am"),
     kp("Contribuições pagas ("+(selM<0?"ano":"mês")+")", eur(pagoPer), `diferença para a estimativa: ${(resPer-pagoPer>=0?"+":"−")+eur(Math.abs(resPer-pagoPer))}`),
@@ -6383,11 +6387,13 @@ function renderEnc(){
     </div>
     <div class="row" style="gap:8px;margin:10px 0 4px;flex-wrap:wrap">
       <button type="button" class="btn" id="${T.pre}Guardar">Guardar apólice</button>
-      ${tx.ativo ? `<button type="button" class="btn ghost" id="${T.pre}Desativar">Retirar dos orçamentos</button>` : `<button type="button" class="btn ghost" id="${T.pre}Ativar">Ver impacto e incluir nos orçamentos</button>`}
+      ${(tx.ativo||tx.espera) ? `<button type="button" class="btn ghost" id="${T.pre}Desativar">Retirar dos orçamentos</button>` : `<button type="button" class="btn ghost" id="${T.pre}Ativar">Ver impacto e incluir nos orçamentos</button>`}
     </div>
-    <div class="hint" style="line-height:1.6">${tx.ativo
+    <div class="hint" style="line-height:1.6">${tx.espera
+      ? `<b>Incluído, mas só conta a partir de ${esc(fmtISO(tx.inicio))}</b> (início de atividade): até lá os orçamentos não levam este custo e o prémio não entra no Balanço. A partir dessa data passam a levar ${sg.metodo==="hora"?`${eur(tx.porHora)} por hora produtiva (${eur(tx.va)} ÷ ${dec(tx.horas,0)} h)`:`${eur(tx.porEnc)} por encomenda`}, automaticamente.`
+      : tx.ativo
       ? `<b>Incluído nos orçamentos</b> desde ${esc(fmtISO(sg.incluirEm))}: ${sg.metodo==="hora"?`${eur(tx.porHora)} por hora produtiva (${eur(tx.va)} ÷ ${dec(tx.horas,0)} h)`:`${eur(tx.porEnc)} por encomenda (${eur(tx.va)} ÷ ${tx.enc})`}. É um custo interno: não aparece como linha na proposta ao cliente.`
-      : `<b>Fora dos orçamentos.</b> Valor calculado quando for incluído: ${sg.metodo==="hora"?`${eur(tx.porHora)} por hora produtiva`:(tx.porEnc>0?`${eur(tx.porEnc)} por encomenda`:"indica as encomendas previstas")}. Nada muda nos preços enquanto não confirmares.`}</div>
+      : `<b>Fora dos orçamentos.</b> Valor calculado quando for incluído: ${sg.metodo==="hora"?`${eur(tx.porHora)} por hora produtiva`:(tx.porEnc>0?`${eur(tx.porEnc)} por encomenda`:"indica as encomendas previstas")}. Nada muda nos preços enquanto não confirmares. Em qualquer caso, só conta a partir de ${esc(fmtISO(finLer().inicio))} (início de atividade).`}</div>
     ${logA?`<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Histórico da apólice (${A.length})</summary><div class="tscroll"><table class="his" style="min-width:560px;margin-top:8px"><thead><tr><th>Registado</th><th>Seguradora</th><th class="num">Valor anual</th><th>Período</th><th>Estado</th><th>Nota</th></tr></thead><tbody>${logA}</tbody></table></div></details>`:""}
   </div>`;
   };
@@ -6413,7 +6419,7 @@ function renderEnc(){
       ${nf("Rendimento relevante: vendas de bens (%)","ssPctBens","20 %")}
       ${nf("Contribuição manual por ano (€)","ssManual","Só se escolheres «Valor manual»")}
     </div>
-    <div class="hint" style="margin-top:10px;line-height:1.6">Estás ${esc(modoTxt)}${D.modo==="acum"?`: só há contribuição sobre o que o rendimento relevante médio mensal exceder <b>4 × IAS = ${eur(4*D.ias)}</b>`:""}. ${D.sim?"":`Contribuições previstas a partir de <b>${esc(fmtISO(D.fimIsencao))}</b>.`} A contribuição é paga todos os meses (dias 10 a 20 do mês seguinte) e o rendimento é declarado todos os trimestres; esta app só estima e não substitui a declaração nem o pagamento.</div>
+    <div class="hint" style="margin-top:10px;line-height:1.6">Estás ${esc(modoTxt)}${D.modo==="acum"?`: só há contribuição sobre o que o rendimento relevante médio mensal exceder <b>4 × IAS = ${eur(4*D.ias)}</b>`:""}. Isenção inicial de ${D.isenN} meses: de <b>${esc(fmtISO(D.inicio))}</b> até <b>${esc(fmtISO(D.fimIsencao))}</b>; contribuições previstas a partir dessa data. A contribuição é paga todos os meses (dias 10 a 20 do mês seguinte) e o rendimento é declarado todos os trimestres; esta app só estima e não substitui a declaração nem o pagamento.</div>
     ${logSS?`<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Histórico de alterações dos parâmetros</summary><div class="tscroll"><table class="his" style="min-width:520px;margin-top:8px"><thead><tr><th>Em</th><th>Ano</th><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${logSS}</tbody></table></div></details>`:""}
     <p class="eyebrow" style="margin-top:18px">Contribuições efetivamente pagas</p>
     <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px">
@@ -6438,14 +6444,15 @@ function renderEncBox(r,f,env){
   const el=$("#encBox"); if(!el) return;
   if(r.oferta || !(r.preco>0)){ el.innerHTML=""; return; }
   const R=ssReservaEncomenda(r,f,env), apos=r.lucro-R.total, pc=r.preco>0?apos/r.preco*100:0, sg=encLer().seguro, tx=seguroTaxas(sg);
-  const sit = R.sim ? `ainda antes do início de atividade (${fmtISO(R.base.inicio)})`
+  const sit = (R.sim||R.est==="antes") ? `antes do início de atividade (${fmtISO(R.base.inicio)}): ainda não conta`
     : R.est==="isenc_ini" ? `isenção inicial até ${fmtISO(R.base.fimIsencao)}`
     : R.est==="acum_abaixo" ? `isenção por acumulação (abaixo de 4 × IAS)`
     : R.est==="isento" ? "isento" : R.est==="manual" ? "valor manual: sem reserva por encomenda" : R.est==="sem_rend" ? "sem rendimentos" : "a contribuir";
   const L=[];
   if(r.seguro>0.004) L.push(`<tr><td class="k">Seguro de acidentes de trabalho <span class="hint">· já incluído no custo</span></td><td>${eurT(r.seguro)}</td></tr>`);
   if(r.seguroP>0.004) L.push(`<tr><td class="k">Seguro de acidentes pessoais <span class="hint">· já incluído no custo</span></td><td>${eurT(r.seguroP)}</td></tr>`);
-  if(!(r.seguro>0.004) && num(sg.valorAnual)>0 && !tx.ativo) L.push(`<tr><td class="k" colspan="2"><span class="hint">Seguro de acidentes de trabalho: ainda não incluído nos orçamentos (área Encargos).</span></td></tr>`);
+  if(!(r.seguro>0.004) && tx.espera) L.push(`<tr><td class="k" colspan="2"><span class="hint">Seguros: só passam a contar a partir de ${esc(fmtISO(tx.inicio))} (início de atividade).</span></td></tr>`);
+  else if(!(r.seguro>0.004) && num(sg.valorAnual)>0 && !tx.ativo) L.push(`<tr><td class="k" colspan="2"><span class="hint">Seguro de acidentes de trabalho: ainda não incluído nos orçamentos (área Encargos).</span></td></tr>`);
   L.push(`<tr><td class="k">Reserva Segurança Social <span class="hint">· indicador, fora do custo e do preço</span><div class="hint">vendas ${eur(R.vendas)} · serviços ${eur(R.serv)} · ${esc(sit)}</div></td><td>${eurT(R.total)}</td></tr>`);
   L.push(`<tr class="sum"><td>Margem disponível após encargos <span class="hint">· ${dec(pc,1)} % do preço</span></td><td>${eurT(apos)}</td></tr>`);
   el.innerHTML=`<div class="enc-box"><div class="acoes-t" style="margin:0 0 6px">Encargos estimados (só para ti)</div><table class="br"><tbody>${L.join("")}</tbody></table>
@@ -6515,7 +6522,7 @@ function renderEncBox(r,f,env){
       if(!(t.va>0)){ toast("Indica o valor anual do seguro."); return; }
       const sh=sg0.metodo==="hora"?t.porHora:0, se=sg0.metodo==="encomenda"?t.porEnc:0;
       if(!(sh>0||se>0)){ toast("Indica as encomendas previstas por ano."); return; }
-      const ok=await confirmar("Incluir o seguro nos orçamentos?", `<div>${sh>0?`Custo do seguro: <b>${eur(sh)} por hora produtiva</b> (${eur(t.va)} ÷ ${dec(t.horas,0)} h).`:`Custo do seguro: <b>${eur(se)} por encomenda</b> (${eur(t.va)} ÷ ${t.enc}).`}</div>${seguroImpactoHtml(sh,se,T.P)}`, "Incluir nos orçamentos");
+      const ok=await confirmar("Incluir o seguro nos orçamentos?", `<div>${sh>0?`Custo do seguro: <b>${eur(sh)} por hora produtiva</b> (${eur(t.va)} ÷ ${dec(t.horas,0)} h).`:`Custo do seguro: <b>${eur(se)} por encomenda</b> (${eur(t.va)} ÷ ${t.enc}).`}</div>${hojeISO()<t.inicio?`<div class="hint" style="margin-top:6px"><b>Só conta a partir de ${esc(fmtISO(t.inicio))}</b> (início de atividade): até lá os orçamentos não levam este custo. A tabela abaixo mostra o efeito a partir dessa data.</div>`:""}${seguroImpactoHtml(sh,se,T.P)}`, "Incluir nos orçamentos");
       if(!ok) return;
       const E=encEsc(); E[T.k].incluir=true; E[T.k].incluirEm=hojeISO();
       save(); renderEnc(); render(); toast(T.nome+" incluído nos novos orçamentos.");
@@ -7268,6 +7275,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"5.9", t:"Encargos só contam a partir do início de atividade (1/1/2027): os seguros (acidentes de trabalho e pessoais) deixam de entrar no preço e no Balanço antes dessa data e passam a entrar automaticamente a partir dela; a Segurança Social não gera reserva nem contribuição antes disso e a isenção inicial de 12 meses vai de 1/1/2027 a 1/1/2028."},
   {v:"5.8", t:"Histórico dos orçamentos: cada orçamento mostra também o preço por unidade, ao lado do preço total."},
   {v:"5.7", t:"Histórico do produto: nova coluna «Melhor» para escolher o melhor orçamento de cada produto. A escolha fica gravada no histórico dos orçamentos (selo ★ na lista), só pode haver um por produto e pode ser retirada ou mudada a qualquer momento."},
   {v:"5.6", t:"Encargos: novo cartão «Seguro de acidentes pessoais», ao lado do seguro de acidentes de trabalho. Mesma ficha (seguradora, apólice, valor anual, datas, periodicidade, estado e histórico) e opção de o incluir, ou não, nos orçamentos como custo interno por hora produtiva. O prémio entra no Balanço anual e nos indicadores de Encargos."},
