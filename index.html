@@ -806,6 +806,13 @@ tr.fin-tot td{font-weight:800;border-top:2px solid #DCE8F7}
   .ini-t{align-items:center}.ini-t b{font-size:15px}.ini-t small{font-size:11px}
   .ini-atual .ini-b{width:calc(50% - 5px);min-width:0}
 }
+.ini-exp{flex:1 1 100%;background:#FFF4D6;border:1px solid #E0B84A;border-left:5px solid #C98A00;border-radius:8px;padding:12px 14px;color:#4A3500}
+.ini-exp .ie-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}
+.ini-exp .ie-t b{font-size:15px}
+.ini-exp .ie-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #EBD79A}
+.ini-exp .ie-d{flex:1;min-width:200px;line-height:1.4}
+.ini-exp .ie-d small{display:block;color:#7A5C10}
+.badge.exp{background:#FFE9C2;color:#8A4B00;border:1px solid #E0A040}
 .ini-top{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-bottom:16px}
 .ini-res{flex:1;min-width:220px;display:flex;align-items:center;color:#D3E0F2;font-size:14px;line-height:1.5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:12px 18px}
 .ini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
@@ -1161,6 +1168,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
   <div class="ini-top">
     
     <div class="ini-res" id="iniRes"></div>
+    <div class="ini-exp" id="iniExp" hidden role="alert"></div>
   </div>
   <div class="ini-cols" role="navigation" aria-label="Páginas da aplicação">
     <div class="ini-col">
@@ -1675,7 +1683,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
   </div>
   <div class="card" id="histCard">
     <p class="eyebrow">Histórico público · página aberta a todos</p>
-    <div class="hint" style="margin-bottom:12px">Cria a página <b>historico.html</b> com o histórico da SCM Projects: para cada orçamento ou encomenda mostra só a <b>referência, a peça, a quantidade e o estado animado</b>. <b>Sem preços, sem nomes de clientes e sem botões.</b> Se a peça tiver foto, aparece uma miniatura. Qualquer pessoa com o link a vê, por isso desmarca o que não queres mostrar (a caixa 📷 esconde só a foto). Os orçamentos rejeitados nunca aparecem.</div>
+    <div class="hint" style="margin-bottom:12px">Cria a página <b>historico.html</b> com o histórico da SCM Projects: para cada <b>encomenda</b> mostra só a <b>referência, a peça, a quantidade e o estado animado</b>. <b>Sem preços, sem nomes de clientes e sem botões.</b> Se a peça tiver foto, aparece uma miniatura. Qualquer pessoa com o link a vê, por isso desmarca o que não queres mostrar (a caixa 📷 esconde só a foto). Só aparecem os <b>produtos encomendados</b>: os orçamentos ainda não encomendados e os rejeitados nunca aparecem.</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="histGerar" type="button">Gerar historico.json</button><button class="btn ghost" id="histPrev" type="button">Pré-visualizar</button><button class="btn ghost" id="histLink" type="button">Copiar link da página</button></div>
     <div class="hint" id="histEstado" style="margin-top:10px"></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" id="histTodos" type="button">Mostrar todos</button><button class="btn ghost sm" id="histNenhum" type="button">Esconder todos</button></div>
@@ -2378,7 +2386,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "5.9";
+const APP_VERSAO = "6.0";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -3404,6 +3412,37 @@ document.addEventListener("click", e=>{
 });
 
 const NOMES_TAB = {orc:"Orçamento", mat:"Materiais e stock", por:"Portes", par:"Parâmetros", his:"Histórico", fat:"Faturação", fin:"Balanço anual", enc:"Encargos", est:"Estado", ref:"Referências", con:"Fiscalização e conformidade", forn:"Fornecedores", pro:"Processos de fabrico"};
+// Orçamentos cuja validade terminou sem terem passado a encomendado nem rejeitados: ficam em alerta até serem rejeitados.
+function orcExpirados(){
+  return (S.historico||[]).filter(h=>h && ehExpirado(h)).sort((a,b)=>(validadeAte(a)||0)-(validadeAte(b)||0));
+}
+function rejeitarPorValidade(ids){
+  let n=0; (S.historico||[]).forEach(h=>{ if(h && ids.includes(h.id) && !h.rejeitado && !ehEncomenda(h) && !h.encomendado){ h.rejeitado=true; h.rejeitadoEm=hojeISO(); h.rejeitadoMotivo="validade"; n++; } });
+  if(n){ save(); try{ renderHis(); }catch(_){} try{ render(); }catch(_){} renderIni(); }
+  return n;
+}
+function renderExpirados(){
+  const box=$("#iniExp"); if(!box) return;
+  const L=orcExpirados();
+  if(!L.length){ box.hidden=true; box.innerHTML=""; return; }
+  const hoje=hojeUTC();
+  const item=h=>{ const t=validadeAte(h), dias=Math.max(1,Math.round((hoje-t)/86400000));
+    return `<div class="ie-i"><div class="ie-d"><b>${esc(h.numero||"Orçamento")}</b> · ${esc(h.desc||"—")}${h.cliente?` · ${esc(h.cliente)}`:""}<small>Validade terminou a ${esc(new Date(t).toLocaleDateString("pt-PT",{timeZone:"UTC"}))} (há ${dias} dia${dias!==1?"s":""}) · ${esc(h.qtd)} un. · ${eur(h.preco)}</small></div>
+      <button type="button" class="btn sm" data-exp-rej="${esc(h.id)}">Rejeitar</button></div>`; };
+  box.innerHTML=`<div class="ie-t"><b>⏰ ${L.length===1?"1 orçamento com a validade terminada":L.length+" orçamentos com a validade terminada"}</b>${L.length>1?`<button type="button" class="btn sm" data-exp-todos="1">Rejeitar todos (${L.length})</button>`:""}</div>
+    <div class="hint" style="color:#6B5200">O prazo de validade expirou e o orçamento não passou a encomendado. Rejeita-o para sair da lista (podes retirar a rejeição no Histórico).</div>
+    ${L.slice(0,8).map(item).join("")}${L.length>8?`<div class="hint" style="margin-top:6px">…e mais ${L.length-8}. <a href="#his" data-tab="his">Ver no Histórico</a></div>`:""}`;
+  box.hidden=false;
+}
+document.addEventListener("click", async e=>{
+  const b=e.target.closest && e.target.closest("[data-exp-rej],[data-exp-todos]"); if(!b) return;
+  e.preventDefault();
+  if(b.dataset.expRej){ const h=S.historico.find(x=>x.id===b.dataset.expRej); if(rejeitarPorValidade([b.dataset.expRej])) toast(`${(h&&h.numero)||"Orçamento"} rejeitado (validade terminada).`); return; }
+  const L=orcExpirados(); if(!L.length) return;
+  const r=await pergunta("Rejeitar todos?", `<p>Vão ser marcados como <b>rejeitados</b> ${L.length} orçamento${L.length!==1?"s":""} com a validade terminada. Podes retirar a rejeição de cada um no Histórico.</p>`, "Rejeitar todos", null, "Cancelar");
+  if(r==="ok"){ const n=rejeitarPorValidade(L.map(h=>h.id)); toast(`${n} orçamento${n!==1?"s":""} rejeitado${n!==1?"s":""}.`); }
+});
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible"){ try{ if(!$("#tab-ini").hidden) renderIni(); }catch(_){} } });
 function renderIni(){
   const H=S.historico||[], enc=H.filter(h=>h.encomendado&&!h.produzido&&!h.rejeitado), prod=enc.filter(h=>h.emProducao), emb=H.filter(h=>h.produzido&&!estaEmbalado(h)&&!ehOferta(h)), pag=H.filter(h=>h.produzido&&estaEmbalado(h)&&!h.pago&&!ehOferta(h));
   const plr=(n,a,b)=> n+" "+(n===1?a:b);
@@ -3411,7 +3450,7 @@ function renderIni(){
   if(emb.length) L.push(`${plr(emb.length,"por embalar","por embalar")}`);
   if(pag.length) L.push(`${plr(pag.length,"por receber","por receber")}`);
   const el=$("#iniRes"); if(el) el.innerHTML = L.join(" · ");
-  conBadge(); fornBadge();
+  conBadge(); fornBadge(); renderExpirados();
   const set=(k,n)=>{ const e=$("#ini-n-"+k); if(!e) return; e.hidden=!n; e.textContent=n||""; };
   set("his", enc.length); set("fat", pag.length);
   const v=$("#iniVersao"); if(v) v.textContent=APP_VERSAO;
@@ -7275,6 +7314,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.0", t:"Alerta de validade: quando o prazo de validade de um orçamento termina sem ter passado a encomendado, a página Início mostra um aviso com o orçamento e o botão «Rejeitar» (ou «Rejeitar todos»), e o Histórico marca-o com «Validade terminada». Histórico público: só aparecem os produtos encomendados."},
   {v:"5.9", t:"Encargos só contam a partir do início de atividade (1/1/2027): os seguros (acidentes de trabalho e pessoais) deixam de entrar no preço e no Balanço antes dessa data e passam a entrar automaticamente a partir dela; a Segurança Social não gera reserva nem contribuição antes disso e a isenção inicial de 12 meses vai de 1/1/2027 a 1/1/2028."},
   {v:"5.8", t:"Histórico dos orçamentos: cada orçamento mostra também o preço por unidade, ao lado do preço total."},
   {v:"5.7", t:"Histórico do produto: nova coluna «Melhor» para escolher o melhor orçamento de cada produto. A escolha fica gravada no histórico dos orçamentos (selo ★ na lista), só pode haver um por produto e pode ser retirada ou mudada a qualquer momento."},
@@ -7538,7 +7578,7 @@ async function itensHistPubFoto(){
   for(const o of L){ const {fid,...resto}=o; r.push(fid ? Object.assign(resto,{foto:await miniFoto(fid)}) : resto); }
   return r;
 }
-function listaHistPub(){ return S.historico.filter(h=>!h.rejeitado).reverse(); }
+function listaHistPub(){ return S.historico.filter(h=>!h.rejeitado && ehEncomenda(h)).reverse(); }
 function itensHistPub(){ return listaHistPub().filter(h=>!h.semHistPub).map(historicoPublico); }
 function linkHist(){ const b=linkBase(); return b ? b.replace(/estado\.html?$/i,"historico.html") : ""; }
 function renderHistPub(){
@@ -7551,7 +7591,7 @@ function renderHistPub(){
   $("#histLista").innerHTML = L.length ? L.map(h=>{
     const o=historicoPublico(h);
     return `<label class="est-hr${h.semHistPub?" off":""}"><input type="checkbox" data-hp="${esc(h.id)}"${h.semHistPub?"":" checked"}>${fotoMini(fotoEnc(h),26)}<b>${esc(o.ref||"—")}</b><span class="d">${esc(o.desc||"—")}</span><span class="ec-badge ${o.classe==="pronto"?"pronto":o.classe}">${esc(o.estado)}</span>${fotoUrl(h.form&&h.form.fotoId)?`<span class="hp-fo" title="Mostrar a foto da peça na página pública"><input type="checkbox" data-hf="${esc(h.id)}"${h.semFotoPub?"":" checked"} aria-label="Mostrar foto"> 📷</span>`:""}</label>`;
-  }).join("") : `<div class="hint">O histórico está vazio.</div>`;
+  }).join("") : `<div class="hint">Ainda não há encomendas para mostrar.</div>`;
 }
 async function construirHistorico(){
   const base=itensHistPub(), itens=await itensHistPubFoto(), ficheiro={v:1, gerado:new Date().toISOString(), marca:marcaPublica(), itens};
@@ -8088,7 +8128,7 @@ function renderHis(){
           ${h.form&&h.form.cliente?`<div class="hint">${esc(h.form.cliente)}</div>`:""}
           ${(()=>{ const an=S.historico.find(x=>x.id===h.anteriorId); return an?`<div class="hint">🔁 repete ${esc(an.numero||"")}</div>`:""; })()}
           ${(()=>{ const x=_fpr.get(h.id); return x ? `<div class="hint">⚠ ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · ${x.resta>0.004?"por recuperar "+eur(x.resta):"recuperado"}${x.dil>0.004?" ("+eur(x.dil)+" já diluídos)":""}</div>` : ""; })()}</div></div>
-        <div class="hc-state">${(h.emProducao&&!h.produzido&&!h.rejeitado)?ICONE_PROD:""}${est}${h.melhor?` <span class="badge mel" title="Escolhido como o melhor orçamento deste produto${h.melhorEm?" em "+esc(fmtISO(h.melhorEm)):""}">★ melhor orçamento</span>`:""}${ehModelacao(h)?` <span class="badge" title="Orçamento de modelação">✏️ modelação</span>`:""}${ehOferta(h)?` <span class="badge of">oferta</span>`:""}${pg}${h.producao&&num(h.producao.prejuizo)>0.004?` <span class="badge fal" title="${esc((h.producao.motivo?h.producao.motivo+" · ":"")+"Para compensar: cobrar mais "+eur(h.producao.cobrarSem)+" sem IVA")}">⚠ falhas · −${eur(h.producao.prejuizo)} · cobrar +${eur(h.producao.cobrarSem)}</span>`:""}${h.oferta
+        <div class="hc-state">${(h.emProducao&&!h.produzido&&!h.rejeitado)?ICONE_PROD:""}${est}${h.melhor?` <span class="badge mel" title="Escolhido como o melhor orçamento deste produto${h.melhorEm?" em "+esc(fmtISO(h.melhorEm)):""}">★ melhor orçamento</span>`:""}${ehExpirado(h)?` <span class="badge exp" title="O prazo de validade terminou sem passar a encomendado: rejeita o orçamento">⏰ validade terminada</span>`:""}${ehModelacao(h)?` <span class="badge" title="Orçamento de modelação">✏️ modelação</span>`:""}${ehOferta(h)?` <span class="badge of">oferta</span>`:""}${pg}${h.producao&&num(h.producao.prejuizo)>0.004?` <span class="badge fal" title="${esc((h.producao.motivo?h.producao.motivo+" · ":"")+"Para compensar: cobrar mais "+eur(h.producao.cobrarSem)+" sem IVA")}">⚠ falhas · −${eur(h.producao.prejuizo)} · cobrar +${eur(h.producao.cobrarSem)}</span>`:""}${h.oferta
           ? `<div class="hint" style="margin-top:4px">${h.recuperado ? "oferta · recuperada em "+esc(h.recuperadoEm||"") : "oferta · por recuperar "+eur(num(h.custoRecuperar))}</div>` : ""}</div>
       </div>
       <div class="hc-nums">

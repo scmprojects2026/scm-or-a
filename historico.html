@@ -157,7 +157,7 @@ function htmlHistPublico(itens){
   }
   $("#chips").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; filtro=b.dataset.g; chips(); pinta(); });
   fetch("historico.json?t="+Date.now(),{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
-    itens=Array.isArray(d.itens)?d.itens:[]; const m=d.marca||{}, p=[];
+    itens=(Array.isArray(d.itens)?d.itens:[]).filter(o=>o&&o.tipo!=="orcamento"); const m=d.marca||{}, p=[];
     if(m.nome) $("#marcaNome").textContent=m.nome;
     if(m.tel) p.push("Telefone: "+hpEsc(m.tel));
     if(m.email) p.push('E-mail: <a href="mailto:'+hpEsc(m.email)+'">'+hpEsc(m.email)+'</a>');
