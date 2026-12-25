@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 6.0** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-6.0-6310d924`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 6.2** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-6.2-8908e4fd`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,8 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **6.2** — quantidade total do cliente dividida em encomendas (ex.: 1000 porta-chaves em 10 encomendas de 100), com plano no orçamento e botão «Próxima encomenda» no histórico.
+- **6.1** — Cartões de garantia (a partir de scmprojects.pt/garantia.html): sujeito à garantia legal de consumo (cliente particular) e fora dela (cliente empresarial). Botão «Garantia» nas encomendas do Histórico; formatos A6 e A5.
 - **6.0** — Alerta de validade: orçamentos cuja validade terminou sem passarem a encomendado aparecem no Início com o botão «Rejeitar» (ou «Rejeitar todos») e ficam marcados no Histórico. Histórico público: só produtos encomendados (a página também ignora orçamentos de ficheiros antigos). Numeração: 10 versões por número (x.0 a x.9).
 - **5.9** — Encargos só contam a partir do início de atividade (1/1/2027): seguros e Segurança Social não contam antes; isenção inicial da SS de 1/1/2027 a 1/1/2028.
 - **5.8** — Histórico dos orçamentos: cada orçamento mostra também o preço por unidade (sem envio e sem IVA).

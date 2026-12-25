@@ -867,6 +867,10 @@ a.vai{color:#0B5FD0;text-decoration:underline;text-underline-offset:2px;cursor:p
 .sg-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5}
 .sg-auto{white-space:pre-line;font-size:13px;line-height:1.5;border:1px solid #D8E4F6;background:#F4F8FE;border-radius:10px;padding:10px 12px}
 .cartoes{display:flex;flex-wrap:wrap}
+.cartao .gar-tag{display:inline-block;font-size:calc(6pt*var(--k));font-weight:800;padding:.4mm 1.8mm;border-radius:1mm;margin-top:.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cartao.gar-p .gar-tag{background:#DDF3E4;color:#0B5B2A}.cartao.gar-e .gar-tag{background:#E4ECFA;color:#173F86}
+.cartao.gar-p .ct-prod{border-top-color:#8CCB9F}.cartao.gar-e .ct-prod{border-top-color:#9DB6E3}
+.cartao .ct-s p{margin:0 0 .6mm;white-space:normal}
 .cartao{--k:1;box-sizing:border-box;padding:3mm;border:.25mm dashed #8A97AD;break-inside:avoid;page-break-inside:avoid;overflow:hidden;color:#0E1B33;display:flex;flex-direction:column;gap:calc(1.1mm*var(--k));background:#fff;font-family:inherit}
 .cartao .ct-top{display:flex;align-items:center;gap:2.5mm}
 .cartao .ct-top img{height:calc(10mm*var(--k));width:auto;max-width:calc(24mm*var(--k));object-fit:contain}
@@ -882,9 +886,11 @@ a.vai{color:#0B5FD0;text-decoration:underline;text-underline-offset:2px;cursor:p
 .cartao .ct-s li{margin:0 0 .5mm}
 .cartao .ct-foot{margin-top:auto;font-size:calc(5.6pt*var(--k));color:#44546F;border-top:.2mm solid #C9D5E8;padding-top:.8mm;line-height:1.2}
 .ct-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px}
-@media (max-width:860px){.ct-grid{grid-template-columns:1fr}}
+.ct-grid>*{min-width:0}
+@media (max-width:860px){.ct-grid{grid-template-columns:minmax(0,1fr)}}
 .ct-prev{background:#EEF2F8;border-radius:12px;padding:12px;overflow:auto;display:flex;justify-content:center;align-items:flex-start;min-height:160px}
 .ct-prev .cartao{box-shadow:0 2px 10px rgba(14,27,51,.18);flex:none}
+.ct-prev{justify-content:flex-start}.ct-prev>*{margin-left:auto;margin-right:auto}
 /* Cartão de segurança em folheto (1 página): só os cuidados de utilização + fabricante */
 @page folA5{size:148mm 210mm;margin:0}
 @page folA6{size:105mm 148mm;margin:0}
@@ -1257,7 +1263,8 @@ table.doc-t + .doc-nota{margin-top:9pt}
       <div class="g3">
         <div class="f"><label>Peso de uma peça (g)</label><input type="number" min="0" step="1" data-f="peso"><span class="hint">De uma peça, não da placa toda.</span></div>
         <div class="f"><label>Peças por placa</label><input type="number" min="1" step="1" data-f="porPlaca"><span class="hint">Quantas cabem numa impressão.</span></div>
-        <div class="f"><label>Quantidade</label><input type="number" min="1" step="1" data-f="qtd"></div>
+        <div class="f"><label>Quantidade por encomenda</label><input type="number" min="1" step="1" data-f="qtd"></div>
+        <div class="f"><label>Quantidade total do cliente <span class="hint">(opcional)</span></label><input type="number" min="0" step="1" data-f="qtdTotal" placeholder="igual à encomenda"><span class="hint" id="planoHint">Se o cliente quer mais, indica o total: ex. 1000 no total e 100 por encomenda = 10 encomendas.</span></div>
         <div class="f"><label id="lblH">Horas</label><input type="number" min="0" step="1" data-f="h"></div>
         <div class="f"><label id="lblM">Minutos</label><input type="number" min="0" step="5" data-f="min"></div>
         <div class="f"><label>Desperdício (%)</label><input type="number" min="0" step="1" data-f="desp"><span class="hint">Suportes e brim. A purga das cores conta à parte.</span></div>
@@ -1412,6 +1419,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="card">
       <p class="eyebrow"><span class="n">09</span> Decomposição</p>
       <table class="br"><tbody id="brBody"></tbody></table>
+      <div id="planoBox"></div>
       <div id="encBox"></div>
       <div style="height:14px"></div>
       <label class="hint" style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-bottom:10px">
@@ -2051,6 +2059,28 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="dlg-f" style="flex-wrap:wrap"><button class="btn ghost" id="ctCancel" type="button">Fechar</button><button class="btn ghost" id="ctRegen" type="button">Regenerar a partir da ficha</button><button class="btn ghost" id="ctRevisto" type="button" hidden>Marcar como revisto</button><button class="btn ghost" id="ctRestaurar" type="button" hidden>Restaurar esta versão</button><button class="btn ghost" id="ctPrever" type="button" title="Mostra o cartão a tamanho real, sem criar nada">Pré-visualizar</button><button class="btn ghost" id="ctGuardar" type="button">Guardar</button><button class="btn ghost" id="ctAprovar" type="button">Aprovar cartão</button><button class="btn" id="ctOk" type="button" title="Abre os cartões a tamanho real para imprimir ou guardar em PDF">Criar PDF dos cartões</button></div>
   </div>
 </div>
+<div id="dlgGar" class="dlg noprint" hidden role="dialog" aria-modal="true" aria-labelledby="gTitulo">
+  <div class="dlg-box" style="max-width:1000px">
+    <div class="dlg-h"><div><div class="dlg-t" id="gTitulo">Cartão de garantia</div><div class="hint" id="gSub"></div></div><button class="btn ghost sm" id="gX" type="button" aria-label="Fechar">✕</button></div>
+    <div class="dlg-b">
+      <div class="ct-grid">
+        <div>
+          <div class="g2">
+            <div class="f span2"><label for="gTipo">Esta venda está…</label><select id="gTipo"><option value="part">Sujeita à garantia legal: cliente particular (consumidor)</option><option value="emp">Não sujeita à garantia legal de consumo: cliente empresarial</option></select><span class="hint" id="gTipoH"></span></div>
+            <div class="f"><label for="gFmt">Formato</label><select id="gFmt"></select></div>
+            <div class="f"><label for="gQtd">Número de cartões</label><input id="gQtd" type="number" min="1" max="200" step="1" inputmode="numeric" value="1"></div>
+            <div class="f span2"><label for="gEnt">Data de entrega <span class="hint">(opcional: se ficar em branco, o cartão deixa a linha para preencher à mão)</span></label><input id="gEnt" type="date"></div>
+          </div>
+          <label class="est-sw" style="margin:10px 0 0"><input type="checkbox" id="gDig"> Incluir a nota sobre ficheiros e serviços de modelação <span class="hint">(CAD, ficheiro para impressão)</span></label>
+          <div id="gAlerta" class="hint" style="margin-top:8px"></div>
+          <div class="hint" style="margin-top:8px">Cartão informativo, escrito a partir da página scmprojects.pt/garantia.html. Não limita nem substitui os direitos previstos na lei nem o contrato. Se a página mudar, revê os textos aqui.</div>
+        </div>
+        <div><div class="ct-prev"><div id="gPrev"></div></div><div class="hint" id="gPrevNota" style="margin-top:6px"></div></div>
+      </div>
+    </div>
+    <div class="dlg-f" style="flex-wrap:wrap"><button class="btn ghost" id="gCancel" type="button">Fechar</button><button class="btn" id="gOk" type="button">Imprimir / PDF</button></div>
+  </div>
+</div>
 <div id="dlgRef" class="dlg noprint" hidden role="dialog" aria-modal="true" aria-labelledby="rfTitulo">
   <div class="dlg-box" style="max-width:520px">
     <div class="dlg-h"><div><div class="dlg-t" id="rfTitulo">Referência do produto</div><div class="hint" id="rfSub"></div></div><button class="btn ghost sm" id="rfX" type="button" aria-label="Fechar">✕</button></div>
@@ -2386,7 +2416,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.0";
+const APP_VERSAO = "6.2";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -2786,6 +2816,30 @@ function refDoForm(f){
   const h=f.numero ? S.historico.find(x=>x.numero===f.numero) : null;
   return (h && lerRef(h.refProd)) ? h.refProd : "";
 }
+// ---- Plano de encomendas: quantidade total do cliente dividida em encomendas de N unidades ----
+function planoDe(f){
+  const q=Math.max(1,Math.round(num(f&&f.qtd,1))), T=Math.round(num(f&&f.qtdTotal,0));
+  if(!(T>q)) return null;
+  const N=Math.ceil(T/q), resto=T-(N-1)*q;
+  return {q,T,N,resto,tam:i=>i<N?q:resto};
+}
+// Preço de cada encomenda (calculado para o seu lote, com o envio) e total; usa o orçamento em S.form.
+function planoValores(f){
+  const P=planoDe(f); if(!P) return null;
+  const a=calc(P.q), pq=a.preco+envioDe(P.q); let ult=pq;
+  if(P.resto!==P.q){ const b=calc(P.resto); ult=b.preco+envioDe(P.resto); }
+  return Object.assign({}, P, {pq, ult, total:pq*(P.N-1)+ult, oferta:!!a.oferta});
+}
+function planoTexto(P){ return `${P.T} un. em ${P.N} encomendas de ${P.q}`+(P.resto!==P.q?`, a última de ${P.resto}`:""); }
+function renderPlano(f){
+  const box=$("#planoBox"), hint=$("#planoHint"); if(!box) return;
+  const T=Math.round(num(f.qtdTotal,0)), q=Math.max(1,Math.round(num(f.qtd,1)));
+  if(hint) hint.textContent = !T ? "Se o cliente quer mais, indica o total: ex. 1000 no total e 100 por encomenda = 10 encomendas."
+    : (T<=q ? "O total tem de ser maior do que a quantidade por encomenda; senão é ignorado." : `= ${planoTexto(planoDe(f))}.`);
+  const V=planoValores(f); if(!V){ box.innerHTML=""; return; }
+  const un=V.total/V.T;
+  box.innerHTML=`<div class="alert a-ok" style="margin:10px 0"><b>Plano de encomendas · ${esc(planoTexto(V))}</b><span>${V.oferta?"Oferta: sem cobrança.":`Cada encomenda de ${V.q} un.: <b>${eur(V.pq)}</b> (${eur(V.pq/V.q)}/un.)${V.resto!==V.q?` · a última de ${V.resto} un.: <b>${eur(V.ult)}</b>`:""} · <b>Total do plano: ${eur(V.total)}</b> (${eur(un)}/un.), sem IVA. O preço de cada encomenda é o do seu lote: arranque e envio contam em cada uma.`}</span></div>`;
+}
 function textoCliente(){
   if(S.form.tipoOrc==="modelacao"){
     const f=S.form, r=calc(1), iva=formSeguro(f).iva, sub=r.preco, tot=sub*(1+iva/100), L=[];
@@ -2802,7 +2856,9 @@ function textoCliente(){
   const L=[];
   L.push(`ORÇAMENTO ${numeroAtual()}`,"");
   if(f.cliente) L.push(`Para: ${f.cliente}`);
-  L.push(`Peça: ${f.desc||"—"}${refDoForm(f)?" ("+refDoForm(f)+")":""}`,`Material: ${matAtual().nome}`,`Quantidade: ${r.q}`,"");
+  L.push(`Peça: ${f.desc||"—"}${refDoForm(f)?" ("+refDoForm(f)+")":""}`,`Material: ${matAtual().nome}`,`Quantidade: ${r.q}`);
+  const PV=planoValores(f); if(PV) L.push(`Quantidade total: ${planoTexto(PV)}`);
+  L.push("");
   if(f.detalhado){
     rubricasCliente(r).forEach(([n,v])=>L.push(`${n}: ${eur(v)}`));
     L.push("",`Produção: ${eur(r.precoTabela)}`);
@@ -2813,7 +2869,9 @@ function textoCliente(){
   if(!r.oferta && (r.desconto>0.004 || r.recup>0.004)) L.push(`Preço por unidade: ${eur(r.precoVenda/r.q)}`);
   if(envio>0) L.push(`Envio: ${eur(envio)}`);
   if(iva>0) L.push(`Subtotal: ${eur(sub)}`,`IVA ${iva} %: ${eur(sub*iva/100)}`);
-  L.push("",`TOTAL: ${eur(tot)}`,"",`Validade: ${num(f.validade,30)} dias · Prazo: ${num(f.prazo,5)} dias úteis`);
+  L.push("",`TOTAL${PV?" DESTA ENCOMENDA":""}: ${eur(tot)}`);
+  if(PV && !PV.oferta) L.push(`TOTAL DO PLANO (${PV.N} encomendas): ${eur(PV.total*(1+iva/100))}${iva>0?" com IVA":""}`);
+  L.push("",`Validade: ${num(f.validade,30)} dias · Prazo: ${num(f.prazo,5)} dias úteis${PV?" (por encomenda)":""}`);
   return L.join("\n");
 }
 
@@ -3222,6 +3280,7 @@ function render(){
       : `<tr><td class="k">${esc(a)}</td><td>${b}</td></tr>`).join("");
 
   try{ window.__ultCalc={q:r.q, gerais:num(r.gerais), bruto:num(r.geraisBruto), falhas:num(r.falhasDil), falhasBruto:num(r.falhasBruto), preco:num(r.preco), horas:num(r.horasTotal), soMod:f.tipoOrc==="modelacao"}; }catch(_){}
+  try{ renderPlano(f); }catch(e){ const pb=$("#planoBox"); if(pb) pb.innerHTML=""; }
   try{ renderEncBox(r, f, env); }catch(e){ const eb=$("#encBox"); if(eb) eb.innerHTML=""; }
   const al = alertas(r);
   $("#alertCard").hidden = al.length===0;
@@ -3291,7 +3350,7 @@ function fillForm(){
   fillRefSelect(); cliPintaLista();
   $$("[data-f]").forEach(el=>{
     const k = el.dataset.f;
-    if(el.type==="checkbox") el.checked = !!S.form[k]; else el.value = S.form[k];
+    if(el.type==="checkbox") el.checked = !!S.form[k]; else el.value = S.form[k] ?? "";
   });
   $$("[data-p]").forEach(el=> el.value = S.params[el.dataset.p]);
   $$("[data-e]").forEach(el=> el.value = S.emitente[el.dataset.e] ?? "");
@@ -4773,6 +4832,30 @@ function gastoPorMaterial(h){
   });
 }
 // Gera algo a partir de um orçamento do histórico sem mexer no que está em edição.
+// Plano de encomendas guardado no orçamento: cada parcela é um registo próprio (número, lote, produção, pagamento).
+function planoDoH(h){ return (h && h.form) ? planoDe(h.form) : null; }
+function parcelasDe(h){ return h && h.planoId ? S.historico.filter(x=>x.planoId===h.planoId).sort((a,b)=>(a.parcelaN||1)-(b.parcelaN||1)) : (h?[h]:[]); }
+function infoPlano(h){
+  const P=planoDoH(h); if(!P || !ehEncomenda(h) || h.rejeitado) return null;
+  const L=parcelasDe(h), max=Math.max(...L.map(x=>x.parcelaN||1)); if(max>=P.N) return null;
+  return {P, k:max+1, L, raiz:L[0]};
+}
+function criarParcela(h){
+  const info=infoPlano(h); if(!info) return null;
+  const {P,k,L,raiz}=info, ult=L[L.length-1], size=P.tam(k);
+  if(!raiz.planoId){ raiz.planoId=raiz.id; raiz.parcelaN=1; }
+  const ano=new Date().getFullYear(); if(S.numeracao.ano!==ano){ S.numeracao.ano=ano; S.numeracao.seq=0; }
+  S.numeracao.seq+=1;
+  const numero=`${S.emitente.prefixo||"ORC"} ${ano}/${String(S.numeracao.seq).padStart(3,"0")}`;
+  const f=JSON.parse(JSON.stringify(raiz.form)); f.numero=numero; f.qtd=size; f.anteriorId=ult.id;
+  const nh={id:"h"+Date.now()+Math.random().toString(36).slice(2,6), data:new Date().toLocaleDateString("pt-PT"), numero, anteriorId:ult.id,
+    desc:raiz.desc, material:raiz.material, qtd:size, custo:0, preco:0, produzido:false, oferta:!!raiz.oferta, custoRecuperar:0, recuperado:false,
+    snap:JSON.parse(JSON.stringify(raiz.snap||snapshotParametros())), form:f, planoId:raiz.planoId, parcelaN:k};
+  if(raiz.refProd){ nh.refProd=raiz.refProd; nh.refTipo=raiz.refTipo; }
+  comOrcamentoDoHistorico(nh, ()=>{ const r=calc(size); nh.custo=r.custo; nh.preco=r.preco+envioDe(size); nh.custoRecuperar=nh.oferta?r.custo:0; });
+  S.historico.push(nh); marcarEncomendado(nh);
+  return nh;
+}
 function comOrcamentoDoHistorico(h, fn){
   const g = {form:S.form, params:S.params, materiais:S.materiais, portes:S.portes};
   S.form = Object.assign({}, S.form, PROMO_VAZIO, h.form, {numero:h.numero||""});
@@ -5475,7 +5558,7 @@ function avFaltaEmitente(lista, resto){            // «Falta a morada e o email
 }
 const dlgsAbertos = () => $$(".dlg:not([hidden])").filter(d=>d.id!=="dlgAviso");
 function fecharJanelasTodas(){
-  [["#dlgCtPrev",fecharCartaoPrev],["#dlgFol",fecharFolheto],["#dlgCart",fecharCartao],["#dlgSeg",fecharSeg],["#dlgMat",fecharMat],["#dlgArt",fecharArtigo],["#dlgRef",fecharRef],["#dlgProd",fecharProducao],["#dlgCx",cxFechar],["#dlgProduto",fecharProduto]].forEach(([s,f])=>{ const d=$(s); if(d&&!d.hidden){ try{ f(); }catch(_){ d.hidden=true; } } });
+  [["#dlgGar",fecharGar],["#dlgCtPrev",fecharCartaoPrev],["#dlgFol",fecharFolheto],["#dlgCart",fecharCartao],["#dlgSeg",fecharSeg],["#dlgMat",fecharMat],["#dlgArt",fecharArtigo],["#dlgRef",fecharRef],["#dlgProd",fecharProducao],["#dlgCx",cxFechar],["#dlgProduto",fecharProduto]].forEach(([s,f])=>{ const d=$(s); if(d&&!d.hidden){ try{ f(); }catch(_){ d.hidden=true; } } });
 }
 function irParametros(campo){
   const ir=()=>{ fecharJanelasTodas(); trocarTab("par"); setTimeout(()=>irAoCampo(`[data-e="${campo}"]`), 120); };
@@ -6925,6 +7008,87 @@ $("#sgCartao").onclick=()=>{ if(!dlgS) return; const r=dlgS.ref; sgGravar(); con
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-cartao]"); if(!b) return; const h=S.historico.find(x=>x.id===b.dataset.cartao); if(h) abrirCartao(h.refProd, h.lote); });
 
 
+// ---- Cartões de garantia (a partir de scmprojects.pt/garantia.html): sujeito à garantia legal de consumo (cliente particular) e fora dela (cliente empresarial)
+const GAR_URL = "scmprojects.pt/garantia.html";
+const GAR_FMT = {a6:{w:105,h:148,n:"A6 · 105 × 148 mm"}, a5:{w:148,h:210,n:"A5 · 148 × 210 mm"}};
+const GAR_EXCL = "Não demonstram, por si só, um defeito de fabrico: utilização contrária às instruções ou à finalidade acordada; quedas ou impactos acidentais; sobrecarga; montagem incorreta não imputável à SCM Projects; alterações feitas por terceiros; desgaste normal; exposição a condições ambientais e temperaturas fora dos limites comunicados.";
+function garantiaConteudo(g){
+  const p = g.tipo!=="emp", S_=[];
+  if(p){
+    S_.push(["Garantia legal","Esta peça física está sujeita à garantia legal de conformidade do Decreto-Lei n.º 84/2021, de 18 de outubro: 3 anos a contar da entrega, para faltas de conformidade em bens móveis novos."]);
+    S_.push(["Presunção","Nos primeiros 2 anos presume-se que a falta já existia na entrega, salvo se for incompatível com a natureza do bem ou da falta. Depois desse período, cabe ao consumidor provar que a falta existia na entrega."]);
+    S_.push(["Direitos","Reparação ou substituição gratuitas, redução proporcional do preço ou resolução do contrato, nas condições e pela sequência previstas na lei. A solução depende da peça e do caso."]);
+    if(g.dig) S_.push(["Ficheiros digitais","Se o contrato incluir um ficheiro digital (por exemplo, CAD ou preparado para impressão), pode aplicar-se o regime dos conteúdos digitais do mesmo diploma: em regra, 2 anos num fornecimento único."]);
+    S_.push(["Quando pode ficar fora da garantia", GAR_EXCL+" Cada caso é avaliado; nenhuma exclusão elimina os direitos legais do consumidor quando exista falta de conformidade imputável à SCM Projects."]);
+  } else {
+    S_.push(["Enquadramento","Fornecimento para fins empresariais ou profissionais: o cliente não é considerado consumidor, pelo que não se aplica a garantia legal de consumo do Decreto-Lei n.º 84/2021. Os direitos e responsabilidades resultam do contrato, da natureza do fornecimento e do Código Civil."]);
+    S_.push(["Peças e componentes","O orçamento ou a encomenda identifica especificações, quantidade, material, tolerâncias e utilização prevista. Em caso de divergência, aplicam-se as regras da compra e venda de coisas defeituosas (artigo 913.º e seguintes do Código Civil)."]);
+    S_.push(["Trabalhos por encomenda","Se forem qualificados como empreitada, aplicam-se os artigos 1207.º e seguintes do Código Civil (verificação, comunicação de defeitos e meios de correção). Os prazos e os direitos dependem do contrato e das circunstâncias."]);
+    if(g.dig) S_.push(["Modelação e ficheiros","O regime depende da natureza do contrato: prestação de serviços, empreitada, conteúdo digital ou contrato misto."]);
+    S_.push(["Quando pode ficar fora da garantia", GAR_EXCL+" Cada caso é avaliado."]);
+  }
+  S_.push(["Como pedir assistência","Envia, sempre que possível: a referência da encomenda e a data de entrega; a descrição do problema e quando foi detetado; fotografias da peça; as condições de utilização, montagem e manutenção. A SCM Projects analisa o pedido e indica os passos seguintes."]);
+  return {sub: p?"Cliente particular · garantia legal de consumo":"Cliente empresarial · fora do regime de consumo", tag: p?"SUJEITO À GARANTIA LEGAL":"NÃO SUJEITO À GARANTIA DE CONSUMO", secs:S_,
+    nota: p?"Cartão informativo. Os teus direitos legais mantêm-se sempre salvaguardados.":"Cartão informativo. Não substitui a lei nem o contrato."};
+}
+function garantiaRender(g, k){
+  const e=S.emitente, d=GAR_FMT[g.fmt]||GAR_FMT.a6, C=garantiaConteudo(g), logo = e.logo ? `<img src="${esc(e.logo)}" alt="">` : `<img src="${LOGO_SCM}" alt="">`;
+  const dt = ISO_OK.test(g.entrega||"") ? fmtISO(g.entrega) : "";
+  const idc = [`<div><b>Encomenda</b>${g.enc?esc(g.enc):"____________"}</div>`, `<div><b>Data de entrega</b>${dt?esc(dt):"__/__/____"}</div>`];
+  if(g.lote) idc.push(`<div><b>${esc(g.loteRot||"Lote")}</b>${esc(g.lote)}</div>`);
+  return `<div class="cartao ${g.tipo==="emp"?"gar-e":"gar-p"}" style="width:${d.w}mm;height:${d.h}mm;--k:${k}"><div class="ct-top">${logo}<div class="ct-emit">${esc(e.marca||e.nome||"Impressão 3D")}${(e.marca&&e.nome)?`<small>${esc(e.nome)}</small>`:""}</div></div>
+    <div class="ct-prod">Cartão de garantia<small>${esc(C.sub)}</small><span class="gar-tag">${esc(C.tag)}</span>${g.desc?`<span class="ct-d">${esc(g.desc)}</span>`:""}</div>
+    <div class="ct-id">${idc.join("")}</div>
+    ${C.secs.map(s=>`<div class="ct-s"><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div>`).join("")}
+    <div class="ct-foot">${esc(C.nota)} Mais informação: ${esc(GAR_URL)}${(e.morada||e.email)?"<br>"+esc([e.morada,e.email].filter(Boolean).join(" · ")):""}</div></div>`;
+}
+// Escolhe o maior tamanho de letra que cabe, sem descer abaixo de uma letra legível.
+function garantiaAjustar(g){
+  const d=GAR_FMT[g.fmt]||GAR_FMT.a6, kmax=Math.min(1.7, Math.sqrt(d.w*d.h/4500)*0.95), kmin=1.0; let k=kmax, cabe=false;
+  const box=document.createElement("div"); box.style.cssText="position:fixed;left:-9999px;top:0;visibility:hidden"; document.body.appendChild(box);
+  for(let i=0;i<60;i++){ box.innerHTML=garantiaRender(g,k.toFixed(3)); const el=box.firstChild; if(el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1){ cabe=true; break; } if(k<=kmin) break; k=Math.max(kmin,k*0.97); }
+  box.remove(); return {k:+k.toFixed(3), cabe};
+}
+let dlgG=null;
+function garantiaPadrao(h){ const x=h.garantia||{}; return {tipo:x.tipo==="emp"?"emp":"part", fmt:GAR_FMT[x.fmt]?x.fmt:"a6", entrega:ISO_OK.test(x.entrega||"")?x.entrega:"", dig:x.dig!==undefined?!!x.dig:(ehModelacao(h)||num(h.form&&h.form.modelacaoH)>0)}; }
+function garantiaLer(){
+  const h=dlgG.h, v=garantiaPadrao(h);
+  v.tipo=$("#gTipo").value==="emp"?"emp":"part"; v.fmt=GAR_FMT[$("#gFmt").value]?$("#gFmt").value:"a6"; v.entrega=$("#gEnt").value||""; v.dig=$("#gDig").checked;
+  return Object.assign(v,{enc:h.encNumero||"", desc:String(h.desc||(h.form&&h.form.desc)||"").trim(), lote:h.lote?(h.serieIni?serieGama(h):h.lote):"", loteRot:h.serieIni?"Nº de série":"Lote"});
+}
+function garantiaAtualizar(){
+  if(!dlgG) return; const g=garantiaLer(), aj=garantiaAjustar(g), d=GAR_FMT[g.fmt], al=[];
+  $("#gTipoH").textContent = g.tipo==="emp" ? "Para quem compra para fins empresariais ou profissionais: aplica-se o contrato e o Código Civil." : "Para quem compra para fins alheios à atividade profissional: aplica-se a garantia legal de 3 anos (Decreto-Lei n.º 84/2021).";
+  $("#gPrev").innerHTML = garantiaRender(g, aj.k);
+  if(!aj.cabe) al.push("⚠ O texto não cabe neste formato com letra legível: escolhe um formato maior.");
+  const e=S.emitente, f=[]; if(!e.morada) f.push("morada"); if(!e.email) f.push("email"); if(f.length) al.push("Falta "+f.join(" e ")+" do emitente em Parâmetros: o cartão sai sem esses dados de contacto.");
+  $("#gAlerta").textContent=al.join(" "); $("#gAlerta").style.color = aj.cabe ? "" : "#B3261E";
+  $("#gPrevNota").textContent=`Tamanho real (${d.w} × ${d.h} mm).`; dlgG.cabe=aj.cabe; dlgG.k=aj.k; dlgG.g=g;
+}
+function abrirGar(id){
+  const h=S.historico.find(x=>x.id===id); if(!h) return; dlgG={h, cabe:true, k:1.2};
+  const v=garantiaPadrao(h);
+  $("#gTitulo").textContent="Cartão de garantia"; $("#gSub").textContent=[h.encNumero||h.numero, h.desc].filter(Boolean).join(" · ");
+  $("#gFmt").innerHTML=Object.keys(GAR_FMT).map(k=>`<option value="${k}">${GAR_FMT[k].n}</option>`).join("");
+  $("#gTipo").value=v.tipo; $("#gFmt").value=v.fmt; $("#gEnt").value=v.entrega; $("#gDig").checked=v.dig; $("#gQtd").value=1;
+  $("#dlgGar").hidden=false; garantiaAtualizar(); $("#gTipo").focus();
+}
+function garantiaGuardar(){ if(!dlgG) return; const g=garantiaLer(); dlgG.h.garantia={tipo:g.tipo, fmt:g.fmt, entrega:g.entrega, dig:g.dig}; save(); }
+function fecharGar(){ if(dlgG){ try{ garantiaGuardar(); }catch(_){} } dlgG=null; $("#dlgGar").hidden=true; $("#gPrev").innerHTML=""; }
+["#gTipo","#gFmt","#gEnt","#gDig"].forEach(s=>{ $(s).addEventListener("input", garantiaAtualizar); $(s).addEventListener("change", garantiaAtualizar); });
+$("#gX").onclick=fecharGar; $("#gCancel").onclick=fecharGar;
+$("#dlgGar").addEventListener("click", e=>{ if(e.target===$("#dlgGar")) fecharGar(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && dlgG && !$("#dlgGar").hidden && $("#docOverlay").hidden && $("#dlgCtPrev").hidden){ e.stopPropagation(); fecharGar(); } }, true);
+$("#gOk").onclick=()=>{
+  if(!dlgG) return; garantiaAtualizar(); if(!dlgG.cabe){ toast("O texto não cabe neste formato: escolhe um formato maior."); return; }
+  const g=dlgG.g, k=dlgG.k, n=Math.min(200, Math.max(1, Math.round(num($("#gQtd").value,1)))), d=GAR_FMT[g.fmt];
+  const um=Array(n).fill(garantiaRender(g,k)).join(""), nome=g.tipo==="emp"?"cliente empresarial (fora do regime de consumo)":"cliente particular (garantia legal)";
+  fecharGar();
+  abrirDoc(`<div class="noprint hint" style="margin-bottom:10px">Cartão de garantia, ${esc(nome)}: ${n} ${n!==1?"cartões":"cartão"} a tamanho real (${d.w} × ${d.h} mm). Para PDF: «Imprimir» e escolhe «Guardar como PDF», com escala 100 %, sem «ajustar à página». Corta pelas linhas.</div><div class="cartoes">${um}</div>`);
+  setTimeout(()=>{ try{ window.print(); }catch(_){ } }, 450);
+};
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-gar]"); if(b){ e.preventDefault(); abrirGar(b.dataset.gar); } });
+
 // ---- Encomendas: quando o cliente encomenda, o orçamento passa a encomenda (ENC AAAA/001) e o orçamento fica por detrás ----
 function formatoEnc(seq, ano){ return `ENC ${ano}/${String(seq).padStart(3,"0")}`; }
 function seqEnc(n){ const m=/(\d{4})\/(\d+)\s*$/.exec(String(n||"")); return m ? {ano:+m[1], seq:+m[2]} : null; }
@@ -7314,6 +7478,8 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.2", t:"Quantidade total e quantidade por encomenda: no orçamento indicas, por exemplo, 1000 porta-chaves em encomendas de 100. O preço de cada encomenda é calculado para o seu lote e o orçamento mostra o plano (10 encomendas de 100) e o total. No Histórico, a encomenda tem o botão «Próxima encomenda (2/10)», que cria uma a uma, ou todas de uma vez, cada uma com o seu número, produção, lote e pagamento."},
+  {v:"6.1", t:"Cartões de garantia, com base na página scmprojects.pt/garantia.html: um para quando a venda está sujeita à garantia legal de consumo (cliente particular, Decreto-Lei n.º 84/2021) e outro para quando não está (cliente empresarial, contrato e Código Civil). Botão «Garantia» em cada encomenda do Histórico, com pré-visualização, formatos A6 e A5 e PDF para imprimir."},
   {v:"6.0", t:"Alerta de validade: quando o prazo de validade de um orçamento termina sem ter passado a encomendado, a página Início mostra um aviso com o orçamento e o botão «Rejeitar» (ou «Rejeitar todos»), e o Histórico marca-o com «Validade terminada». Histórico público: só aparecem os produtos encomendados."},
   {v:"5.9", t:"Encargos só contam a partir do início de atividade (1/1/2027): os seguros (acidentes de trabalho e pessoais) deixam de entrar no preço e no Balanço antes dessa data e passam a entrar automaticamente a partir dela; a Segurança Social não gera reserva nem contribuição antes disso e a isenção inicial de 12 meses vai de 1/1/2027 a 1/1/2028."},
   {v:"5.8", t:"Histórico dos orçamentos: cada orçamento mostra também o preço por unidade, ao lado do preço total."},
@@ -8105,6 +8271,8 @@ function renderHis(){
       cadeiaProduto(h.id).length>1 ? btn("ghost","data-prodhist",h.id,"Produto","Histórico deste produto (todas as repetições e as falhas)") : "",
       h.produzido ? btn("ghost","data-ficha",h.id,"Ficha","Ficha pós-produção "+(h.prodNumero||"")) : "",
       h.produzido ? btn("ghost","data-falhas",h.id,"Falhas","Ver ou corrigir as falhas de produção") : "",
+      (()=>{ const I=infoPlano(h); return (I && (!h.planoId || (h.parcelaN||1)===I.k-1)) ? btn("ghost","data-parc",h.id,`Próxima encomenda (${I.k}/${I.P.N})`,"Cria a próxima encomenda deste plano (ou todas as que faltam)") : ""; })(),
+      ehEncomenda(h) ? btn("ghost","data-gar",h.id,"Garantia","Cartão de garantia: com garantia legal (cliente particular) ou fora do regime de consumo (cliente empresarial)") : "",
       (h.lote && !h.rejeitado) ? `<button class="btn sm ghost" type="button" data-cartao="${esc(h.id)}" title="Cartão de identificação deste lote, com PDF para imprimir">Cartão</button>` : ""
     ].join("");
     const perigo = [
@@ -8122,7 +8290,7 @@ function renderHis(){
           <div>${(ehEncomenda(h)&&h.encNumero)
             ? `<div class="hc-num">${esc(h.encNumero)} <span class="hint">· encomenda${h.encomendadoEm?" de "+esc(fmtISO(h.encomendadoEm)):""}</span></div><div class="hint hc-orc">📄 Orçamento ${esc(h.numero||"—")} · ${esc(h.data)}</div>`
             : `<div class="hc-num">${esc(h.numero||"—")} <span class="hint">· ${esc(h.data)}</span></div>`}
-          <div class="hc-desc">${esc(h.desc||"—")}</div>
+          <div class="hc-desc">${esc(h.desc||"—")}</div>${(()=>{ const P=planoDoH(h); if(!P) return ""; const L=parcelasDe(h), tot=h.planoId?L.length:(ehEncomenda(h)?1:0); return `<div class="hint">📦 Plano: ${esc(planoTexto(P))}${h.parcelaN?` · esta é a encomenda ${h.parcelaN}/${P.N}`:""}${ehEncomenda(h)?` · criadas ${tot}/${P.N}`:""}</div>`; })()}
           ${h.refProd ? `<div class="hint">🏷 ${esc(h.refProd)}${nomeArtigo(h.refProd)?" · "+esc(nomeArtigo(h.refProd)):""}</div>` : (ehEncomenda(h) ? `<div class="hint">🏷 sem referência de produto</div>` : "")}
           ${(h.lote && !h.rejeitado) ? `<div class="hint">📦 ${h.serieIni?"Nº de série":"Lote"} ${esc(h.lote)} <select data-idtipo="${esc(h.id)}" aria-label="Tipo de identificação" title="Lote (um por encomenda) ou número de série (um por unidade)" style="width:auto;padding:1px 6px;font-size:12px;margin-left:4px"><option value="lote"${h.serieIni?"":" selected"}>lote</option><option value="serie"${h.serieIni?" selected":""}>nº de série</option></select></div>` : ""}
           ${h.form&&h.form.cliente?`<div class="hint">${esc(h.form.cliente)}</div>`:""}
@@ -8171,6 +8339,17 @@ function renderHis(){
     $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
     render(); trocarTab("orc");
     toast(`Repetição de ${h.numero||"orçamento"} pronta.` + " Se a modelação já foi cobrada, põe-na a 0.", 7000);
+  });
+  $$("[data-parc]").forEach(b=> b.onclick = async ()=>{
+    const h=S.historico.find(x=>x.id===b.dataset.parc), I=h&&infoPlano(h); if(!I) return;
+    const falta=I.P.N-I.k+1; let r="ok";
+    if(falta>1){
+      r=await pergunta("Criar encomendas do plano", `<p>O plano tem <b>${esc(planoTexto(I.P))}</b>. Já existem ${I.k-1}. Cada encomenda fica com o seu número, lote, produção e pagamento.</p><p>Criar só a próxima (${I.k}/${I.P.N}) ou as ${falta} que faltam?</p>`, "Só a próxima", `Todas as ${falta}`, "Cancelar");
+      if(r==="cancel") return;
+    }
+    const n = r==="alt" ? falta : 1; let ult=null;
+    for(let i=0;i<n;i++){ const nova=criarParcela(h); if(!nova) break; ult=nova; }
+    if(ult){ save(); renderHis(); render(); toast(n>1?`${n} encomendas criadas (até ${ult.encNumero||ult.numero}).`:`Encomenda ${ult.parcelaN}/${I.P.N} criada: ${ult.encNumero||ult.numero}.`); }
   });
   $$("[data-hcopy]").forEach(b=> b.onclick = ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.hcopy); if(!h) return;
@@ -9492,6 +9671,7 @@ function docCliente(opts){
   const f=S.form, r=calc(Math.max(1,Math.round(num(f.qtd,1))));
   const envio = envioDe(r.q), iva = formSeguro(f).iva;
   const subtotal = r.preco + envio;
+  const PLV = (!pos && !r.oferta) ? planoValores(f) : null;
   const valorIva = subtotal*iva/100;
   const total = subtotal + valorIva;
   const modo = f.tipoOrc==="modelacao";
@@ -9552,7 +9732,8 @@ function docCliente(opts){
     </div>
     ${sec(det?"Decomposição do preço":"Descrição", det?"valores finais, já com tudo incluído":"")}
     <table class="doc-t"><thead>${cabTab}</thead><tbody>${linhas.join("")}</tbody></table>
-    <div class="doc-tot"><span class="l">Total${iva>0?" com IVA":""}</span><span class="v">${eurT(total)}</span></div>
+    <div class="doc-tot"><span class="l">Total${iva>0?" com IVA":""}${PLV?" · esta encomenda":""}</span><span class="v">${eurT(total)}</span></div>
+    ${PLV?`<div class="doc-nota"><b>Plano de encomendas.</b> Quantidade total: ${esc(planoTexto(PLV))}. ${PLV.oferta?"":`Valor de cada encomenda de ${PLV.q} un.: ${eurT(PLV.pq)}${PLV.resto!==PLV.q?`; a última, de ${PLV.resto} un.: ${eurT(PLV.ult)}`:""}${iva>0?" (sem IVA)":""}. <b>Total do plano: ${eurT(PLV.total*(1+iva/100))}${iva>0?" com IVA":""}.</b>`} Cada encomenda é produzida, faturada e entregue em separado.</div>`:""}
     ${modo?"":sec("Especificações técnicas")+specsCorpo(r,pos)}
     ${f.nota?`${sec("Observações")}<div class="doc-nota">${esc(f.nota)}</div>`:""}
     ${sec(pos ? "Notas técnicas" : "Condições")}
