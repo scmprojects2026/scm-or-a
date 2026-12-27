@@ -1365,15 +1365,6 @@ table.doc-t + .doc-nota{margin-top:9pt}
       </div>
 
 
-      <div id="wrapFalha" style="margin-top:14px">
-        <div class="f"><label>Diluir falhas de uma encomenda anterior</label>
-          <select data-f="falhaId" id="selFalha"></select>
-          <span class="hint" id="falhaHint"></span></div>
-        <div class="f" id="wrapFalhaValor" hidden style="margin-top:10px;max-width:260px"><label>Valor a diluir (€)</label>
-          <input type="number" min="0" step="0.5" data-f="falhaValor">
-          <span class="hint">Por defeito o que falta recuperar (peças falhadas × custo por peça). Podes pôr outro valor.</span></div>
-      </div>
-
       <div id="wrapRep" style="margin-top:14px">
         <div class="f"><label>Encomenda repetida: ligar ao orçamento anterior do mesmo produto</label>
           <select data-f="anteriorId" id="selAnterior"></select>
@@ -2416,7 +2407,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.5";
+const APP_VERSAO = "6.6";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -2602,6 +2593,7 @@ function calc(q){
   // Custos gerais lançados no Balanço, diluídos por hora de máquina e limitados a um teto da produção
   const geraisBruto = soMod ? 0 : num(p.geraisH)*horasTotal;
   const gerais    = Math.min(geraisBruto, producao*Math.max(0, num(p.geraisTeto===undefined?5:p.geraisTeto))/100);
+  const gerSS     = gerais*Math.min(1,Math.max(0,num(p.geraisSS)));      // parte dos gerais que é Segurança Social (só quando há valor a pagar)
   const fixos    = moFixa+model+emb;
   // Falhas de produção do ano, diluídas por hora de máquina (como os custos gerais) e limitadas a um teto da produção
   const falhasBruto = soMod ? 0 : num(p.falhasH)*horasTotal;
@@ -2656,7 +2648,7 @@ function calc(q){
     maquinaEnergia: maquina+energia,
     eurHoraMaquina: horasTotal>0 ? (maquina+energia)/horasTotal : 0,
     eurHoraEnergia: horasTotal>0 ? energia/horasTotal : 0,
-    model,modelTotal,modelServ,modelCompra,modelS,modelC,txModel,amortUn,emb,reserva,seguro,seguroMaq,seguroCad,seguroP,seguroPMaq,seguroPCad,gerais,geraisBruto,falhasDil,falhasBruto,custo,custoSemModel,
+    model,modelTotal,modelServ,modelCompra,modelS,modelC,txModel,amortUn,emb,reserva,seguro,seguroMaq,seguroCad,seguroP,seguroPMaq,seguroPCad,gerais,gerSS,geraisBruto,falhasDil,falhasBruto,custo,custoSemModel,
     preco:precoFinal, precoTabela, precoVenda, desconto, lucroTabela, precoEquilibrio, precoMinMargem, mMin, recup, recupP, recupF, oferta, lucro, margemEfetiva,
   };
 }
@@ -3051,7 +3043,7 @@ function render(){
   const gHint = document.getElementById("geraisHint");
   if(gHint){ const g=geraisTaxas();
     gHint.textContent = g.base<=0.004 ? `Ainda não lançaste custos gerais em ${g.ano} (Balanço anual · «Custos que a app não regista»), por isso não há nada a diluir.`
-      : `${g.on?"":"(Desligado) "}Custos lançados em ${g.ano} (software, outros custos operacionais e subcontratações): ${eur(g.base)} ÷ ${dec(g.horas,0)} h produtivas/ano = ${dec(g.porHora,3)} €/h de máquina. Cada orçamento leva só a parte das suas horas e nunca mais de ${dec(g.teto,1)} % do custo de produção, para o valor por unidade não subir muito. É custo interno: não aparece como linha na proposta ao cliente.`; }
+      : `${g.on?"":"(Desligado) "}Custos lançados em ${g.ano} (software, outros custos operacionais e subcontratações${g.ss>0.004?" e "+eur(g.ss)+" de Segurança Social a pagar":""}): ${eur(g.base)} ÷ ${dec(g.horas,0)} h produtivas/ano = ${dec(g.porHora,3)} €/h de máquina. Cada orçamento leva só a parte das suas horas e nunca mais de ${dec(g.teto,1)} % do custo de produção, para o valor por unidade não subir muito. É custo interno: não aparece como linha na proposta ao cliente.`; }
   const mqEn = document.getElementById("maqEnergiaHint");
   if(mqEn){
     const eImp = (num(S.params.wattsImp)/1000)*num(S.params.kwh);
@@ -3142,7 +3134,6 @@ function render(){
   const pendR = S.historico.filter(h=>h.oferta && (!h.recuperado || h.id===f.recupId));
   const wRec = document.getElementById("wrapRecup"), wDes = document.getElementById("wrapDesc");
   if(wRec) wRec.hidden = !!f.oferta;
-  const wFa = document.getElementById("wrapFalha"); if(wFa) wFa.hidden = !!f.oferta;
   if(wDes) wDes.hidden = !!f.oferta;
   const ofh = document.getElementById("ofertaHint");
   if(ofh) ofh.textContent = f.oferta
@@ -3162,25 +3153,6 @@ function render(){
   const rcH = document.getElementById("recupHint");
   if(rcH) rcH.textContent = pendR.length===0 ? "Sem protótipos oferecidos por recuperar."
     : (r.recup>0 ? `+ ${eur(r.recup/q)} em cada uma das ${q} unidade${q>1?"s":""}` : "Escolhe um protótipo para diluir o custo nesta encomenda.");
-  // ---- falhas de encomendas anteriores, diluídas pelas peças deste orçamento ----
-  const pendF = falhasPorRecuperar(f.numero).filter(x=>x.resta>0.004 || x.h.id===f.falhaId);
-  const selF = document.getElementById("selFalha");
-  if(selF){
-    const chaveF = q+"#"+pendF.map(x=>x.h.id+":"+x.resta+":"+x.pecas+":"+x.qtd).join("|");
-    if(selF.dataset.chave!==chaveF){
-      selF.dataset.chave = chaveF;
-      selF.innerHTML = `<option value="">— nenhuma —</option>` + pendF.map(x=>
-        `<option value="${esc(x.h.id)}"${q<x.qtd?" disabled":""}>${esc(x.h.encNumero||x.h.numero||"")} · ${esc(x.h.desc||"—")} · ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · por recuperar ${eur(x.resta)}${q<x.qtd?` · precisa de ${x.qtd}+ unidades`:""}</option>`).join("");
-    }
-    if(document.activeElement!==selF) selF.value = (f.falhaId && pendF.some(x=>x.h.id===f.falhaId)) ? f.falhaId : "";
-  }
-  const wFV = document.getElementById("wrapFalhaValor");
-  if(wFV) wFV.hidden = !(f.falhaId && pendF.some(x=>x.h.id===f.falhaId && q>=x.qtd));
-  const faH = document.getElementById("falhaHint");
-  const pendOk = pendF.filter(x=>q>=x.qtd);
-  if(faH) faH.textContent = pendF.length===0 ? "Sem falhas por recuperar."
-    : pendOk.length===0 ? `Só se diluem falhas em orçamentos com quantidade igual ou superior à da encomenda que falhou (mínimo ${Math.min.apply(null,pendF.map(x=>x.qtd))} unidade${Math.min.apply(null,pendF.map(x=>x.qtd))!==1?"s":""}).`
-    : (r.recupF>0 ? `+ ${eur(r.recupF/q)} em cada uma das ${q} unidade${q>1?"s":""}` : "Escolhe uma encomenda com falhas para diluir o prejuízo nesta.");
   // ---- encomenda repetida: ligação ao orçamento anterior e histórico do produto ----
   const selA = document.getElementById("selAnterior");
   if(selA){
@@ -3348,6 +3320,7 @@ function aplicarModoOrc(){
 function fillForm(){
   fillRefSelect(); cliPintaLista();
   S.form.validade = validadeDias(S.form.validade);
+  S.form.falhaId=""; S.form.falhaValor=0;   // as falhas passam a diluir-se pelos custos gerais; já não se escolhem à mão
   $$("[data-f]").forEach(el=>{
     const k = el.dataset.f;
     if(el.type==="checkbox") el.checked = !!S.form[k]; else el.value = S.form[k] ?? "";
@@ -3385,11 +3358,6 @@ document.addEventListener("input", e=>{
     if(k==="refArtigo"){                                  // o artigo escolhido dá a descrição, se ainda estiver vazia
       const a=artigosCat().find(x=>x.ref===el.value);
       if(a && !String(S.form.desc||"").trim()){ S.form.desc=a.nome; const de=document.querySelector('[data-f="desc"]'); if(de) de.value=a.nome; }
-    }
-    if(k==="falhaId"){
-      const it = falhasPorRecuperar(S.form.numero).find(x=>x.h.id===el.value);
-      S.form.falhaValor = it ? +it.resta.toFixed(2) : 0;
-      const fv = document.querySelector('[data-f="falhaValor"]'); if(fv) fv.value = S.form.falhaValor;
     }
     if(k==="recupId"){
       const pr = S.historico.find(h=>h.id===el.value);
@@ -3987,6 +3955,7 @@ const FISCAL_REF = {
 const FISCAL_CAMPOS = {ias:"IAS (€)", dedBval:"Dedução específica categoria B (€)", escaloes:"Escalões de IRS", ssTaxa:"Taxa da Segurança Social (%)", ssPctServ:"Rendimento relevante dos serviços (%)", ssPctBens:"Rendimento relevante dos bens (%)"};
 const FIN_IAS = {2025:522.50, 2026:537.13};
 const FIN_CATS = {soft:"Software e serviços", out:"Outros custos operacionais", sub:"Subcontratações (serviços de terceiros)", enc:"Outros encargos (depois do lucro operacional)"};
+const ENC_ORC_DESDE = "2027-01-01";   // os seguros só entram nos orçamentos novos a partir desta data
 const FIN_INICIO = "2027-01-01";   // início da atividade (alterável nos parâmetros)
 let finAnoSel = new Date().getFullYear();
 const FIN_ANO_MAX = 2065;
@@ -6225,6 +6194,7 @@ function seguroTaxas(sg, tipo){
   const enc=Math.max(0,Math.round(num(sg.encPrev)));
   const pedido = sg.estado==="ativo" && !!sg.incluir && va>0;
   let ini="0000-01-01"; try{ ini=finLer().inicio; }catch(_){}
+  const minOrc=(typeof window!=="undefined" && window.__ENC_ORC_DESDE) || ENC_ORC_DESDE; if(ini<minOrc) ini=minOrc;   // nunca antes de 1/1/2027
   const comecou = hojeISO()>=ini;      // os encargos só contam a partir do início de atividade
   const ativo = pedido && comecou, espera = pedido && !comecou;
   const porHora = va/horas, porEnc = enc>0 ? va/enc : 0;
@@ -6238,9 +6208,9 @@ function seguroTaxas(sg, tipo){
 // (Os lançamentos que falam de «seguro» ficam de fora: o seguro já entra pela área Encargos.)
 function geraisTaxas(){
   const ano=new Date().getFullYear(), P=(S&&S.params)||{};
-  const base=geraisBaseAno(ano);
+  const base=geraisBaseAno(ano), ss=ssAPagarAno(ano);
   const horas=Math.max(1,num(P.horasAno,1000)), on=P.geraisOn===undefined || num(P.geraisOn)!==0, teto=Math.max(0,num(P.geraisTeto===undefined?5:P.geraisTeto));
-  return {ano,base,horas,on,teto,porHora:base/horas,hora:on?base/horas:0};
+  return {ano,base,ss,partSS:base>0.004?Math.min(1,ss/base):0,horas,on,teto,porHora:base/horas,hora:on?base/horas:0};
 }
 // Falhas de produção do ano ainda não diluídas em encomendas diretas (resta), divididas pelas horas produtivas do ano.
 function falhasBaseAno(ano){
@@ -6269,7 +6239,7 @@ function sincronizarSeguro(){
   try{ const fh=Math.round(falhasTaxas().hora*1e6)/1e6; if(num(S.params.falhasH)!==fh) S.params.falhasH=fh; }catch(_){}
   if(S.params.geraisOn===undefined) S.params.geraisOn=1;
   if(S.params.geraisTeto===undefined) S.params.geraisTeto=5;
-  try{ const gh=Math.round(geraisTaxas().hora*1e6)/1e6; if(num(S.params.geraisH)!==gh) S.params.geraisH=gh; }catch(_){}
+  try{ const gt=geraisTaxas(), gh=Math.round(gt.hora*1e6)/1e6, gs=Math.round(gt.partSS*1e6)/1e6; if(num(S.params.geraisH)!==gh) S.params.geraisH=gh; if(num(S.params.geraisSS)!==gs) S.params.geraisSS=gs; }catch(_){}
   const t=seguroTaxas(undefined,"w"), h=Math.round(t.hora*1e6)/1e6, e=Math.round(t.porEncomenda*1e6)/1e6;
   if(num(S.params.seguroH)!==h) S.params.seguroH=h;
   if(num(S.params.seguroEnc)!==e) S.params.seguroEnc=e;
@@ -6400,7 +6370,8 @@ function diluicaoGerais(){
   const cur=new Date().getFullYear(), info={itens:new Map(), carry:{}};
   const its=finLer().custos.filter(custoGeral).map(k=>({k, id:k.id, ano:+String(k.data).slice(0,4), data:k.data, valor:Math.max(0,num(k.valor)), dil:!!k.dil, rec:0, liq:false, liqAno:0})).filter(i=>i.valor>0);
   if(!its.length) return info;
-  const rec=recPorAno("ger"), y0=Math.min(...its.map(i=>i.ano)), y1=Math.max(cur,...its.map(i=>i.ano));
+  const rec=Object.assign({},recPorAno("ger")), rss=recPorAno("gss"); Object.keys(rss).forEach(y=>{ rec[y]=Math.max(0,num(rec[y])-num(rss[y])); });   // a parte da Segurança Social não abate aos custos lançados
+  const y0=Math.min(...its.map(i=>i.ano)), y1=Math.max(cur,...its.map(i=>i.ano));
   let trans=[];
   for(let y=y0;y<=y1;y++){
     const vig=trans.concat(its.filter(i=>i.ano===y).sort((a,b)=>String(a.data).localeCompare(String(b.data))));
@@ -6412,9 +6383,13 @@ function diluicaoGerais(){
   its.forEach(i=>info.itens.set(i.id,i));
   return info;
 }
+// Segurança Social a pagar no ano, pelos cálculos da lei (isenção inicial, regra dos 4 IAS…). Só entra nos custos gerais se houver valor a pagar.
+function ssAPagarAno(ano){
+  try{ const v=num(encMeses(ano).tot.res); return v>0.004 ? Math.round(v*100)/100 : 0; }catch(_){ return 0; }
+}
 function geraisBaseAno(ano){
   const F=finLer(), D=diluicaoGerais();
-  return F.custos.reduce((a,k)=> a + ((custoGeral(k) && String(k.data).slice(0,4)===String(ano)) ? Math.max(0,num(k.valor)) : 0), 0) + num(D.carry[ano]);
+  return ssAPagarAno(ano) + F.custos.reduce((a,k)=> a + ((custoGeral(k) && String(k.data).slice(0,4)===String(ano)) ? Math.max(0,num(k.valor)) : 0), 0) + num(D.carry[ano]);
 }
 // Seguros: dívida que transita para «ano» (só se a apólice tiver «transita»).
 function seguroTransito(tipo, ano){
@@ -6483,6 +6458,9 @@ function diluicaoCard(ano){
     const c=seguroTransito(t,ano), rec=num(recPorAno(campo)[ano]), v=pr+c, e=dilEstado(v,rec,!!sg.transita,ano,cur);
     L.push({t:"Seguro", d:`${nome} ${ano}${c>0.004?` (inclui ${eur(c)} transitado)`:""}`, v, r:Math.min(rec,v), e});
   });
+  const ssV=ssAPagarAno(ano);
+  if(ssV>0.004){ const rec=Math.min(ssV,num(recPorAno("gss")[ano])), e=dilEstado(ssV,rec,false,ano,cur);
+    L.push({t:"Segurança Social", d:`Contribuições estimadas de ${ano} (a pagar)`, v:ssV, r:rec, e}); }
   const fo=falhasBaseAnoProprio(ano), fc=falhasTransito(ano), fv=fo+fc;
   if(fv>0.004){ const rec=num(recPorAno("fal")[ano]), e=dilEstado(fv,rec,!!num((S.params||{}).falhasTransita),ano,cur);
     L.push({t:"Falhas", d:`Falhas de produção ${ano}${fc>0.004?` (inclui ${eur(fc)} transitado)`:""}`, v:fv, r:Math.min(rec,fv), e}); }
@@ -6544,7 +6522,7 @@ function encIndicadores(ano){
   const falta = base<=0.004 ? "Ainda não lançaste custos gerais neste ano." : rest<=0.004 ? "✔ Liquidados: custos de "+ano+" totalmente recuperados nas encomendas pagas."
     : (gA.hora>0 && ano===cur ? `Faltam ${eur(rest)}. À taxa atual (${dec(gA.hora,3)} €/h) são cerca de ${dec(rest/gA.hora,0)} h de máquina em encomendas pagas, se o teto não cortar a diluição.` : `Faltam ${eur(rest)} por recuperar.`);
   const ind2=`<div class="card"><p class="eyebrow">Indicador 2 · Recuperação dos custos gerais de ${ano}</p>
-    <div class="kpis">${kp("Lançado em "+ano, eur(base), (()=>{ const c=num(diluicaoGerais().carry[ano]); return c>0.004?`inclui ${eur(c)} transitados de anos anteriores`:"software, outros custos e subcontratações"; })())}${kp("Já recuperado", eur(rc.rec), `${rc.n} encomenda${rc.n!==1?"s":""} paga${rc.n!==1?"s":""} · ${dec(rc.un,0)} peça${rc.un!==1?"s":""}`)}${kp("Por recuperar", eur(rest), base>0?dec(100-p,1)+" % do lançado":"")}</div>
+    <div class="kpis">${kp("Lançado em "+ano, eur(base), (()=>{ const c=num(diluicaoGerais().carry[ano]); const s=ssAPagarAno(ano); return c>0.004?`inclui ${eur(c)} transitados de anos anteriores`:(s>0.004?`software, outros custos, subcontratações e ${eur(s)} de Segurança Social a pagar`:"software, outros custos e subcontratações"); })())}${kp("Já recuperado", eur(rc.rec), `${rc.n} encomenda${rc.n!==1?"s":""} paga${rc.n!==1?"s":""} · ${dec(rc.un,0)} peça${rc.un!==1?"s":""}`)}${kp("Por recuperar", eur(rest), base>0?dec(100-p,1)+" % do lançado":"")}</div>
     <div style="display:flex;justify-content:space-between;gap:10px;margin:12px 0 4px"><b>Recuperado</b><span class="${p>=100?"cv-lp":""}">${eur(rc.rec)} de ${eur(base)} · ${dec(p,1)} %</span></div>
     <div class="mprog"><i style="width:${p.toFixed(2)}%"></i></div>
     <div class="hint" style="margin-top:6px">${falta}</div>
@@ -7607,6 +7585,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.6", t:"Oferta, repetição e descontos: retirado o seletor «Diluir falhas de uma encomenda anterior», porque as falhas passam automaticamente para os custos que a app não regista e diluem-se com os restantes custos gerais. Os seguros só entram nos orçamentos novos a partir de 1/1/2027 (mesmo que o início de atividade seja anterior). A Segurança Social, calculada como a lei prevê (isenção inicial de 12 meses e depois a regra dos 4 IAS em acumulação), só entra nos custos gerais diluídos quando há valor a pagar: aparece no cartão «Despesas diluídas e liquidadas» e fica liquidada à medida que é recuperada nas encomendas pagas."},
   {v:"6.5", t:"Condições de pagamento: o documento e o texto do orçamento indicam «pronto pagamento». Diluir nos anos seguintes até liquidar: cada custo que a app não regista e cada subcontratação pode transitar para os anos seguintes enquanto não estiver recuperado nas encomendas pagas; o mesmo nos seguros (por apólice). As falhas de produção registadas numa encomenda passam automaticamente para «Custos que a app não regista» (a transitar), diluem-se com os restantes custos gerais nos orçamentos novos e deixam de descontar ao lucro da encomenda. Novo cartão «Despesas diluídas e liquidadas» com o valor, o recuperado e o que falta, e a indicação «✔ Liquidada» quando fica tudo recuperado. A contabilidade não muda: os custos continuam no ano em que foram lançados; só o preço dos orçamentos novos leva o que transita."},
   {v:"6.4", t:"Documento do orçamento sem detalhe: depois da linha do desconto ou promoção (ou do protótipo diluído) aparece o «Preço por unidade» já com o ajuste, antes do envio, do subtotal e do IVA."},
   {v:"6.3", t:"Validade da proposta: o campo passou a seletor de 30 ou 60 dias. As condições do orçamento (documento e texto para o cliente) indicam a validade escolhida e que, depois desse prazo, o orçamento e a encomenda posterior são rejeitados, sendo necessário fazer novo orçamento. Nos Encargos, as despesas que a app não conhece (software, outros custos, subcontratações e outros encargos) passaram a aparecer separadas por mês: um resumo de 12 meses do ano e as listas agrupadas por mês, com o subtotal de cada um."},
@@ -8273,7 +8252,7 @@ function fatSnapshot(h){
     const R=v=>Math.round(v*10000)/10000;
     const lista=Object.keys(mats).map(k=>mats[k]);
     return {cliente:S.form.cliente||"", q, preco:R(r.preco), envio:R(envio), iva:R(ivaV), ivaPct:iva, total:R(sub+ivaV),
-      mat:R(r.material), maq:R(r.maquina), ene:R(r.energia), mo:R(r.mo), model:R(r.model), modelC:R(r.modelC), emb:R(r.emb), res:R(r.reserva), seg:R(r.seguro), segp:R(r.seguroP), ger:R(r.gerais), fal:R(r.falhasDil),
+      mat:R(r.material), maq:R(r.maquina), ene:R(r.energia), mo:R(r.mo), model:R(r.model), modelC:R(r.modelC), emb:R(r.emb), res:R(r.reserva), seg:R(r.seguro), segp:R(r.seguroP), ger:R(r.gerais), gss:R(r.gerSS), fal:R(r.falhasDil),
       custo:R(r.custo), recup:R(r.recup), lucro:R(r.lucro), desconto:R(r.desconto), falhas:0,
       horas:R(r.horasTotal), kwh:R(r.kwhTotal), maqDep:R(r.horasTotal*dep), maqMan:R(r.horasTotal*man),
       g:R(lista.reduce((a,o)=>a+o.g,0)), mats:lista.map(o=>({nome:o.nome,g:R(o.g),eur:R(o.eur)}))};
