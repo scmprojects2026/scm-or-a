@@ -2418,7 +2418,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.3";
+const APP_VERSAO = "6.4";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -7504,6 +7504,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.4", t:"Documento do orçamento sem detalhe: depois da linha do desconto ou promoção (ou do protótipo diluído) aparece o «Preço por unidade» já com o ajuste, antes do envio, do subtotal e do IVA."},
   {v:"6.3", t:"Validade da proposta: o campo passou a seletor de 30 ou 60 dias. As condições do orçamento (documento e texto para o cliente) indicam a validade escolhida e que, depois desse prazo, o orçamento e a encomenda posterior são rejeitados, sendo necessário fazer novo orçamento. Nos Encargos, as despesas que a app não conhece (software, outros custos, subcontratações e outros encargos) passaram a aparecer separadas por mês: um resumo de 12 meses do ano e as listas agrupadas por mês, com o subtotal de cada um."},
   {v:"6.2", t:"Quantidade total e quantidade por encomenda: no orçamento indicas, por exemplo, 1000 porta-chaves em encomendas de 100. O preço de cada encomenda é calculado para o seu lote e o orçamento mostra o plano (10 encomendas de 100) e o total. No Histórico, a encomenda tem o botão «Próxima encomenda (2/10)», que cria uma a uma, ou todas de uma vez, cada uma com o seu número, produção, lote e pagamento."},
   {v:"6.1", t:"Cartões de garantia, com base na página scmprojects.pt/garantia.html: um para quando a venda está sujeita à garantia legal de consumo (cliente particular, Decreto-Lei n.º 84/2021) e outro para quando não está (cliente empresarial, contrato e Código Civil). Botão «Garantia» em cada encomenda do Histórico, com pré-visualização, formatos A6 e A5 e PDF para imprimir."},
@@ -9717,6 +9718,8 @@ function docCliente(opts){
   // desconto, oferta ou protótipo diluído: linhas à vista, para o total bater certo
   ajustesPreco(r).forEach(a=> linhas.push(`<tr><td colspan="${cols}">${esc(a.nome)}</td><td class="r">${eurT(a.valor)}</td></tr>`));
   if(det && r.q>1 && !r.oferta) linhas.push(`<tr><td>Preço por unidade</td><td class="r">${eurT(r.precoVenda/r.q)}</td></tr>`);
+  // Sem detalhe: logo a seguir ao desconto/promoção (ou protótipo diluído), o preço unitário já com o ajuste
+  if(!det && !modo && !r.oferta && ajustesPreco(r).length) linhas.push(`<tr class="un"><td colspan="${cols}"><b>Preço por unidade</b></td><td class="r"><b>${eurT(r.precoVenda/r.q)}</b></td></tr>`);
   if(envio>0) linhas.push(det
     ? `<tr><td>Envio</td><td class="r">${eurT(envio)}</td></tr>`
     : `<tr><td>Envio</td><td class="r">1</td><td class="r">${eurT(envio)}</td><td class="r">${eurT(envio)}</td></tr>`);
