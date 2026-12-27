@@ -402,6 +402,8 @@ tr.rej td:last-child{opacity:1}
 .mprog{height:16px;border-radius:999px;background:#E9F1FB;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
 .mprog>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0362C9,#2D8CF0);transition:width .6s}
 table.his td.num,table.his th.num{text-align:right;white-space:nowrap}
+table.his tr.mes-h td{background:var(--grid2);font-size:.92em;padding-top:7px;padding-bottom:7px;border-top:2px solid var(--rule)}
+table.his tr.mes-h td+td{padding-left:12px}
 table.his th+th,table.his td+td{padding-left:12px}
 table.his input[type=date],table.his select{padding:4px 6px;font-size:12px;border-radius:8px}
 /* Histórico em cartões: fluxo da encomenda e ferramentas agrupadas */
@@ -1337,7 +1339,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
           <div style="display:flex;gap:8px;align-items:center"><input data-f="cliente" id="fCliente" list="dlClientes" autocomplete="off" placeholder="Escolhe da lista ou escreve um novo" style="flex:1;min-width:0"><button type="button" class="btn sm ghost" id="btnClientes" title="Ver e editar a lista de clientes">👥 Clientes</button></div>
           <datalist id="dlClientes"></datalist><span class="hint" id="cliHint">Se escreveres um nome novo, fica acrescentado à lista de clientes.</span></div>
         <div class="f"><label>IVA (%)</label><input type="number" min="0" step="1" data-f="iva"><span class="hint">0 se não liquidas IVA.</span></div>
-        <div class="f"><label>Validade (dias)</label><input type="number" min="1" step="1" data-f="validade"></div>
+        <div class="f"><label>Validade da proposta</label><select data-f="validade"><option value="30">30 dias</option><option value="60">60 dias</option></select><span class="hint">Depois deste prazo o orçamento e a encomenda posterior são rejeitados: é preciso novo orçamento.</span></div>
         <div class="f"><label>Prazo de entrega (dias úteis)</label><input type="number" min="1" step="1" data-f="prazo"></div>
         <div class="f"><label>Nota para o cliente</label><input data-f="nota" placeholder="Opcional"></div>
       </div>
@@ -2416,7 +2418,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.2";
+const APP_VERSAO = "6.3";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -2840,6 +2842,9 @@ function renderPlano(f){
   const un=V.total/V.T;
   box.innerHTML=`<div class="alert a-ok" style="margin:10px 0"><b>Plano de encomendas · ${esc(planoTexto(V))}</b><span>${V.oferta?"Oferta: sem cobrança.":`Cada encomenda de ${V.q} un.: <b>${eur(V.pq)}</b> (${eur(V.pq/V.q)}/un.)${V.resto!==V.q?` · a última de ${V.resto} un.: <b>${eur(V.ult)}</b>`:""} · <b>Total do plano: ${eur(V.total)}</b> (${eur(un)}/un.), sem IVA. O preço de cada encomenda é o do seu lote: arranque e envio contam em cada uma.`}</span></div>`;
 }
+// Validade da proposta: só 30 ou 60 dias (valores antigos arredondam: até 45 → 30, acima → 60)
+function validadeDias(v){ return num(v,30)>45 ? 60 : 30; }
+const VALIDADE_REJ = "Passado este prazo, o orçamento e a encomenda posterior são rejeitados, sendo necessário realizar novo orçamento.";
 function textoCliente(){
   if(S.form.tipoOrc==="modelacao"){
     const f=S.form, r=calc(1), iva=formSeguro(f).iva, sub=r.preco, tot=sub*(1+iva/100), L=[];
@@ -2848,7 +2853,7 @@ function textoCliente(){
     L.push(`Serviço: modelação 3D${f.desc?" · "+f.desc:""}${refDoForm(f)?" ("+refDoForm(f)+")":""}`,"",`Modelação: ${eur(r.precoTabela)}`);
     ajustesPreco(r).forEach(a=>L.push(`${a.nome}: ${eur(a.valor)}`));
     if(iva>0) L.push(`Subtotal: ${eur(sub)}`,`IVA ${iva} %: ${eur(sub*iva/100)}`);
-    L.push("",`TOTAL: ${eur(tot)}`,"",`Validade: ${num(f.validade,30)} dias · Prazo: ${num(f.prazo,5)} dias úteis`);
+    L.push("",`TOTAL: ${eur(tot)}`,"",`Validade: ${validadeDias(f.validade)} dias · Prazo: ${num(f.prazo,5)} dias úteis`,VALIDADE_REJ);
     return L.join("\n");
   }
   const f=S.form, r=calc(Math.max(1,Math.round(num(f.qtd,1))));
@@ -2871,7 +2876,7 @@ function textoCliente(){
   if(iva>0) L.push(`Subtotal: ${eur(sub)}`,`IVA ${iva} %: ${eur(sub*iva/100)}`);
   L.push("",`TOTAL${PV?" DESTA ENCOMENDA":""}: ${eur(tot)}`);
   if(PV && !PV.oferta) L.push(`TOTAL DO PLANO (${PV.N} encomendas): ${eur(PV.total*(1+iva/100))}${iva>0?" com IVA":""}`);
-  L.push("",`Validade: ${num(f.validade,30)} dias · Prazo: ${num(f.prazo,5)} dias úteis${PV?" (por encomenda)":""}`);
+  L.push("",`Validade: ${validadeDias(f.validade)} dias · Prazo: ${num(f.prazo,5)} dias úteis${PV?" (por encomenda)":""}`,VALIDADE_REJ);
   return L.join("\n");
 }
 
@@ -3348,6 +3353,7 @@ function aplicarModoOrc(){
 
 function fillForm(){
   fillRefSelect(); cliPintaLista();
+  S.form.validade = validadeDias(S.form.validade);
   $$("[data-f]").forEach(el=>{
     const k = el.dataset.f;
     if(el.type==="checkbox") el.checked = !!S.form[k]; else el.value = S.form[k] ?? "";
@@ -3654,10 +3660,30 @@ function sbLista(ano, encId){
 function sbEncNome(id){ const h=S.historico.find(x=>x.id===id); return h ? ((h.encNumero||h.numero||"Encomenda")+(h.lote?" · "+h.lote:"")) : ""; }
 // Custo considerado: sem IVA se o IVA for dedutível; com IVA se não for.
 function sbCusto(base, iva, ded){ base=Math.max(0,num(base)); return ded ? Math.round(base*100)/100 : Math.round(base*(1+num(iva)/100)*100)/100; }
+// Agrupar custos por mês (despesas que a app não conhece): cabeçalho de mês com o subtotal.
+function mesDe(k){ const d=String(k.data||""); return /^\d{4}-\d{2}/.test(d) ? d.slice(0,7) : "0000-00"; }
+function mesRotulo(ym){ if(ym==="0000-00") return "Sem data"; const m=+ym.slice(5,7); return MESES_PT[m-1].charAt(0).toUpperCase()+MESES_PT[m-1].slice(1)+" de "+ym.slice(0,4); }
+function linhasPorMes(L, cols, linha){
+  const meses=[...new Set(L.map(mesDe))].sort().reverse(); let out="";
+  meses.forEach(ym=>{ const g=L.filter(k=>mesDe(k)===ym), t=g.reduce((s,k)=>s+num(k.valor),0);
+    out+=`<tr class="mes-h" data-mes="${ym}"><td colspan="${cols-2}"><b>${esc(mesRotulo(ym))}</b> <small>· ${g.length} lançamento${g.length!==1?"s":""}</small></td><td class="num"><b>${eur(t)}</b></td><td></td></tr>`+g.map(linha).join(""); });
+  return out;
+}
+function custosResumoMensal(ano){
+  const F=finLer(), cats=["soft","out","sub","enc"], M=Array.from({length:12},()=>({soft:0,out:0,sub:0,enc:0}));
+  F.custos.forEach(k=>{ if(String(k.data||"").slice(0,4)===String(ano) && M[+String(k.data).slice(5,7)-1] && cats.includes(k.cat)) M[+String(k.data).slice(5,7)-1][k.cat]+=num(k.valor); });
+  const tot=M.reduce((a,m)=>{ cats.forEach(c=>a[c]+=m[c]); return a; },{soft:0,out:0,sub:0,enc:0}), tt=cats.reduce((s,c)=>s+tot[c],0);
+  const c=v=>v>0.004?eur(v):"—";
+  const rows=M.map((m,i)=>{ const t=cats.reduce((s,k)=>s+m[k],0); return `<tr data-mes="${ano}-${String(i+1).padStart(2,"0")}"${t<=0.004?` style="color:var(--soft)"`:""}><td>${esc(encMesTxt(i))}</td>${cats.map(k=>`<td class="num">${c(m[k])}</td>`).join("")}<td class="num"><b>${c(t)}</b></td></tr>`; }).join("");
+  return `<div class="card"><p class="eyebrow">Custos de ${ano} por mês</p>
+    <div class="hint" style="margin-bottom:10px">Só o que a app não conhece e lançaste aqui, separado pelo mês da data de cada lançamento: software, outros custos, subcontratações e outros encargos.</div>
+    <div class="tscroll"><table class="his" style="min-width:560px"><thead><tr><th>Mês</th><th class="num">Software</th><th class="num">Outros custos</th><th class="num">Subcontrat.</th><th class="num">Outros encargos</th><th class="num">Total</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td><b>Ano ${ano}</b></td>${cats.map(k=>`<td class="num"><b>${c(tot[k])}</b></td>`).join("")}<td class="num"><b>${eur(tt)}</b></td></tr></tfoot></table></div></div>`;
+}
 function sbTabela(L, comEnc){
   if(!L.length) return `<div class="hint">Ainda não há subcontratações${comEnc?" neste ano":" nesta encomenda"}.</div>`;
   const tot=L.reduce((s,k)=>s+num(k.valor),0), pend=L.filter(k=>k.estado!=="pago").reduce((s,k)=>s+num(k.valor),0);
-  return `<div class="tscroll"><table class="his" style="min-width:${comEnc?640:520}px"><thead><tr><th>Data</th><th>Fornecedor</th><th>Serviço</th>${comEnc?"<th>Encomenda</th>":""}<th>Estado</th><th class="num">Custo</th><th></th></tr></thead><tbody>${L.map(k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(k.fornNome||"—")}</td><td>${esc(k.desc||"")}${k.fat?`<br><small>Fatura ${esc(k.fat)}</small>`:""}</td>${comEnc?`<td>${k.enc?esc(sbEncNome(k.enc)||"—"):"<small>Geral</small>"}</td>`:""}<td>${k.estado==="pago"?"Pago":"Por pagar"}</td><td class="num">${eur(num(k.valor))}</td><td style="white-space:nowrap"><button type="button" class="btn ghost" data-sbed="${esc(k.id)}" style="padding:4px 9px">Editar</button> <button type="button" class="btn danger" data-sbdel="${esc(k.id)}" style="padding:4px 9px">Remover</button></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="${comEnc?5:4}"><b>Total</b>${pend>0.004?` <small>(por pagar: ${eur(pend)})</small>`:""}</td><td class="num"><b>${eur(tot)}</b></td><td></td></tr></tfoot></table></div>`;
+  const LIN=k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(k.fornNome||"—")}</td><td>${esc(k.desc||"")}${k.fat?`<br><small>Fatura ${esc(k.fat)}</small>`:""}</td>${comEnc?`<td>${k.enc?esc(sbEncNome(k.enc)||"—"):"<small>Geral</small>"}</td>`:""}<td>${k.estado==="pago"?"Pago":"Por pagar"}</td><td class="num">${eur(num(k.valor))}</td><td style="white-space:nowrap"><button type="button" class="btn ghost" data-sbed="${esc(k.id)}" style="padding:4px 9px">Editar</button> <button type="button" class="btn danger" data-sbdel="${esc(k.id)}" style="padding:4px 9px">Remover</button></td></tr>`;
+  return `<div class="tscroll"><table class="his" style="min-width:${comEnc?640:520}px"><thead><tr><th>Data</th><th>Fornecedor</th><th>Serviço</th>${comEnc?"<th>Encomenda</th>":""}<th>Estado</th><th class="num">Custo</th><th></th></tr></thead><tbody>${(comEnc ? linhasPorMes(L, 7, LIN) : L.map(LIN).join(""))}</tbody><tfoot><tr><td colspan="${comEnc?5:4}"><b>Total</b>${pend>0.004?` <small>(por pagar: ${eur(pend)})</small>`:""}</td><td class="num"><b>${eur(tot)}</b></td><td></td></tr></tfoot></table></div>`;
 }
 let sbId=null;
 function sbAbrir(id, encId){
@@ -6373,8 +6399,8 @@ function finCustosCards(ano){
   const F=finLer();
   // custos manuais do ano
   const ck=F.custos.filter(k=>k.cat!=="sub" && String(k.data||"").slice(0,4)===String(ano)).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
-  const cks=ck.length?`<div class="tscroll"><table class="his" style="min-width:460px"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th class="num">Valor</th><th></th></tr></thead><tbody>${ck.map(k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(FIN_CATS[k.cat]||k.cat)}</td><td>${esc(k.desc||"")}</td><td class="num">${eur(num(k.valor))}</td><td><button type="button" class="btn danger" data-fkdel="${esc(k.id)}" style="padding:4px 9px">Remover</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="hint">Ainda não lançaste custos de ${ano}.</div>`;
-  return `<div class="card"><p class="eyebrow">Custos que a app não regista</p>
+  const cks=ck.length?`<div class="tscroll"><table class="his" style="min-width:460px"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th class="num">Valor</th><th></th></tr></thead><tbody>${linhasPorMes(ck, 5, k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(FIN_CATS[k.cat]||k.cat)}</td><td>${esc(k.desc||"")}</td><td class="num">${eur(num(k.valor))}</td><td><button type="button" class="btn danger" data-fkdel="${esc(k.id)}" style="padding:4px 9px">Remover</button></td></tr>`)}</tbody></table></div>`:`<div class="hint">Ainda não lançaste custos de ${ano}.</div>`;
+  return custosResumoMensal(ano)+`<div class="card"><p class="eyebrow">Custos que a app não regista</p>
     <div class="hint" style="margin-bottom:10px">Material, eletricidade, máquina, embalagem e envio já vêm das encomendas pagas. Aqui só entra o que a app não conhece, para nunca contar duas vezes. O software e os outros custos operacionais do ano são diluídos no preço de cada orçamento, por hora de máquina, com um teto (Parâmetros · «Custos gerais diluídos no preço»).</div>
     <div class="row" style="gap:10px;align-items:flex-end;margin-bottom:12px">
       <div class="f" style="min-width:140px"><label>Data</label><input type="date" id="fkData" value="${hojeISO()}"></div>
@@ -7478,6 +7504,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.3", t:"Validade da proposta: o campo passou a seletor de 30 ou 60 dias. As condições do orçamento (documento e texto para o cliente) indicam a validade escolhida e que, depois desse prazo, o orçamento e a encomenda posterior são rejeitados, sendo necessário fazer novo orçamento. Nos Encargos, as despesas que a app não conhece (software, outros custos, subcontratações e outros encargos) passaram a aparecer separadas por mês: um resumo de 12 meses do ano e as listas agrupadas por mês, com o subtotal de cada um."},
   {v:"6.2", t:"Quantidade total e quantidade por encomenda: no orçamento indicas, por exemplo, 1000 porta-chaves em encomendas de 100. O preço de cada encomenda é calculado para o seu lote e o orçamento mostra o plano (10 encomendas de 100) e o total. No Histórico, a encomenda tem o botão «Próxima encomenda (2/10)», que cria uma a uma, ou todas de uma vez, cada uma com o seu número, produção, lote e pagamento."},
   {v:"6.1", t:"Cartões de garantia, com base na página scmprojects.pt/garantia.html: um para quando a venda está sujeita à garantia legal de consumo (cliente particular, Decreto-Lei n.º 84/2021) e outro para quando não está (cliente empresarial, contrato e Código Civil). Botão «Garantia» em cada encomenda do Histórico, com pré-visualização, formatos A6 e A5 e PDF para imprimir."},
   {v:"6.0", t:"Alerta de validade: quando o prazo de validade de um orçamento termina sem ter passado a encomendado, a página Início mostra um aviso com o orçamento e o botão «Rejeitar» (ou «Rejeitar todos»), e o Histórico marca-o com «Validade terminada». Histórico público: só aparecem os produtos encomendados."},
@@ -7544,7 +7571,7 @@ const APP_HISTORICO = [
 ];
 function pub(){ if(!S.publico) S.publico={url:"", concl:false, hash:"", geradoEm:"", n:0}; if(!String(S.publico.url||"").trim()) S.publico.url=GH_PADRAO.site; return S.publico; }
 function hojeUTC(){ const d=new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
-function validadeAte(h){ const d=rnDia(h.data); return d===null ? null : d + Math.max(0,num(h.form&&h.form.validade,30))*86400000; }
+function validadeAte(h){ const d=rnDia(h.data); return d===null ? null : d + validadeDias(h.form&&h.form.validade)*86400000; }
 function ehConcluida(h){ return !!(h.produzido && (h.pago || (ehOferta(h) && estaEmbalado(h)))); }   // oferta: concluída só depois de embalada
 function ehExpirado(h){ if(h.rejeitado || ehEncomenda(h)) return false; const t=validadeAte(h); return t!==null && t<hojeUTC(); }
 function emCursoPub(h){ return !h.rejeitado && !ehConcluida(h) && !ehExpirado(h); }
@@ -9702,7 +9729,7 @@ function docCliente(opts){
     : `<tr><th>Artigo</th><th class="r">Qt.</th><th class="r">Preço un.</th><th class="r">Total</th></tr>`;
 
   const cond = pos ? [] : [
-    `Validade desta proposta: ${num(f.validade,30)} dias a contar da data de emissão.`,
+    `Validade desta proposta: ${validadeDias(f.validade)} dias a contar da data de emissão. ${VALIDADE_REJ}`,
     `Prazo de entrega estimado: ${num(f.prazo,5)} dias úteis após confirmação.`,
   ];
   if(!modo) cond.push(
@@ -9722,7 +9749,7 @@ function docCliente(opts){
   const sec = (t, nota) => `<h2><span><i>${String(++n).padStart(2,"0")}</i>${esc(t)}</span>${nota?`<em>${esc(nota)}</em>`:""}</h2>`;
   return `<div class="doc${pos?" pos":""}">
     ${pos ? cabecalho("FICHA PÓS-PRODUÇÃO", (encDoAtual()?[["Encomenda", encDoAtual()]]:[]).concat([["Produzido em", dataProd]]), "Produção", numProd)
-          : cabecalho("ORÇAMENTO", [["Validade", num(f.validade,30)+" dias"], ["Prazo", num(f.prazo,5)+" dias úteis"]])}
+          : cabecalho("ORÇAMENTO", [["Validade", validadeDias(f.validade)+" dias"], ["Prazo", num(f.prazo,5)+" dias úteis"]])}
     ${sec("Identificação")}
     <div class="doc-para${fotoForm(f)?" com-foto":""}">
       <div class="lbl">Cliente</div><div class="v">${esc(f.cliente||"—")}</div>
