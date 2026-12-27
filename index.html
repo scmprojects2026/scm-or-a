@@ -402,6 +402,8 @@ tr.rej td:last-child{opacity:1}
 .mprog{height:16px;border-radius:999px;background:#E9F1FB;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
 .mprog>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0362C9,#2D8CF0);transition:width .6s}
 table.his td.num,table.his th.num{text-align:right;white-space:nowrap}
+.dil-b{display:inline-block;font-size:.82em;font-weight:700;margin-top:2px}
+.dil-b.liq{color:var(--petrol)} .dil-b.dil{color:var(--amber)} .dil-b.ano{color:var(--blue)} .dil-b.fech{color:var(--soft)}
 table.his tr.mes-h td{background:var(--grid2);font-size:.92em;padding-top:7px;padding-bottom:7px;border-top:2px solid var(--rule)}
 table.his tr.mes-h td+td{padding-left:12px}
 table.his th+th,table.his td+td{padding-left:12px}
@@ -1579,12 +1581,8 @@ table.doc-t + .doc-nota{margin-top:9pt}
   </div>
 
   <div class="card" style="max-width:720px">
-    <p class="eyebrow">Falhas diluídas nas horas de máquina</p>
-    <div class="g3">
-      <div class="f"><label>Diluir no preço</label><select data-p="falhasOn"><option value="1">Sim</option><option value="0">Não</option></select></div>
-      <div class="f"><label>Teto por orçamento (% da produção)</label><input type="number" min="0" max="50" step="0.5" data-p="falhasTeto"></div>
-    </div>
-    <div class="hint" id="falhasHint" style="margin-top:10px"></div>
+    <p class="eyebrow">Falhas de produção</p>
+    <div class="hint" id="falhasHint">As falhas registadas na produção de uma encomenda passam para «Custos que a app não regista» (Outros custos operacionais, a transitar) e diluem-se nos orçamentos novos com os restantes custos gerais, por hora de máquina e com o teto acima. Deixam de descontar ao lucro da encomenda.</div>
   </div>
 
   <div class="card" style="max-width:720px">
@@ -2418,7 +2416,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.4";
+const APP_VERSAO = "6.5";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -2844,6 +2842,7 @@ function renderPlano(f){
 }
 // Validade da proposta: só 30 ou 60 dias (valores antigos arredondam: até 45 → 30, acima → 60)
 function validadeDias(v){ return num(v,30)>45 ? 60 : 30; }
+const PAGAMENTO_TXT = "Condições de pagamento: pronto pagamento.";
 const VALIDADE_REJ = "Passado este prazo, o orçamento e a encomenda posterior são rejeitados, sendo necessário realizar novo orçamento.";
 function textoCliente(){
   if(S.form.tipoOrc==="modelacao"){
@@ -2853,7 +2852,7 @@ function textoCliente(){
     L.push(`Serviço: modelação 3D${f.desc?" · "+f.desc:""}${refDoForm(f)?" ("+refDoForm(f)+")":""}`,"",`Modelação: ${eur(r.precoTabela)}`);
     ajustesPreco(r).forEach(a=>L.push(`${a.nome}: ${eur(a.valor)}`));
     if(iva>0) L.push(`Subtotal: ${eur(sub)}`,`IVA ${iva} %: ${eur(sub*iva/100)}`);
-    L.push("",`TOTAL: ${eur(tot)}`,"",`Validade: ${validadeDias(f.validade)} dias · Prazo: ${num(f.prazo,5)} dias úteis`,VALIDADE_REJ);
+    L.push("",`TOTAL: ${eur(tot)}`,"",`Validade: ${validadeDias(f.validade)} dias · Prazo: ${num(f.prazo,5)} dias úteis`,VALIDADE_REJ,PAGAMENTO_TXT);
     return L.join("\n");
   }
   const f=S.form, r=calc(Math.max(1,Math.round(num(f.qtd,1))));
@@ -2876,7 +2875,7 @@ function textoCliente(){
   if(iva>0) L.push(`Subtotal: ${eur(sub)}`,`IVA ${iva} %: ${eur(sub*iva/100)}`);
   L.push("",`TOTAL${PV?" DESTA ENCOMENDA":""}: ${eur(tot)}`);
   if(PV && !PV.oferta) L.push(`TOTAL DO PLANO (${PV.N} encomendas): ${eur(PV.total*(1+iva/100))}${iva>0?" com IVA":""}`);
-  L.push("",`Validade: ${validadeDias(f.validade)} dias · Prazo: ${num(f.prazo,5)} dias úteis${PV?" (por encomenda)":""}`,VALIDADE_REJ);
+  L.push("",`Validade: ${validadeDias(f.validade)} dias · Prazo: ${num(f.prazo,5)} dias úteis${PV?" (por encomenda)":""}`,VALIDADE_REJ,PAGAMENTO_TXT);
   return L.join("\n");
 }
 
@@ -3053,11 +3052,6 @@ function render(){
   if(gHint){ const g=geraisTaxas();
     gHint.textContent = g.base<=0.004 ? `Ainda não lançaste custos gerais em ${g.ano} (Balanço anual · «Custos que a app não regista»), por isso não há nada a diluir.`
       : `${g.on?"":"(Desligado) "}Custos lançados em ${g.ano} (software, outros custos operacionais e subcontratações): ${eur(g.base)} ÷ ${dec(g.horas,0)} h produtivas/ano = ${dec(g.porHora,3)} €/h de máquina. Cada orçamento leva só a parte das suas horas e nunca mais de ${dec(g.teto,1)} % do custo de produção, para o valor por unidade não subir muito. É custo interno: não aparece como linha na proposta ao cliente.`; }
-  const fHint = document.getElementById("falhasHint");
-  if(fHint){ const g=falhasTaxas();
-    fHint.textContent = g.base<=0.004 ? `Ainda não há falhas de produção registadas em ${g.ano} por diluir. Quando registares falhas numa encomenda, o prejuízo passa a diluir-se aqui, nos orçamentos novos.`
-      : `${g.on?"":"(Desligado) "}Falhas de ${g.ano} ainda por diluir: ${eur(g.base)} ÷ ${dec(g.horas,0)} h produtivas/ano = ${dec(g.porHora,3)} €/h de máquina. Cada orçamento novo leva só a parte das suas horas e nunca mais de ${dec(g.teto,1)} % do custo de produção, para o preço não subir. É custo interno: não aparece como linha na proposta. A escolha «Diluir falhas de…» num orçamento continua a existir e a parte aí diluída não se conta duas vezes.`;
-  }
   const mqEn = document.getElementById("maqEnergiaHint");
   if(mqEn){
     const eImp = (num(S.params.wattsImp)/1000)*num(S.params.kwh);
@@ -3682,7 +3676,7 @@ function custosResumoMensal(ano){
 function sbTabela(L, comEnc){
   if(!L.length) return `<div class="hint">Ainda não há subcontratações${comEnc?" neste ano":" nesta encomenda"}.</div>`;
   const tot=L.reduce((s,k)=>s+num(k.valor),0), pend=L.filter(k=>k.estado!=="pago").reduce((s,k)=>s+num(k.valor),0);
-  const LIN=k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(k.fornNome||"—")}</td><td>${esc(k.desc||"")}${k.fat?`<br><small>Fatura ${esc(k.fat)}</small>`:""}</td>${comEnc?`<td>${k.enc?esc(sbEncNome(k.enc)||"—"):"<small>Geral</small>"}</td>`:""}<td>${k.estado==="pago"?"Pago":"Por pagar"}</td><td class="num">${eur(num(k.valor))}</td><td style="white-space:nowrap"><button type="button" class="btn ghost" data-sbed="${esc(k.id)}" style="padding:4px 9px">Editar</button> <button type="button" class="btn danger" data-sbdel="${esc(k.id)}" style="padding:4px 9px">Remover</button></td></tr>`;
+  const LIN=k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(k.fornNome||"—")}</td><td>${esc(k.desc||"")}${k.fat?`<br><small>Fatura ${esc(k.fat)}</small>`:""}${custoGeral(k)?dilBadge(k):""}</td>${comEnc?`<td>${k.enc?esc(sbEncNome(k.enc)||"—"):"<small>Geral</small>"}</td>`:""}<td>${k.estado==="pago"?"Pago":"Por pagar"}</td><td class="num">${eur(num(k.valor))}</td><td style="white-space:nowrap"><button type="button" class="btn ghost" data-sbed="${esc(k.id)}" style="padding:4px 9px">Editar</button> <button type="button" class="btn danger" data-sbdel="${esc(k.id)}" style="padding:4px 9px">Remover</button></td></tr>`;
   return `<div class="tscroll"><table class="his" style="min-width:${comEnc?640:520}px"><thead><tr><th>Data</th><th>Fornecedor</th><th>Serviço</th>${comEnc?"<th>Encomenda</th>":""}<th>Estado</th><th class="num">Custo</th><th></th></tr></thead><tbody>${(comEnc ? linhasPorMes(L, 7, LIN) : L.map(LIN).join(""))}</tbody><tfoot><tr><td colspan="${comEnc?5:4}"><b>Total</b>${pend>0.004?` <small>(por pagar: ${eur(pend)})</small>`:""}</td><td class="num"><b>${eur(tot)}</b></td><td></td></tr></tfoot></table></div>`;
 }
 let sbId=null;
@@ -3705,6 +3699,7 @@ function sbAbrir(id, encId){
       <div class="f"><label for="sbDed">O IVA é dedutível?</label><select id="sbDed"><option value="0"${!v.ivaDed?" selected":""}>Não (o IVA conta como custo)</option><option value="1"${v.ivaDed?" selected":""}>Sim (só conta o valor sem IVA)</option></select></div>
       <div class="f"><label>Custo considerado</label><div id="sbTot" style="padding:9px 0;font-weight:700"></div></div>
       <div class="f"><label for="sbFat">N.º da fatura</label><input id="sbFat" maxlength="40" value="${esc(v.fat||"")}"></div>
+      <div class="f span2"><label class="est-sw"><input type="checkbox" id="sbDil"${v.dil?" checked":""}> Diluir nos anos seguintes até liquidar</label><span class="hint">Se não ficar recuperado nas encomendas pagas no ano, o que faltar passa ao ano seguinte.</span></div>
       <div class="f span2"><label for="sbNota">Nota</label><textarea id="sbNota" rows="2" maxlength="300">${esc(v.nota||"")}</textarea></div>
     </div><div class="cx-erro" id="sbErro" role="alert" style="color:#B3261E;font-size:13px;min-height:16px;margin-top:6px"></div>`,
     botoes:[{id:"ok",txt:"Guardar"},{id:"oks",txt:"Guardar e sair"},{id:"fechar",txt:"Fechar",cls:"ghost"}],
@@ -3722,7 +3717,7 @@ function sbGuardar(sair){
   const fid=$("#sbForn").value, f=(S.fornecedores||[]).find(x=>x.id===fid), fornNome = f ? f.nome : $("#sbFornTxt").value.trim().slice(0,80);
   if(!fornNome){ erro("Escolhe o fornecedor ou escreve o nome."); return; }
   const iva=num($("#sbIva").value), ded=$("#sbDed").value==="1", enc=$("#sbEnc").value, he=S.historico.find(x=>x.id===enc);
-  const rec={data, cat:"sub", desc, valor:sbCusto(base,iva,ded), base, iva, ivaDed:ded?1:0, forn:fid, fornNome, enc, ref:he?(he.refProd||""):"", fat:$("#sbFat").value.trim().slice(0,40), estado:$("#sbEst").value==="pago"?"pago":"pendente", nota:$("#sbNota").value.trim().slice(0,300)};
+  const rec={data, cat:"sub", desc, valor:sbCusto(base,iva,ded), base, iva, ivaDed:ded?1:0, forn:fid, fornNome, enc, ref:he?(he.refProd||""):"", fat:$("#sbFat").value.trim().slice(0,40), estado:$("#sbEst").value==="pago"?"pago":"pendente", dil:$("#sbDil").checked, nota:$("#sbNota").value.trim().slice(0,300)};
   const F=finEsc();
   if(sbId){ const k=F.custos.find(x=>x.id===sbId); if(k) Object.assign(k, rec); else { sbId=null; } }
   if(!sbId){ rec.id="k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); F.custos.push(rec); sbId=rec.id; }
@@ -4154,14 +4149,14 @@ function finDados(ano){
     const f=h.fat, preco=num(f.preco), env=num(f.envio), mod=num(f.model), mc=Math.min(num(f.modelC),mod);
     const sv = h.refTipo==="SERV" ? preco : (C.modelAsServ ? Math.min(mod,preco) : 0);
     R.serv+=sv; R.vendas+=preco-sv; R.envio+=env;
-    R.mat+=num(f.mat); R.ene+=num(f.ene); R.maq+=num(f.maq); R.emb+=num(f.emb); R.exp+=env; R.falhas+=num(f.falhas);
+    R.mat+=num(f.mat); R.ene+=num(f.ene); R.maq+=num(f.maq); R.emb+=num(f.emb); R.exp+=env; R.falhas+=num(f.falhas);   // legado (as migradas ficam a 0: passam a custo automático)
     R.modelC+=mc; R.mo+=num(f.mo); R.modelS+=Math.max(0,mod-mc);
   });
-  F.custos.forEach(k=>{ if(String(k.data||"").slice(0,4)===y && (k.cat==="soft"||k.cat==="out"||k.cat==="sub"||k.cat==="enc")) R[k.cat]+=num(k.valor); });
+  F.custos.forEach(k=>{ if(String(k.data||"").slice(0,4)===y && (k.cat==="soft"||k.cat==="out"||k.cat==="sub"||k.cat==="enc")){ if(k.auto==="falha") R.falhas+=num(k.valor); else R[k.cat]+=num(k.valor); } });
   R.rec = R.vendas+R.envio+R.serv;
   R.linhasCusto = [
     ["Materiais / filamento", R.mat, "E", "Soma do material de cada encomenda paga, com desperdício e purgas"],
-    ["Perdas por falhas de produção", R.falhas, "E", "Prejuízo das peças falhadas registado na produção"],
+    ["Perdas por falhas de produção", R.falhas, "R", "Prejuízo das peças falhadas registado na produção; conta no ano da produção e dilui-se nos orçamentos novos"],
     ["Eletricidade", R.ene, "E", "kWh estimados de cada encomenda × preço do kWh"],
     ["Manutenção e desgaste da máquina", R.maq, "E", "Horas de máquina × (amortização + manutenção) dos Parâmetros"],
     ["Embalagens", R.emb, "E", "Embalagem de cada encomenda paga"],
@@ -4462,8 +4457,12 @@ function refrescarCustos(){ try{ renderFin(); }catch(_){} try{ renderEnc(); }cat
       if(!(val>0)){ toast("Indica o valor (maior que zero)."); return; }
       if(!desc){ toast("Escreve uma descrição curta."); return; }
       if(!FIN_CATS[cat]) return;
-      const F=finEsc(); F.custos.push({id:"k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), data, cat, desc, valor:val});
+      const F=finEsc(); F.custos.push({id:"k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), data, cat, desc, valor:val, dil:!!($("#fkDil")&&$("#fkDil").checked)});
       finAnoSel=+data.slice(0,4); encAno=finAnoSel; save(); refrescarCustos(); toast("Custo lançado."); return;
+    }
+    if(b.dataset.fkdil){
+      const F=finEsc(), k=F.custos.find(x=>x.id===b.dataset.fkdil); if(!k) return;
+      k.dil=!k.dil; save(); refrescarCustos(); try{ render(); }catch(_){} toast(k.dil?"Este custo passa aos anos seguintes até ficar liquidado.":"Este custo deixa de transitar."); return;
     }
     if(b.dataset.fkdel){
       if(!(await confirmar("Remover custo","Remover este custo do balanço?","Remover"))) return;
@@ -5019,10 +5018,10 @@ function confirmarProducao(sair){
     delete h.rejeitado; delete h.rejeitadoEm; atribuirNumeroProd(h); reemitirId(h);
   }
   // se já estava paga, a faturação acompanha o prejuízo das falhas
-  if(h.pago && h.fat){ h.fat.falhas = h.producao.prejuizo; } else if(!h.pago && (h.oferta||h.ofertado)) fatOferta(h);
+  if(h.pago && h.fat){ h.fat.falhas = 0; } else if(!h.pago && (h.oferta||h.ofertado)) fatOferta(h);
   save(); renderHis(); render();
   if(d.modo!=="editar" || sair) fecharProducao(); else dpAtualiza();      // em «Guardar alterações» a janela fica aberta
-  const msg = (d.modo==="editar" ? "Falhas atualizadas. " : "") + (h.producao.prejuizo>0 ? `${h.producao.pecasFalhadas} peça${h.producao.pecasFalhadas!==1?"s":""} falhada${h.producao.pecasFalhadas!==1?"s":""}. Prejuízo das falhas: ${eur(h.producao.prejuizo)}; para compensar, cobrar mais ${eur(h.producao.cobrarSem)} sem IVA. ` : "")
+  const msg = (d.modo==="editar" ? "Falhas atualizadas. " : "") + (h.producao.prejuizo>0 ? `${h.producao.pecasFalhadas} peça${h.producao.pecasFalhadas!==1?"s":""} falhada${h.producao.pecasFalhadas!==1?"s":""}. Prejuízo das falhas: ${eur(h.producao.prejuizo)}; passa para «Custos que a app não regista» e dilui-se nos orçamentos novos, sem descontar ao lucro desta encomenda. ` : "")
             + (partes.length ? `Abatidos: ${partes.join(", ")}.` : "") + (faltas.length ? ` Atenção: o stock não chegava, faltavam ${faltas.join(", ")}.` : "");
   toast(msg, faltas.length||h.producao.prejuizo>0 ? 9000 : 4500);
 }
@@ -5170,7 +5169,7 @@ function qtdEncomenda(h){ return Math.max(1, Math.round(num(h && h.form && h.for
 function falhasPorRecuperar(exceto){
   const r=[];
   S.historico.forEach(h=>{
-    const pj=h.producao?num(h.producao.prejuizo):0; if(h.rejeitado || pj<0.005) return;
+    const pj=h.producao?num(h.producao.prejuizo):0; if(h.rejeitado || pj<0.005 || h.producao.falhaCusto) return;   // as já transferidas diluem-se nos custos gerais
     let dil=0;
     S.historico.forEach(x=>{ if(x!==h && !x.rejeitado && !x.oferta && x.form && x.form.falhaId===h.id && !(exceto && x.numero===exceto) && qtdEncomenda(x)>=qtdEncomenda(h)) dil+=num(x.form.falhaValor); });
     r.push({h, prejuizo:pj, dil, resta:Math.max(0,Math.round((pj-dil)*100)/100), pecas:pecasFalhadasDe(h), qtd:qtdEncomenda(h)});
@@ -6205,7 +6204,7 @@ const ENC_SIT = {antes:"Antes do início de atividade", isenc_ini:"Isenção ini
 let encAno = new Date().getFullYear(), encMes = 0;
 function encLer(){
   const E=S.encargos||{};
-  const SEG_DEF={seguradora:"",apolice:"",valorAnual:0,inicio:"",renovacao:"",periodicidade:"anual",estado:"por_contratar",metodo:"hora",horasPrev:"",encPrev:0,incluir:false,incluirEm:""};
+  const SEG_DEF={seguradora:"",apolice:"",valorAnual:0,inicio:"",renovacao:"",periodicidade:"anual",estado:"por_contratar",metodo:"hora",horasPrev:"",encPrev:0,incluir:false,incluirEm:"",transita:false};
   const sg=Object.assign({},SEG_DEF,E.seguro&&typeof E.seguro==="object"?E.seguro:{}), pe=Object.assign({},SEG_DEF,E.pessoal&&typeof E.pessoal==="object"?E.pessoal:{});
   return {seguro:sg, pessoal:pe, apolicesP:Array.isArray(E.apolicesP)?E.apolicesP:[], apolices:Array.isArray(E.apolices)?E.apolices:[], ssPag:Array.isArray(E.ssPag)?E.ssPag:[]};
 }
@@ -6220,7 +6219,7 @@ function encEsc(){
   return E;
 }
 // Valores por hora e por encomenda do seguro. «ativo» = estado Ativo + o titular confirmou que entra nos orçamentos.
-function seguroTaxas(sg){
+function seguroTaxas(sg, tipo){
   sg=sg||encLer().seguro;
   const va=Math.max(0,num(sg.valorAnual)), horas=Math.max(1, num(sg.horasPrev)>0 ? num(sg.horasPrev) : num(S.params&&S.params.horasAno,1000));
   const enc=Math.max(0,Math.round(num(sg.encPrev)));
@@ -6229,23 +6228,23 @@ function seguroTaxas(sg){
   const comecou = hojeISO()>=ini;      // os encargos só contam a partir do início de atividade
   const ativo = pedido && comecou, espera = pedido && !comecou;
   const porHora = va/horas, porEnc = enc>0 ? va/enc : 0;
-  return {ativo, espera, inicio:ini, va, horas, enc, porHora, porEnc, hora:(ativo&&sg.metodo==="hora")?porHora:0, porEncomenda:(ativo&&sg.metodo==="encomenda")?porEnc:0};
+  let carry=0; if(ativo && sg.transita && tipo){ try{ carry=seguroTransito(tipo); }catch(_){} }   // por liquidar de anos anteriores
+  const horaC=(va+carry)/horas, encC=enc>0?(va+carry)/enc:0;
+  return {ativo, espera, inicio:ini, va, horas, enc, porHora, porEnc, carry, hora:(ativo&&sg.metodo==="hora")?horaC:0, porEncomenda:(ativo&&sg.metodo==="encomenda")?encC:0};
 }
 // Custos que a app não regista (Balanço anual · «Custos que a app não regista»: software, outros custos operacionais e subcontratações do ano)
 // diluídos pelas horas produtivas do ano. Cada orçamento só leva a parte das suas horas de máquina, com um teto em % da produção,
 // para o valor por unidade não subir muito. É custo interno: não aparece como linha na proposta ao cliente.
 // (Os lançamentos que falam de «seguro» ficam de fora: o seguro já entra pela área Encargos.)
 function geraisTaxas(){
-  const ano=new Date().getFullYear(), F=finLer(), P=(S&&S.params)||{};
-  const base=F.custos.reduce((a,k)=> a + (((k.cat==="soft"||k.cat==="out"||k.cat==="sub") && String(k.data||"").slice(0,4)===String(ano) && !/seguro/i.test(String(k.desc||""))) ? Math.max(0,num(k.valor)) : 0), 0);
+  const ano=new Date().getFullYear(), P=(S&&S.params)||{};
+  const base=geraisBaseAno(ano);
   const horas=Math.max(1,num(P.horasAno,1000)), on=P.geraisOn===undefined || num(P.geraisOn)!==0, teto=Math.max(0,num(P.geraisTeto===undefined?5:P.geraisTeto));
   return {ano,base,horas,on,teto,porHora:base/horas,hora:on?base/horas:0};
 }
 // Falhas de produção do ano ainda não diluídas em encomendas diretas (resta), divididas pelas horas produtivas do ano.
 function falhasBaseAno(ano){
-  let b=0;
-  try{ falhasPorRecuperar().forEach(x=>{ if(String(isoDeProduzido(x.h)).slice(0,4)===String(ano)) b+=x.resta; }); }catch(_){}
-  return Math.round(b*100)/100;
+  return Math.round((falhasBaseAnoProprio(ano)+falhasTransito(ano))*100)/100;
 }
 function falhasTaxas(){
   const ano=new Date().getFullYear(), P=(S&&S.params)||{}, base=falhasBaseAno(ano);
@@ -6263,16 +6262,18 @@ function falhasRecup(ano){
 }
 function sincronizarSeguro(){
   if(!S||!S.params) return;
+  try{ sincronizarFalhasCustos(); }catch(_){}
   if(S.params.falhasOn===undefined) S.params.falhasOn=1;
   if(S.params.falhasTeto===undefined) S.params.falhasTeto=5;
+  if(S.params.falhasTransita===undefined) S.params.falhasTransita=0;
   try{ const fh=Math.round(falhasTaxas().hora*1e6)/1e6; if(num(S.params.falhasH)!==fh) S.params.falhasH=fh; }catch(_){}
   if(S.params.geraisOn===undefined) S.params.geraisOn=1;
   if(S.params.geraisTeto===undefined) S.params.geraisTeto=5;
   try{ const gh=Math.round(geraisTaxas().hora*1e6)/1e6; if(num(S.params.geraisH)!==gh) S.params.geraisH=gh; }catch(_){}
-  const t=seguroTaxas(), h=Math.round(t.hora*1e6)/1e6, e=Math.round(t.porEncomenda*1e6)/1e6;
+  const t=seguroTaxas(undefined,"w"), h=Math.round(t.hora*1e6)/1e6, e=Math.round(t.porEncomenda*1e6)/1e6;
   if(num(S.params.seguroH)!==h) S.params.seguroH=h;
   if(num(S.params.seguroEnc)!==e) S.params.seguroEnc=e;
-  const tp=seguroTaxas(encLer().pessoal), hp=Math.round(tp.hora*1e6)/1e6, ep=Math.round(tp.porEncomenda*1e6)/1e6;
+  const tp=seguroTaxas(encLer().pessoal,"p"), hp=Math.round(tp.hora*1e6)/1e6, ep=Math.round(tp.porEncomenda*1e6)/1e6;
   if(num(S.params.seguroPH)!==hp) S.params.seguroPH=hp;
   if(num(S.params.seguroPEnc)!==ep) S.params.seguroPEnc=ep;
 }
@@ -6382,9 +6383,112 @@ function encSetCfg(ano,k,v){
 const ENC_CAMPOS_SS = {ssModo:"Situação contributiva", ssIsencaoMeses:"Meses de isenção inicial", entidadeDif:"Entidade diferente da empregadora", salMes:"Salário mensal (conta de outrem)", ias:"IAS", ssTaxa:"Taxa contributiva", ssPctServ:"Rendimento relevante: serviços", ssPctBens:"Rendimento relevante: bens", ssManual:"Contribuição manual por ano", "início de atividade":"Início de atividade"};
 function encMesTxt(i){ return MESES_PT[i].charAt(0).toUpperCase()+MESES_PT[i].slice(1); }
 // ---- Custos gerais e subcontratações (v5.3): lançam-se na área Encargos ----
+// ---- Diluir nos anos seguintes até liquidar (v6.5) ----
+// A contabilidade não muda: cada custo conta no ano em que foi lançado. Só o preço dos orçamentos novos leva, além dos custos do ano,
+// o que ainda não foi recuperado nas encomendas pagas (custos marcados «a transitar», seguros com «transita» e falhas com a opção em Parâmetros).
+const custoGeral = k => !!k && (k.cat==="soft"||k.cat==="out"||k.cat==="sub") && /^\d{4}-\d{2}-\d{2}/.test(String(k.data||"")) && !/seguro/i.test(String(k.desc||""));
+function recPorAno(campo){
+  const M={}; (S.historico||[]).forEach(h=>{ if(!h||!h.pago||!h.fat||ehOferta(h)) return; const y=String(h.pagoEm||"").slice(0,4); if(/^\d{4}$/.test(y)) M[y]=(M[y]||0)+num(h.fat[campo]); });
+  return M;
+}
+// Dívida que transita para «ano»: soma o que ficou por recuperar em cada ano desde y0, ano a ano.
+function transitoAte(y0, ano, baseFn, rec){
+  let c=0; for(let y=y0;y<ano;y++){ const d=baseFn(y)+c; c=Math.max(0,Math.round((d-num(rec[y]))*100)/100); } return c;
+}
+// Custos lançados à mão e subcontratações: a recuperação de cada ano abate primeiro os custos mais antigos que transitam.
+function diluicaoGerais(){
+  const cur=new Date().getFullYear(), info={itens:new Map(), carry:{}};
+  const its=finLer().custos.filter(custoGeral).map(k=>({k, id:k.id, ano:+String(k.data).slice(0,4), data:k.data, valor:Math.max(0,num(k.valor)), dil:!!k.dil, rec:0, liq:false, liqAno:0})).filter(i=>i.valor>0);
+  if(!its.length) return info;
+  const rec=recPorAno("ger"), y0=Math.min(...its.map(i=>i.ano)), y1=Math.max(cur,...its.map(i=>i.ano));
+  let trans=[];
+  for(let y=y0;y<=y1;y++){
+    const vig=trans.concat(its.filter(i=>i.ano===y).sort((a,b)=>String(a.data).localeCompare(String(b.data))));
+    info.carry[y]=Math.round(trans.reduce((s,i)=>s+(i.valor-i.rec),0)*100)/100;
+    let R=num(rec[y]);
+    vig.forEach(i=>{ const a=Math.min(i.valor-i.rec,R); if(a>0){ i.rec=Math.round((i.rec+a)*100)/100; R-=a; } if(!i.liq && i.valor-i.rec<=0.004){ i.liq=true; i.liqAno=y; } });
+    trans=vig.filter(i=>i.dil && !i.liq);
+  }
+  its.forEach(i=>info.itens.set(i.id,i));
+  return info;
+}
 function geraisBaseAno(ano){
-  const F=finLer();
-  return F.custos.reduce((a,k)=> a + (((k.cat==="soft"||k.cat==="out"||k.cat==="sub") && String(k.data||"").slice(0,4)===String(ano) && !/seguro/i.test(String(k.desc||""))) ? Math.max(0,num(k.valor)) : 0), 0);
+  const F=finLer(), D=diluicaoGerais();
+  return F.custos.reduce((a,k)=> a + ((custoGeral(k) && String(k.data).slice(0,4)===String(ano)) ? Math.max(0,num(k.valor)) : 0), 0) + num(D.carry[ano]);
+}
+// Seguros: dívida que transita para «ano» (só se a apólice tiver «transita»).
+function seguroTransito(tipo, ano){
+  const E=encLer(), sg=tipo==="p"?E.pessoal:E.seguro; if(!sg.transita) return 0;
+  const cur=ano||new Date().getFullYear(); let y0=cur; try{ y0=+finLer().inicio.slice(0,4)||cur; }catch(_){}
+  return transitoAte(y0, cur, y=>seguroPremioAno(y,tipo), recPorAno(tipo==="p"?"segp":"seg"));
+}
+function falhasBaseAnoProprio(y){
+  let b=0; try{ falhasPorRecuperar().forEach(x=>{ if(String(isoDeProduzido(x.h)).slice(0,4)===String(y)) b+=x.resta; }); }catch(_){}
+  return Math.round(b*100)/100;
+}
+function falhasTransito(ano){
+  if(!num((S.params||{}).falhasTransita)) return 0;
+  let y0=ano; try{ falhasPorRecuperar().forEach(x=>{ const y=+String(isoDeProduzido(x.h)).slice(0,4); if(y>0 && y<y0) y0=y; }); }catch(_){}
+  return transitoAte(y0, ano, falhasBaseAnoProprio, recPorAno("fal"));
+}
+// ---- Falhas de produção → «Custos que a app não regista» (v6.5) ----
+// O prejuízo das falhas registado na produção de uma encomenda passa a ser um custo (Outros custos operacionais, «a transitar»), com a data da produção.
+// Dilui-se nos orçamentos novos com os restantes custos gerais, por hora de máquina e com o teto, até ficar liquidado. Deixa de descontar ao lucro da encomenda.
+function falhaDilExplicita(h){ let d=0; (S.historico||[]).forEach(x=>{ if(x!==h && !x.rejeitado && !x.oferta && x.form && x.form.falhaId===h.id && qtdEncomenda(x)>=qtdEncomenda(h)) d+=num(x.form.falhaValor); }); return d; }
+function sincronizarFalhasCustos(){
+  if(!S||!Array.isArray(S.historico)) return;
+  // sem falhas registadas nem custos automáticos: não cria nada
+  if(!S.historico.some(x=>x && x.producao && num(x.producao.prejuizo)>=0.005) && !(S.fin && Array.isArray(S.fin.custos) && S.fin.custos.some(k=>k && k.auto==="falha"))) return;
+  if(!S.fin||typeof S.fin!=="object") S.fin={};
+  if(!Array.isArray(S.fin.custos)) S.fin.custos=[];
+  const C=S.fin.custos;
+  S.historico.forEach(h=>{
+    if(!h) return;
+    const i=C.findIndex(k=>k && k.auto==="falha" && k.hid===h.id);
+    const pj=(h.producao && !h.rejeitado) ? num(h.producao.prejuizo) : 0;
+    let v=0;
+    if(pj>=0.005){
+      if(h.producao.falhaDil0===undefined) h.producao.falhaDil0=Math.round(falhaDilExplicita(h)*100)/100;   // já cobrado a pedido em orçamentos de repetição
+      h.producao.falhaCusto=true;
+      v=Math.round(Math.max(0,pj-num(h.producao.falhaDil0))*100)/100;
+    }
+    if(v>0.004){
+      const desc=`Falhas de produção · ${h.encNumero||h.numero||"encomenda"}`;
+      if(i<0) C.push({id:"kf_"+h.id, data:isoDeProduzido(h), cat:"out", desc, valor:v, dil:true, auto:"falha", hid:h.id});
+      else { const k=C[i]; if(num(k.valor)!==v) k.valor=v; if(k.desc!==desc) k.desc=desc; }
+    } else if(i>=0) C.splice(i,1);
+    if(pj>=0.005 && h.fat && num(h.fat.falhas)>0.004){ h.fat.falhasAntes=h.fat.falhas; h.fat.falhas=0; }      // o lucro da encomenda já não desconta as falhas (passam para os custos)
+  });
+  for(let j=C.length-1;j>=0;j--){ const k=C[j]; if(k && k.auto==="falha" && !S.historico.some(x=>x && x.id===k.hid)) C.splice(j,1); }
+}
+// Texto do estado de uma despesa na diluição
+function dilEstado(valor, rec, transita, ano, cur){
+  const falta=Math.max(0,Math.round((valor-rec)*100)/100);
+  if(valor>0.004 && falta<=0.004) return {c:"liq", t:"✔ Liquidada", falta:0};
+  if(transita) return {c:"dil", t:`Em diluição · faltam ${eur(falta)}`, falta};
+  if(ano>=cur) return {c:"ano", t:`A diluir em ${ano} · faltam ${eur(falta)}`, falta};
+  return {c:"fech", t:`Não liquidada · ficaram ${eur(falta)} por recuperar`, falta};
+}
+function dilBadge(k){
+  const i=diluicaoGerais().itens.get(k.id); if(!i) return "";
+  const e=dilEstado(i.valor,i.rec,i.dil,i.ano,new Date().getFullYear());
+  return `<br><span class="dil-b ${e.c}" data-dil="${e.c}">${esc(e.t)}${e.c==="liq"&&i.liqAno?` (${i.liqAno})`:""}</span>${i.dil&&e.c!=="liq"?` <small>· a transitar</small>`:""}`;
+}
+function diluicaoCard(ano){
+  const cur=new Date().getFullYear(), D=diluicaoGerais(), L=[];
+  D.itens.forEach(i=>{ if(i.ano===ano || (i.dil && i.ano<ano && (!i.liq || i.liqAno>=ano))){
+    const e=dilEstado(i.valor,i.rec,i.dil,i.ano,cur); L.push({t:i.k.cat==="sub"?"Subcontratação":"Custo", d:`${i.k.desc||FIN_CATS[i.k.cat]||""}${i.ano!==ano?` (${i.ano})`:""}`, v:i.valor, r:i.rec, e}); } });
+  [["w","Seguro de acidentes de trabalho","seg"],["p","Seguro de acidentes pessoais","segp"]].forEach(([t,nome,campo])=>{
+    const E=encLer(), sg=t==="p"?E.pessoal:E.seguro, pr=seguroPremioAno(ano,t); if(!(pr>0)) return;
+    const c=seguroTransito(t,ano), rec=num(recPorAno(campo)[ano]), v=pr+c, e=dilEstado(v,rec,!!sg.transita,ano,cur);
+    L.push({t:"Seguro", d:`${nome} ${ano}${c>0.004?` (inclui ${eur(c)} transitado)`:""}`, v, r:Math.min(rec,v), e});
+  });
+  const fo=falhasBaseAnoProprio(ano), fc=falhasTransito(ano), fv=fo+fc;
+  if(fv>0.004){ const rec=num(recPorAno("fal")[ano]), e=dilEstado(fv,rec,!!num((S.params||{}).falhasTransita),ano,cur);
+    L.push({t:"Falhas", d:`Falhas de produção ${ano}${fc>0.004?` (inclui ${eur(fc)} transitado)`:""}`, v:fv, r:Math.min(rec,fv), e}); }
+  const corpo=L.length?`<div class="tscroll"><table class="his" style="min-width:600px"><thead><tr><th>Origem</th><th>Despesa</th><th class="num">A diluir</th><th class="num">Recuperado</th><th class="num">Falta</th><th>Estado</th></tr></thead><tbody>${L.map(x=>`<tr data-dilrow><td>${esc(x.t)}</td><td>${esc(x.d)}</td><td class="num">${eur(x.v)}</td><td class="num">${eur(x.r)}</td><td class="num">${x.e.falta>0.004?eur(x.e.falta):"—"}</td><td><span class="dil-b ${x.e.c}">${esc(x.e.t)}</span></td></tr>`).join("")}</tbody></table></div>`:`<div class="hint">Ainda não há despesas a diluir em ${ano}.</div>`;
+  return `<div class="card" id="dilCard"><p class="eyebrow">Despesas diluídas e liquidadas · ${ano}</p>
+    <div class="hint" style="margin-bottom:10px">Cada despesa vai sendo recuperada, por hora de máquina, nas encomendas <b>pagas</b>. Quando fica tudo recuperado, aparece «✔ Liquidada». O que não ficar recuperado no ano só passa ao ano seguinte se a despesa estiver marcada <b>a transitar</b> (custos e subcontratações), se o seguro tiver «Diluir nos anos seguintes» ligado ou se ligares essa opção nas falhas (Parâmetros). A contabilidade não muda: cada custo conta no ano em que foi lançado.</div>${corpo}</div>`;
 }
 // Parte dos custos gerais já diluída nas encomendas PAGAS no ano (cada encomenda paga guarda a sua parte em fat.ger).
 function geraisRecup(ano){
@@ -6399,14 +6503,15 @@ function finCustosCards(ano){
   const F=finLer();
   // custos manuais do ano
   const ck=F.custos.filter(k=>k.cat!=="sub" && String(k.data||"").slice(0,4)===String(ano)).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
-  const cks=ck.length?`<div class="tscroll"><table class="his" style="min-width:460px"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th class="num">Valor</th><th></th></tr></thead><tbody>${linhasPorMes(ck, 5, k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(FIN_CATS[k.cat]||k.cat)}</td><td>${esc(k.desc||"")}</td><td class="num">${eur(num(k.valor))}</td><td><button type="button" class="btn danger" data-fkdel="${esc(k.id)}" style="padding:4px 9px">Remover</button></td></tr>`)}</tbody></table></div>`:`<div class="hint">Ainda não lançaste custos de ${ano}.</div>`;
-  return custosResumoMensal(ano)+`<div class="card"><p class="eyebrow">Custos que a app não regista</p>
+  const cks=ck.length?`<div class="tscroll"><table class="his" style="min-width:460px"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th class="num">Valor</th><th></th></tr></thead><tbody>${linhasPorMes(ck, 5, k=>`<tr><td>${esc(fmtISO(k.data))}</td><td>${esc(FIN_CATS[k.cat]||k.cat)}</td><td>${esc(k.desc||"")}${custoGeral(k)?dilBadge(k):""}</td><td class="num">${eur(num(k.valor))}</td><td style="white-space:nowrap">${custoGeral(k)?`<button type="button" class="btn ghost" data-fkdil="${esc(k.id)}" style="padding:4px 9px" title="Ligar ou desligar: passar ao ano seguinte o que não ficar recuperado">${k.dil?"Parar de transitar":"Transitar"}</button> `:""}${k.auto==="falha"?`<small title="Vem da produção da encomenda: muda ao editar as falhas lá">automático</small>`:`<button type="button" class="btn danger" data-fkdel="${esc(k.id)}" style="padding:4px 9px">Remover</button>`}</td></tr>`)}</tbody></table></div>`:`<div class="hint">Ainda não lançaste custos de ${ano}.</div>`;
+  return custosResumoMensal(ano)+diluicaoCard(ano)+`<div class="card"><p class="eyebrow">Custos que a app não regista</p>
     <div class="hint" style="margin-bottom:10px">Material, eletricidade, máquina, embalagem e envio já vêm das encomendas pagas. Aqui só entra o que a app não conhece, para nunca contar duas vezes. O software e os outros custos operacionais do ano são diluídos no preço de cada orçamento, por hora de máquina, com um teto (Parâmetros · «Custos gerais diluídos no preço»).</div>
     <div class="row" style="gap:10px;align-items:flex-end;margin-bottom:12px">
       <div class="f" style="min-width:140px"><label>Data</label><input type="date" id="fkData" value="${hojeISO()}"></div>
       <div class="f" style="min-width:210px"><label>Categoria</label><select id="fkCat">${Object.keys(FIN_CATS).filter(k=>k!=="sub").map(k=>`<option value="${k}">${esc(FIN_CATS[k])}</option>`).join("")}</select></div>
       <div class="f" style="flex:1;min-width:180px"><label>Descrição</label><input type="text" id="fkDesc" maxlength="80" placeholder="ex.: licença de software CAD"></div>
       <div class="f" style="min-width:110px"><label>Valor (€)</label><input type="number" id="fkVal" min="0" step="any"></div>
+      <label class="est-sw" style="min-width:230px;margin-bottom:8px" title="Se não ficar recuperado nas encomendas pagas no ano, o que faltar passa ao ano seguinte, até liquidar."><input type="checkbox" id="fkDil"> Diluir nos anos seguintes até liquidar</label>
       <button type="button" class="btn" id="fkAdd">Adicionar</button>
     </div>
     ${cks}</div>
@@ -6436,34 +6541,27 @@ function encIndicadores(ano){
   // Indicador 2: recuperação (ano selecionado)
   const base=geraisBaseAno(ano), rc=geraisRecup(ano), rest=Math.max(0,base-rc.rec), p=base>0?Math.min(100,rc.rec/base*100):0;
   const gA=geraisTaxas();
-  const falta = base<=0.004 ? "Ainda não lançaste custos gerais neste ano." : rest<=0.004 ? "Custos de "+ano+" totalmente recuperados nas encomendas pagas."
+  const falta = base<=0.004 ? "Ainda não lançaste custos gerais neste ano." : rest<=0.004 ? "✔ Liquidados: custos de "+ano+" totalmente recuperados nas encomendas pagas."
     : (gA.hora>0 && ano===cur ? `Faltam ${eur(rest)}. À taxa atual (${dec(gA.hora,3)} €/h) são cerca de ${dec(rest/gA.hora,0)} h de máquina em encomendas pagas, se o teto não cortar a diluição.` : `Faltam ${eur(rest)} por recuperar.`);
   const ind2=`<div class="card"><p class="eyebrow">Indicador 2 · Recuperação dos custos gerais de ${ano}</p>
-    <div class="kpis">${kp("Lançado em "+ano, eur(base), "software, outros custos e subcontratações")}${kp("Já recuperado", eur(rc.rec), `${rc.n} encomenda${rc.n!==1?"s":""} paga${rc.n!==1?"s":""} · ${dec(rc.un,0)} peça${rc.un!==1?"s":""}`)}${kp("Por recuperar", eur(rest), base>0?dec(100-p,1)+" % do lançado":"")}</div>
+    <div class="kpis">${kp("Lançado em "+ano, eur(base), (()=>{ const c=num(diluicaoGerais().carry[ano]); return c>0.004?`inclui ${eur(c)} transitados de anos anteriores`:"software, outros custos e subcontratações"; })())}${kp("Já recuperado", eur(rc.rec), `${rc.n} encomenda${rc.n!==1?"s":""} paga${rc.n!==1?"s":""} · ${dec(rc.un,0)} peça${rc.un!==1?"s":""}`)}${kp("Por recuperar", eur(rest), base>0?dec(100-p,1)+" % do lançado":"")}</div>
     <div style="display:flex;justify-content:space-between;gap:10px;margin:12px 0 4px"><b>Recuperado</b><span class="${p>=100?"cv-lp":""}">${eur(rc.rec)} de ${eur(base)} · ${dec(p,1)} %</span></div>
     <div class="mprog"><i style="width:${p.toFixed(2)}%"></i></div>
     <div class="hint" style="margin-top:6px">${falta}</div>
     <div class="hint" style="margin-top:6px">Conta só o que foi diluído em encomendas <b>pagas</b> no ano (a parte de cada encomenda fica guardada quando é paga). Encomendas pagas antes de lançares o custo, ou antes desta versão, não contam. Se a despesa for lançada tarde, a parte do ano que já passou pode ficar por recuperar. Não inclui «Outros encargos», que descontam diretamente no lucro.</div></div>`;
   // Falhas de produção: diluição e recuperação
-  const fg=falhasTaxas(), fb=falhasBaseAno(ano), fr=falhasRecup(ano), fRest=Math.max(0,fb-fr.rec), fp=fb>0?Math.min(100,fr.rec/fb*100):0;
-  let fTot="—", fTotS="", fUn="—", fUnS="Abre um orçamento para ver o valor por peça.";
-  if(uc && uc.q>0){ fTot=eur(uc.falhas||0); fUn=eur((uc.falhas||0)/uc.q); fUnS=`${uc.q} peça${uc.q!==1?"s":""} neste orçamento`; fTotS=(uc.falhasBruto||0)>(uc.falhas||0)+0.004?`cortado pelo teto (sem teto seriam ${eur(uc.falhasBruto)})`:(uc.soMod?"orçamento de modelação: não leva falhas":"horas de máquina × taxa"); }
-  const fFalta = fb<=0.004 ? "Não há falhas de produção registadas neste ano por diluir." : fRest<=0.004 ? "Falhas de "+ano+" totalmente recuperadas nas encomendas pagas."
-    : (fg.hora>0 && ano===cur ? `Faltam ${eur(fRest)}. À taxa atual (${dec(fg.hora,3)} €/h) são cerca de ${dec(fRest/fg.hora,0)} h de máquina em encomendas pagas, se o teto não cortar a diluição.` : `Faltam ${eur(fRest)} por recuperar.`);
-  const ind3=`<div class="card"><p class="eyebrow">Falhas de produção · diluição e recuperação (${ano})</p>
-    <div class="hint" style="margin-bottom:10px">${fg.on?"":"<b>Desligado em Parâmetros</b>: as falhas não se diluem nos orçamentos novos. "}As falhas registadas nas encomendas diluem-se, por hora de máquina, em todos os orçamentos novos, com um teto de ${dec(fg.teto,1)} % do custo de produção. Assim o preço de uma encomenda não sobe de uma vez.</div>
-    <div class="kpis">${kp("Falhas de "+ano+" por diluir", eur(fb), "prejuízo das falhas registadas")}${kp("Taxa por hora de máquina", fg.on?dec(fg.hora,3)+" €/h":"0 €/h", "falhas ÷ horas do ano")}${kp("Neste orçamento (aberto)", fTot, fTotS)}${kp("Por peça", fUn, fUnS)}${kp("Já recuperado", eur(fr.rec), `${fr.n} encomenda${fr.n!==1?"s":""} paga${fr.n!==1?"s":""}`)}</div>
-    <div style="display:flex;justify-content:space-between;gap:10px;margin:12px 0 4px"><b>Recuperado</b><span class="${fp>=100?"cv-lp":""}">${eur(fr.rec)} de ${eur(fb)} · ${dec(fp,1)} %</span></div>
-    <div class="mprog"><i style="width:${fp.toFixed(2)}%"></i></div>
-    <div class="hint" style="margin-top:6px">${fFalta}</div>
-    <div class="hint" style="margin-top:6px">Conta só o que foi diluído em encomendas <b>pagas</b> no ano. Encomendas pagas antes desta versão não contam. O prejuízo real das falhas continua a entrar nos custos do Balanço quando acontece.</div></div>`;
+  // Falhas de produção: já são custos que a app não regista (diluem-se com os restantes)
+  const fk=finLer().custos.filter(k=>k.auto==="falha" && String(k.data||"").slice(0,4)===String(ano)), fD=diluicaoGerais();
+  const fv=fk.reduce((s,k)=>s+num(k.valor),0), fr=fk.reduce((s,k)=>{ const it=fD.itens.get(k.id); return s+(it?it.rec:0); },0), fl=fk.filter(k=>{ const it=fD.itens.get(k.id); return it&&it.liq; }).length;
+  const ind3=`<div class="card"><p class="eyebrow">Falhas de produção (${ano})</p>
+    <div class="hint">${fk.length?`${fk.length} encomenda${fk.length!==1?"s":""} com falhas em ${ano}: <b>${eur(fv)}</b> lançados em «Custos que a app não regista»${fl?` · ${fl} já liquidada${fl!==1?"s":""}`:""}. Diluem-se nos orçamentos novos com os restantes custos gerais (Indicadores 1 e 2) e podem transitar até ficarem liquidadas. Vê cada uma no cartão «Despesas diluídas e liquidadas».`:`Não há falhas de produção registadas em ${ano}. Quando registares falhas numa encomenda, o prejuízo passa para «Custos que a app não regista» e dilui-se nos orçamentos novos.`}</div></div>`;
   return ind1+ind2+ind3;
 }
 function renderEnc(){
   const el=$("#encConteudo"); if(!el) return;
   sincronizarSeguro();
   const anos=finAnos(); if(!anos.includes(encAno)) anos.push(encAno); anos.sort((a,b)=>b-a);
-  const E=encLer(), sg=E.seguro, tx=seguroTaxas(sg), pe=E.pessoal, txP=seguroTaxas(pe), D=encMeses(encAno), C=D.C, T=D.tot, hoje=hojeISO();
+  const E=encLer(), sg=E.seguro, tx=seguroTaxas(sg,"w"), pe=E.pessoal, txP=seguroTaxas(pe,"p"), D=encMeses(encAno), C=D.C, T=D.tot, hoje=hojeISO();
   const selM = encMes>=1&&encMes<=12 ? encMes-1 : -1;
   const premioAno=seguroPremioAno(encAno), premioP=seguroPremioAno(encAno,"p");
   // valores do período
@@ -6513,7 +6611,7 @@ function renderEnc(){
   // ---- seguros (trabalho e pessoais)
   const optP0=Object.keys(ENC_PER), optE0=Object.keys(ENC_EST);
   const segCard=T=>{
-  const sg=E[T.k], tx=seguroTaxas(sg), A=E[T.log];
+  const sg=E[T.k], tx=seguroTaxas(sg,T.P?"p":"w"), A=E[T.log];
   const optP=Object.keys(ENC_PER).map(k=>`<option value="${k}"${sg.periodicidade===k?" selected":""}>${ENC_PER[k][0]}</option>`).join("");
   const optE=Object.keys(ENC_EST).map(k=>`<option value="${k}"${sg.estado===k?" selected":""}>${ENC_EST[k]}</option>`).join("");
   const nPer=(ENC_PER[sg.periodicidade]||ENC_PER.anual)[1];
@@ -6537,6 +6635,7 @@ function renderEnc(){
       <button type="button" class="btn" id="${T.pre}Guardar">Guardar apólice</button>
       ${(tx.ativo||tx.espera) ? `<button type="button" class="btn ghost" id="${T.pre}Desativar">Retirar dos orçamentos</button>` : `<button type="button" class="btn ghost" id="${T.pre}Ativar">Ver impacto e incluir nos orçamentos</button>`}
     </div>
+    <div class="row" style="gap:8px;margin:2px 0 8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn ghost sm" id="${T.pre}Transita" aria-pressed="${!!sg.transita}">${sg.transita?"✔ Diluir nos anos seguintes até liquidar":"Diluir nos anos seguintes até liquidar"}</button><span class="hint">${sg.transita?(tx.carry>0.004?`Transitam ${eur(tx.carry)} de anos anteriores, somados ao prémio deste ano.`:"Se o prémio não ficar recuperado no ano, o que faltar passa ao ano seguinte."):"Desligado: o que não ficar recuperado no ano não passa ao seguinte."}</span></div>
     <div class="hint" style="line-height:1.6">${tx.espera
       ? `<b>Incluído, mas só conta a partir de ${esc(fmtISO(tx.inicio))}</b> (início de atividade): até lá os orçamentos não levam este custo e o prémio não entra no Balanço. A partir dessa data passam a levar ${sg.metodo==="hora"?`${eur(tx.porHora)} por hora produtiva (${eur(tx.va)} ÷ ${dec(tx.horas,0)} h)`:`${eur(tx.porEnc)} por encomenda`}, automaticamente.`
       : tx.ativo
@@ -6591,7 +6690,7 @@ function renderEnc(){
 function renderEncBox(r,f,env){
   const el=$("#encBox"); if(!el) return;
   if(r.oferta || !(r.preco>0)){ el.innerHTML=""; return; }
-  const R=ssReservaEncomenda(r,f,env), apos=r.lucro-R.total, pc=r.preco>0?apos/r.preco*100:0, sg=encLer().seguro, tx=seguroTaxas(sg);
+  const R=ssReservaEncomenda(r,f,env), apos=r.lucro-R.total, pc=r.preco>0?apos/r.preco*100:0, sg=encLer().seguro, tx=seguroTaxas(sg,"w");
   const sit = (R.sim||R.est==="antes") ? `antes do início de atividade (${fmtISO(R.base.inicio)}): ainda não conta`
     : R.est==="isenc_ini" ? `isenção inicial até ${fmtISO(R.base.fimIsencao)}`
     : R.est==="acum_abaixo" ? `isenção por acumulação (abaixo de 4 × IAS)`
@@ -6632,8 +6731,12 @@ function renderEncBox(r,f,env){
   });
   raiz.addEventListener("click", async e=>{
     const b=e.target.closest("button"); if(!b) return;
-    const T=/^ep(Guardar|Ativar|Desativar)$/.test(b.id)?SEG_P:SEG_W;
+    const T=/^ep(Guardar|Ativar|Desativar|Transita)$/.test(b.id)?SEG_P:SEG_W;
     const E0=encLer(), sg0=E0[T.k];
+    if(b.id===T.pre+"Transita"){
+      const E=encEsc(); E[T.k].transita=!E[T.k].transita; save(); renderEnc(); render(); toast(E[T.k].transita?T.nome+": o que não ficar recuperado passa aos anos seguintes até liquidar.":T.nome+": deixa de transitar para o ano seguinte.");
+      return;
+    }
     if(b.id===T.pre+"Guardar"){
       const v=esLer(T.pre), novo=Object.assign({}, sg0, {seguradora:v.seguradora.trim(), apolice:v.apolice.trim(), valorAnual:Math.max(0,num(v.valorAnual)), periodicidade:ENC_PER[v.periodicidade]?v.periodicidade:"anual",
         inicio:v.inicio, renovacao:v.renovacao, estado:ENC_EST[v.estado]?v.estado:"por_contratar", metodo:v.metodo==="encomenda"?"encomenda":"hora",
@@ -6644,7 +6747,7 @@ function renderEncBox(r,f,env){
       if(novo.estado==="ativo" && !(novo.valorAnual>0)){ toast("Para um seguro ativo indica o valor anual."); return; }
       if(novo.estado==="ativo" && !novo.inicio){ toast("Para um seguro ativo indica a data de início."); return; }
       if(novo.metodo==="encomenda" && novo.estado==="ativo" && !(novo.encPrev>0)){ toast("Para distribuir por encomenda indica as encomendas previstas por ano."); return; }
-      const antes=seguroTaxas(sg0), depois=seguroTaxas(novo);
+      const antes=seguroTaxas(sg0,T.P?"p":"w"), depois=seguroTaxas(novo,T.P?"p":"w");
       if(sg0.incluir && (Math.abs(antes.hora-depois.hora)>0.0005 || Math.abs(antes.porEncomenda-depois.porEncomenda)>0.0005)){
         const nada = depois.hora===0 && depois.porEncomenda===0;
         const ok = await confirmar(nada?"Retirar o seguro dos orçamentos?":"Atualizar o seguro nos orçamentos?",
@@ -6666,7 +6769,7 @@ function renderEncBox(r,f,env){
       const NUM_K=["valorAnual","horasPrev","encPrev"], difere=k=> NUM_K.includes(k) ? Math.abs(num(sg0[k])-num(v[k]))>1e-9 : String(sg0[k]||"")!==String(v[k]||"");
       if(["seguradora","apolice","valorAnual","periodicidade","inicio","renovacao","estado","metodo","horasPrev","encPrev"].some(difere)){ toast("Guarda primeiro a apólice com os dados atuais."); return; }
       if(sg0.estado!=="ativo"){ toast("O estado do seguro tem de ser «Ativo»."); return; }
-      const t=seguroTaxas(sg0);
+      const t=seguroTaxas(sg0,T.P?"p":"w");
       if(!(t.va>0)){ toast("Indica o valor anual do seguro."); return; }
       const sh=sg0.metodo==="hora"?t.porHora:0, se=sg0.metodo==="encomenda"?t.porEnc:0;
       if(!(sh>0||se>0)){ toast("Indica as encomendas previstas por ano."); return; }
@@ -7410,9 +7513,9 @@ function abrirResumo(id){
     <ul class="rs-tl">${tl.map(t=>`<li class="${t.ok?"ok":""}"><i>${t.ok?"✓":"○"}</i>${esc(t.nome)}<span class="d">${esc(t.quando||(t.ok?"":"por fazer"))}</span></li>`).join("")}</ul>
     <div class="rs-grid">
       <div class="rs-card"><h4>Produção</h4>${l("Peças", d.q)}${l("Material", esc(d.mat)+(d.cores>1?` · ${d.cores} cores`:""))}${l("Placas", `${d.placas} (${d.porPlaca} por placa)`)}${l("Horas de máquina", dec(d.horas,1)+" h")}${l("Filamento", d.g+" g")}
-        ${pr?l("Placas produzidas", `${pr.produzidas} de ${pr.placas}`)+(num(pr.prejuizo)>0.004?l("Falhas", `<span class="cv-ln">−${eur(pr.prejuizo)}</span>`)+(pr.motivo?`<div class="hint">${esc(pr.motivo)}</div>`:""):l("Falhas","nenhuma")):""}</div>
+        ${pr?l("Placas produzidas", `${pr.produzidas} de ${pr.placas}`)+(num(pr.prejuizo)>0.004?l("Falhas (despesa geral)", `<span class="cv-ln">${eur(pr.prejuizo)}</span>`)+(pr.motivo?`<div class="hint">${esc(pr.motivo)}</div>`:""):l("Falhas","nenhuma")):""}</div>
       <div class="rs-card"><h4>Valores</h4>${ehOferta(h)?l("Preço","Oferta · "+eur(0)):l("Preço (sem IVA)", eur(d.preco))}${d.envio>0?l("Envio", eur(d.envio)):""}${d.iva>0?l(`IVA ${d.ivaPct} %`, eur(d.iva)):""}
-        ${l("Custo", eur(d.custo))}${(()=>{ const lr=d.lucro-(h.producao?num(h.producao.prejuizo):0); const c=classeLucro(lr); return l(num(h.producao&&h.producao.prejuizo)>0.004?"Lucro real":"Lucro", `<span class="cv-${c}">${eur(Math.round(lr*100)/100+0)}</span>`); })()}</div>
+        ${l("Custo", eur(d.custo))}${(()=>{ const lr=d.lucro; const c=classeLucro(lr); return l("Lucro", `<span class="cv-${c}">${eur(Math.round(lr*100)/100+0)}</span>`); })()}</div>
     </div>
     <div class="rs-tot"><span>${ehOferta(h)?"Oferta: nada a cobrar":(h.pago?"Pago":"Total a cobrar")}</span><b>${eur(d.total)}</b></div>`;
   $("#dlgResumo").dataset.id = id;
@@ -7504,6 +7607,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.5", t:"Condições de pagamento: o documento e o texto do orçamento indicam «pronto pagamento». Diluir nos anos seguintes até liquidar: cada custo que a app não regista e cada subcontratação pode transitar para os anos seguintes enquanto não estiver recuperado nas encomendas pagas; o mesmo nos seguros (por apólice). As falhas de produção registadas numa encomenda passam automaticamente para «Custos que a app não regista» (a transitar), diluem-se com os restantes custos gerais nos orçamentos novos e deixam de descontar ao lucro da encomenda. Novo cartão «Despesas diluídas e liquidadas» com o valor, o recuperado e o que falta, e a indicação «✔ Liquidada» quando fica tudo recuperado. A contabilidade não muda: os custos continuam no ano em que foram lançados; só o preço dos orçamentos novos leva o que transita."},
   {v:"6.4", t:"Documento do orçamento sem detalhe: depois da linha do desconto ou promoção (ou do protótipo diluído) aparece o «Preço por unidade» já com o ajuste, antes do envio, do subtotal e do IVA."},
   {v:"6.3", t:"Validade da proposta: o campo passou a seletor de 30 ou 60 dias. As condições do orçamento (documento e texto para o cliente) indicam a validade escolhida e que, depois desse prazo, o orçamento e a encomenda posterior são rejeitados, sendo necessário fazer novo orçamento. Nos Encargos, as despesas que a app não conhece (software, outros custos, subcontratações e outros encargos) passaram a aparecer separadas por mês: um resumo de 12 meses do ano e as listas agrupadas por mês, com o subtotal de cada um."},
   {v:"6.2", t:"Quantidade total e quantidade por encomenda: no orçamento indicas, por exemplo, 1000 porta-chaves em encomendas de 100. O preço de cada encomenda é calculado para o seu lote e o orçamento mostra o plano (10 encomendas de 100) e o total. No Histórico, a encomenda tem o botão «Próxima encomenda (2/10)», que cria uma a uma, ou todas de uma vez, cada uma com o seu número, produção, lote e pagamento."},
@@ -8170,7 +8274,7 @@ function fatSnapshot(h){
     const lista=Object.keys(mats).map(k=>mats[k]);
     return {cliente:S.form.cliente||"", q, preco:R(r.preco), envio:R(envio), iva:R(ivaV), ivaPct:iva, total:R(sub+ivaV),
       mat:R(r.material), maq:R(r.maquina), ene:R(r.energia), mo:R(r.mo), model:R(r.model), modelC:R(r.modelC), emb:R(r.emb), res:R(r.reserva), seg:R(r.seguro), segp:R(r.seguroP), ger:R(r.gerais), fal:R(r.falhasDil),
-      custo:R(r.custo), recup:R(r.recup), lucro:R(r.lucro), desconto:R(r.desconto), falhas:R(h.producao?num(h.producao.prejuizo):0),
+      custo:R(r.custo), recup:R(r.recup), lucro:R(r.lucro), desconto:R(r.desconto), falhas:0,
       horas:R(r.horasTotal), kwh:R(r.kwhTotal), maqDep:R(r.horasTotal*dep), maqMan:R(r.horasTotal*man),
       g:R(lista.reduce((a,o)=>a+o.g,0)), mats:lista.map(o=>({nome:o.nome,g:R(o.g),eur:R(o.eur)}))};
   });
@@ -8323,7 +8427,8 @@ function renderHis(){
           ${(h.lote && !h.rejeitado) ? `<div class="hint">📦 ${h.serieIni?"Nº de série":"Lote"} ${esc(h.lote)} <select data-idtipo="${esc(h.id)}" aria-label="Tipo de identificação" title="Lote (um por encomenda) ou número de série (um por unidade)" style="width:auto;padding:1px 6px;font-size:12px;margin-left:4px"><option value="lote"${h.serieIni?"":" selected"}>lote</option><option value="serie"${h.serieIni?" selected":""}>nº de série</option></select></div>` : ""}
           ${h.form&&h.form.cliente?`<div class="hint">${esc(h.form.cliente)}</div>`:""}
           ${(()=>{ const an=S.historico.find(x=>x.id===h.anteriorId); return an?`<div class="hint">🔁 repete ${esc(an.numero||"")}</div>`:""; })()}
-          ${(()=>{ const x=_fpr.get(h.id); return x ? `<div class="hint">⚠ ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · ${x.resta>0.004?"por recuperar "+eur(x.resta):"recuperado"}${x.dil>0.004?" ("+eur(x.dil)+" já diluídos)":""}</div>` : ""; })()}</div></div>
+          ${(()=>{ const x=_fpr.get(h.id); if(x) return `<div class="hint">⚠ ${x.pecas} peça${x.pecas!==1?"s":""} falhada${x.pecas!==1?"s":""} · ${x.resta>0.004?"por recuperar "+eur(x.resta):"recuperado"}${x.dil>0.004?" ("+eur(x.dil)+" já diluídos)":""}</div>`;
+            if(h.producao && h.producao.falhaCusto && num(h.producao.prejuizo)>0.004){ const it=diluicaoGerais().itens.get("kf_"+h.id); const e=it?dilEstado(it.valor,it.rec,it.dil,it.ano,new Date().getFullYear()):null; return `<div class="hint">⚠ ${pecasFalhadasDe(h)} peça${pecasFalhadasDe(h)!==1?"s":""} falhada${pecasFalhadasDe(h)!==1?"s":""} · ${eur(h.producao.prejuizo)} passaram para despesas${e?` · <span class="dil-b ${e.c}">${esc(e.t)}</span>`:""}</div>`; } return ""; })()}</div></div>
         <div class="hc-state">${(h.emProducao&&!h.produzido&&!h.rejeitado)?ICONE_PROD:""}${est}${h.melhor?` <span class="badge mel" title="Escolhido como o melhor orçamento deste produto${h.melhorEm?" em "+esc(fmtISO(h.melhorEm)):""}">★ melhor orçamento</span>`:""}${ehExpirado(h)?` <span class="badge exp" title="O prazo de validade terminou sem passar a encomendado: rejeita o orçamento">⏰ validade terminada</span>`:""}${ehModelacao(h)?` <span class="badge" title="Orçamento de modelação">✏️ modelação</span>`:""}${ehOferta(h)?` <span class="badge of">oferta</span>`:""}${pg}${h.producao&&num(h.producao.prejuizo)>0.004?` <span class="badge fal" title="${esc((h.producao.motivo?h.producao.motivo+" · ":"")+"Para compensar: cobrar mais "+eur(h.producao.cobrarSem)+" sem IVA")}">⚠ falhas · −${eur(h.producao.prejuizo)} · cobrar +${eur(h.producao.cobrarSem)}</span>`:""}${h.oferta
           ? `<div class="hint" style="margin-top:4px">${h.recuperado ? "oferta · recuperada em "+esc(h.recuperadoEm||"") : "oferta · por recuperar "+eur(num(h.custoRecuperar))}</div>` : ""}</div>
       </div>
@@ -9321,7 +9426,7 @@ function fgNice(v){ if(v<=0) return 1; const e=Math.pow(10,Math.floor(Math.log10
 function renderFatGraf(){
   const box=$("#fatGraf"); if(!box) return;
   const D=fatGrafDados(), T=D.total;
-  $("#fatGrafNota").textContent = D.n ? `Valores sem IVA das encomendas pagas, por ${D.porAno?"ano":"mês"}${fatFiltro.ano!=="todos"?" de "+fatFiltro.ano:""}. Receitas = faturado (com envio); Falhas = prejuízo das falhas; Lucro = já com as falhas descontadas. As ofertas não entram.`
+  $("#fatGrafNota").textContent = D.n ? `Valores sem IVA das encomendas pagas, por ${D.porAno?"ano":"mês"}${fatFiltro.ano!=="todos"?" de "+fatFiltro.ano:""}. Receitas = faturado (com envio). As falhas de produção já não descontam ao lucro de cada encomenda: passam para os custos que a app não regista e diluem-se nos orçamentos novos. As ofertas não entram.`
     : "Ainda não há encomendas pagas para mostrar.";
   $("#fatGrafLeg").innerHTML = D.n ? [["rec","Receitas",T.rec],["falhas","Falhas",T.falhas],["lucro","Lucro",T.lucro]].map(([k,n,v])=>`<span><i style="background:${FG_COR[k]}"></i>${n} <b>${eur(Math.round(v*100)/100)}</b></span>`).join("") : "";
   if(!D.n){ box.innerHTML=""; $("#fatGrafTab").innerHTML=""; return; }
@@ -9734,6 +9839,7 @@ function docCliente(opts){
   const cond = pos ? [] : [
     `Validade desta proposta: ${validadeDias(f.validade)} dias a contar da data de emissão. ${VALIDADE_REJ}`,
     `Prazo de entrega estimado: ${num(f.prazo,5)} dias úteis após confirmação.`,
+    PAGAMENTO_TXT,
   ];
   if(!modo) cond.push(
     "As peças são produzidas por FFF (Fused Filament Fabrication), extrusão de filamento fundido camada a camada. São visíveis linhas de camada, próprias do processo.",

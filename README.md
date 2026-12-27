@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 6.4** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-6.4-94790db7`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 6.5** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-6.5-4d14a7a7`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,7 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **6.5** — condições de pagamento do orçamento: pronto pagamento; despesas (custos que a app não regista, subcontratações e seguros) podem transitar para os anos seguintes até ficarem recuperadas nas encomendas pagas; cartão «Despesas diluídas e liquidadas» com a indicação «✔ Liquidada». As falhas de produção registadas numa encomenda passam automaticamente para «Custos que a app não regista» (a transitar), diluem-se com os restantes custos gerais e deixam de descontar ao lucro da encomenda.
 - **6.4** — documento do orçamento sem detalhe mostra o preço por unidade logo a seguir à linha do desconto/promoção.
 - **6.3** — validade da proposta em seletor de 30 ou 60 dias, com a indicação nas condições de que depois desse prazo o orçamento e a encomenda posterior são rejeitados; custos que a app não conhece nos Encargos separados por mês.
 - **6.2** — quantidade total do cliente dividida em encomendas (ex.: 1000 porta-chaves em 10 encomendas de 100), com plano no orçamento e botão «Próxima encomenda» no histórico.
