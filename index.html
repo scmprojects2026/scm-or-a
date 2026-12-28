@@ -2407,7 +2407,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.6";
+const APP_VERSAO = "6.8";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -4850,6 +4850,38 @@ function criarParcela(h){
   S.historico.push(nh); marcarEncomendado(nh);
   return nh;
 }
+// ---- Diagnóstico de um orçamento: o cálculo por componentes, sem dados pessoais de clientes ----
+function diagnosticoTexto(h){
+  const E=v=>eur(num(v)), P=v=>dec(num(v),1)+" %";
+  const calcCom = (snap)=>{
+    const f=Object.assign({}, S.form, PROMO_VAZIO, h.form, {numero:h.numero||""});
+    const g={form:S.form,params:S.params,materiais:S.materiais,portes:S.portes};
+    S.form=f; if(snap && h.snap){ S.params=h.snap.params; S.materiais=h.snap.materiais; S.portes=h.snap.portes; }
+    try{ const q=Math.max(1,Math.round(num(f.qtd,1))), r=calc(q); return {q,r,env:envioDe(q),p:S.params,f}; }
+    finally{ S.form=g.form; S.params=g.params; S.materiais=g.materiais; S.portes=g.portes; }
+  };
+  const L=[]; const A=calcCom(true), B=calcCom(false), r=A.r, p=A.p, f=A.f;
+  L.push(`DIAGNÓSTICO ${h.numero||"(sem número)"} · app ${APP_VERSAO} · ${h.data||""}`);
+  L.push(`Peça: ${h.desc||"—"} · material: ${h.material||"—"} · quantidade: ${A.q}`+(f.qtdTotal?` (total ${f.qtdTotal})`:""));
+  L.push(`Estado: ${[h.encomendado?"encomendado":"orçamento", h.produzido?"produzido":"", h.pago?"pago":"", h.oferta||h.ofertado?"oferta":"", h.rejeitado?"rejeitado"+(h.rejeitadoMotivo?" ("+h.rejeitadoMotivo+")":""):"", h.melhor?"melhor":""].filter(Boolean).join(", ")}`);
+  L.push("","— Guardado no histórico —",`Preço guardado (com envio, sem IVA): ${E(h.preco)} · custo guardado: ${E(h.custo)}`+(h.anteriorId?" · repetição de outro orçamento":""));
+  L.push("","— Cálculo com os parâmetros do dia em que foi guardado —");
+  [["Material",r.material],["Máquina",r.maquina],["Energia",r.energia],["Mão de obra por placa",r.moPlaca],["Mão de obra fixa",r.moFixa],["Embalagem",r.emb],["Modelação",r.model],["Reserva de risco",r.reserva],["Seguro trabalho",r.seguro],["Seguro pessoal",r.seguroP],["Custos gerais diluídos",r.gerais],["  dos quais Segurança Social",r.gerSS],["Falhas diluídas (método antigo)",r.falhasDil]].forEach(([n,v])=>{ if(Math.abs(num(v))>0.004) L.push(`${n}: ${E(v)}`); });
+  L.push(`CUSTO TOTAL: ${E(r.custo)}`,`Margem pedida: ${P(f.margem)} → preço de tabela ${E(r.precoTabela)}`);
+  if(r.desconto>0.004) L.push(`Desconto/promoção: −${E(r.desconto)} (${f.descTipo||""} ${f.descValor||""})`);
+  if(r.recup>0.004) L.push(`Recuperação incluída no preço: +${E(r.recup)} (protótipo ${E(r.recupP)}, falhas antigas ${E(r.recupF)})`);
+  L.push(`Preço sem envio: ${E(r.preco)} · envio: ${E(A.env)} · preço do cliente (sem IVA): ${E(r.preco+A.env)}`,
+    `LUCRO: ${E(r.lucro)} · margem efetiva ${P(r.margemEfetiva)}`+(r.lucro<0?"  ← PREJUÍZO":(r.margemEfetiva<15?"  ← lucro baixo":"")),
+    `Preço de equilíbrio (sem prejuízo): ${E(r.precoEquilibrio)} · mínimo com margem mínima: ${E(r.precoMinMargem)}`);
+  L.push(`Parâmetros do dia: margem ${P(f.margem)}, risco ${f.risco||"—"}, teto gerais ${num(p.geraisTeto===undefined?5:p.geraisTeto)} %, gerais/h ${dec(num(p.geraisH),4)}, parte SS ${dec(num(p.geraisSS),2)}, seguro/h ${dec(num(p.seguroH),4)}, seguro pessoal/h ${dec(num(p.seguroPH),4)}, falhas/h (antigo) ${dec(num(p.falhasH),4)}`);
+  L.push("","— Cálculo com os parâmetros de hoje (para ver se algo mudou desde então) —",
+    `Custo ${E(B.r.custo)} (guardado ${E(r.custo)}, diferença ${E(B.r.custo-r.custo)}) · lucro ${E(B.r.lucro)} · gerais ${E(B.r.gerais)} · falhas antigas ${E(B.r.falhasDil)}`);
+  if(h.producao){ const q=h.producao; L.push("","— Produção —",`Placas ${q.placas||""}, produzidas ${q.produzidas||""}, peças falhadas ${q.pecasFalhadas||0}, prejuízo das falhas ${E(q.prejuizo)}`+(q.prejuizo?` → ${((S.fin&&S.fin.custos)||[]).some(k=>k.auto==="falha"&&k.hid===h.id)?"já está nos custos que a app não regista":"verificar se passou para os custos"}`:"")); }
+  if(h.fat){ const t=h.fat; L.push("","— Faturação (pago) —",`Preço ${E(t.preco)}, envio ${E(t.envio)}, custo ${E(t.custo)}, falhas no lucro ${E(t.falhas)}${t.falhasAntes?` (antes da regra nova: ${E(t.falhasAntes)})`:""}, gerais ${E(t.ger)}, lucro ${E(t.lucro)}`); }
+  const fc=((S.fin&&S.fin.custos)||[]).filter(k=>k.auto==="falha");
+  if(fc.length) L.push("","— Custos de falhas já registados —",...fc.map(k=>`${k.data}: ${E(k.valor)}${k.hid===h.id?" (desta encomenda)":""}`));
+  return L.join("\n");
+}
 function comOrcamentoDoHistorico(h, fn){
   const g = {form:S.form, params:S.params, materiais:S.materiais, portes:S.portes};
   S.form = Object.assign({}, S.form, PROMO_VAZIO, h.form, {numero:h.numero||""});
@@ -4932,7 +4964,6 @@ function dpAtualiza(){
     html = `<b>Sem prejuízo por falhas.</b><div class="hint">${v.falhou?"Indicaste falhas, mas nenhuma peça, por isso não há custo extra.":"Nada a abater além das placas previstas."}</div>`;
   } else {
     cls = "ln";
-    const cobre = inf.reserva - pj.total;
     html = `<div class="hint">Prejuízo das falhas</div><div class="big2">−${eur(pj.total)}</div>
       <table><tr><td>Peças falhadas</td><td><b>${v.pecas}</b> de ${inf.q}</td></tr>
       <tr><td>Custo por peça do orçamento <span class="hint">(custo total ${eur(inf.custo)} ÷ ${inf.q} un.)</span></td><td>${eur(inf.custoPeca)}</td></tr>
@@ -4940,18 +4971,8 @@ function dpAtualiza(){
       <tr><td>Filamento</td><td>${eur(pj.mat)}</td></tr>
       <tr><td>Máquina e energia</td><td>${eur(pj.maq)}</td></tr><tr><td>Mão de obra</td><td>${eur(pj.mo)}</td></tr>
       ${pj.outros>0.004 ? `<tr><td>Outros custos do orçamento <span class="hint">(modelação, embalagem, reserva)</span></td><td>${eur(pj.outros)}</td></tr>` : ""}
-      <tr><td>Preço de venda (sem IVA)</td><td>${inf.oferta ? "Oferta" : eur(inf.preco)}</td></tr>
-      <tr><td>Reserva de risco incluída no preço</td><td>${eur(inf.reserva)}</td></tr>
-      ${inf.oferta ? "" : `<tr><td>Lucro previsto → lucro real</td><td>${eur(inf.lucro)} → <b>${eur(inf.lucro-pj.total)}</b></td></tr>`}</table>
-      <div class="avis">${cobre>=0 ? `A reserva de risco cobre este prejuízo (sobram ${eur(cobre)}).` : `A reserva de risco não chega: ficam ${eur(-cobre)} por cobrir, que saem do teu lucro.`}</div>
-      <div class="cobrar"><div class="hint">Quanto cobrar a mais para compensar as falhas</div>
-        <div class="big3">+${eur(cm.total.sem)} <span class="hint">sem IVA</span></div>
-        <table><tr><td>Com IVA (${dec(inf.iva,0)} %)</td><td>${eur(cm.total.com)}</td></tr>
-        <tr><td>Por unidade (${inf.q} un.)</td><td>${eur(cm.total.un)}</td></tr>
-        <tr><td>Aumento sobre o preço do orçamento (${eur(inf.preco)})</td><td>+${dec(cm.total.pct,1)} %</td></tr>
-        ${inf.reserva>0.004 ? `<tr><td>Descontando a reserva de risco já cobrada</td><td>${cm.resto.sem>0.004?`+${eur(cm.resto.sem)} sem IVA`:"nada a mais"}</td></tr>`:""}</table>
-        <div class="hint">${inf.oferta ? "Encomenda oferecida: não há preço a corrigir." : "Se o cliente aceitar, cobra esta diferença para ficares com o lucro previsto. Se não, o prejuízo sai do teu lucro."}</div></div>
-      <div class="avis">Depois de confirmares, este prejuízo pode ser diluído pelas peças de um orçamento seguinte: no orçamento, em «Diluir falhas de uma encomenda anterior».</div>`;
+    </table>
+      <div class="avis">As falhas <b>não alteram o preço nem o lucro desta encomenda</b>. Depois de confirmares, este prejuízo passa para «Custos que a app não regista» e dilui-se, aos poucos, no preço dos orçamentos novos (custos gerais).</div>`;
   }
   if(v.produzidas>=1 && v.produzidas<v.N) html += `<div class="avis">Só ${v.produzidas} de ${v.N} placas produzidas: a encomenda fica incompleta e o material abatido é só o dessas placas.</div>`;
   res.className = "dp-res "+cls; res.innerHTML = html;
@@ -7585,6 +7606,8 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.8", t:"Histórico: botão «Diagnóstico» em cada orçamento. Gera um texto com o cálculo completo (custos, margem, descontos, diluição de falhas e seguros, lucro) e compara o cálculo guardado com o de hoje, para perceber porque um orçamento dá pouco lucro ou prejuízo. Não leva nome, contactos nem NIF de clientes; podes copiar ou descarregar."},
+  {v:"6.7", t:"Produção com falhas: o diálogo deixou de mostrar «lucro real» e «quanto cobrar a mais» e de falar no seletor antigo. Diz que as falhas não alteram o preço nem o lucro da encomenda: passam para os custos que a app não regista e só entram, diluídas, no preço dos orçamentos novos."},
   {v:"6.6", t:"Oferta, repetição e descontos: retirado o seletor «Diluir falhas de uma encomenda anterior», porque as falhas passam automaticamente para os custos que a app não regista e diluem-se com os restantes custos gerais. Os seguros só entram nos orçamentos novos a partir de 1/1/2027 (mesmo que o início de atividade seja anterior). A Segurança Social, calculada como a lei prevê (isenção inicial de 12 meses e depois a regra dos 4 IAS em acumulação), só entra nos custos gerais diluídos quando há valor a pagar: aparece no cartão «Despesas diluídas e liquidadas» e fica liquidada à medida que é recuperada nas encomendas pagas."},
   {v:"6.5", t:"Condições de pagamento: o documento e o texto do orçamento indicam «pronto pagamento». Diluir nos anos seguintes até liquidar: cada custo que a app não regista e cada subcontratação pode transitar para os anos seguintes enquanto não estiver recuperado nas encomendas pagas; o mesmo nos seguros (por apólice). As falhas de produção registadas numa encomenda passam automaticamente para «Custos que a app não regista» (a transitar), diluem-se com os restantes custos gerais nos orçamentos novos e deixam de descontar ao lucro da encomenda. Novo cartão «Despesas diluídas e liquidadas» com o valor, o recuperado e o que falta, e a indicação «✔ Liquidada» quando fica tudo recuperado. A contabilidade não muda: os custos continuam no ano em que foram lançados; só o preço dos orçamentos novos leva o que transita."},
   {v:"6.4", t:"Documento do orçamento sem detalhe: depois da linha do desconto ou promoção (ou do protótipo diluído) aparece o «Preço por unidade» já com o ajuste, antes do envio, do subtotal e do IVA."},
@@ -8373,6 +8396,7 @@ function renderHis(){
     const ferr = [
       btn("ghost","data-load",h.id,"Abrir","Abrir o orçamento no separador Orçamento"),
       ehEncomenda(h) ? btn("ghost","data-resumo",h.id,"Resumo","Resumo da encomenda") : "",
+      btn("ghost","data-diag",h.id,"Diagnóstico","Mostra o cálculo completo deste orçamento (custos, margem, descontos, diluições e lucro), sem dados de clientes"),
       ehEncomenda(h) ? btn("ghost","data-fenc",h.id,"Ficha encomenda","Ficha da encomenda em PDF, com detalhes e sem lucro") : "",
       ehEncomenda(h) ? btn("ghost","data-ref",h.id,"Referência","Referência do produto (SCM-P, SCM-PROT ou SCM-S)") : "",
       (ehEncomenda(h) && h.refProd && !/^SCM-S/.test(h.refProd)) ? btn("ghost","data-proc",h.id,"Processo","Estrutura de fabrico e consumos desta encomenda") : "",
@@ -8442,6 +8466,13 @@ function renderHis(){
     copiarTexto(textoFatura(h), "Dados da fatura copiados. Cola-os no FIZ.");
   });
   $$("[data-resumo]").forEach(b=> b.onclick = ()=> abrirResumo(b.dataset.resumo));
+  $$("[data-diag]").forEach(b=> b.onclick = async ()=>{
+    const h=S.historico.find(x=>x.id===b.dataset.diag); if(!h) return;
+    let t; try{ t=diagnosticoTexto(h); }catch(e){ toast("Não foi possível gerar o diagnóstico: "+(e&&e.message||e), 6000); return; }
+    const r=await pergunta("Diagnóstico "+(h.numero||""), `<div class="hint" style="margin-bottom:8px">Sem nome, contactos nem NIF de clientes. Copia e envia ao Claude para ver porque dá pouco lucro ou prejuízo.</div><pre id="diagTxt" style="white-space:pre-wrap;font-size:.82em;max-height:46vh;overflow:auto;background:var(--grid2);padding:10px;border-radius:10px">${esc(t)}</pre>`, "Copiar", "Descarregar .txt", "Fechar");
+    if(r==="ok"){ try{ await navigator.clipboard.writeText(t); toast("Diagnóstico copiado."); }catch(_){ descarregar("diagnostico-"+(h.numero||"orcamento").replace(/[^A-Za-z0-9 ._-]/g,"-")+".txt","text/plain",t); toast("Não deu para copiar: descarreguei o ficheiro."); } }
+    else if(r==="alt") descarregar("diagnostico-"+(h.numero||"orcamento").replace(/[^A-Za-z0-9 ._-]/g,"-")+".txt","text/plain",t);
+  });
   $$("[data-fenc]").forEach(b=> b.onclick = ()=> abrirFichaEnc(b.dataset.fenc, true));
   $$("[data-rep]").forEach(b=> b.onclick = ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.rep); if(!h) return;

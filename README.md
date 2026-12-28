@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 6.6** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-6.6-142ffadc`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 6.8** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-6.8-0dd212af`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,8 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **6.8** — botão «Diagnóstico» no histórico: cálculo completo de cada orçamento (sem dados de clientes), para perceber lucro baixo ou prejuízo.
+- **6.7** — diálogo de produção com falhas já não mostra «lucro real» nem «cobrar a mais»: as falhas só entram na diluição do preço dos orçamentos novos.
 - **6.6** — retirado o seletor «Diluir falhas de uma encomenda anterior» do cartão «Oferta, repetição e descontos» (as falhas diluem-se automaticamente). Os seguros só entram nos orçamentos novos a partir de 1/1/2027; a Segurança Social (pelos cálculos da lei) só entra nos custos gerais diluídos quando há valor a pagar.
 - **6.5** — condições de pagamento do orçamento: pronto pagamento; despesas (custos que a app não regista, subcontratações e seguros) podem transitar para os anos seguintes até ficarem recuperadas nas encomendas pagas; cartão «Despesas diluídas e liquidadas» com a indicação «✔ Liquidada». As falhas de produção registadas numa encomenda passam automaticamente para «Custos que a app não regista» (a transitar), diluem-se com os restantes custos gerais e deixam de descontar ao lucro da encomenda.
 - **6.4** — documento do orçamento sem detalhe mostra o preço por unidade logo a seguir à linha do desconto/promoção.
