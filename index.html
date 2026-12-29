@@ -1267,6 +1267,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
       <div class="g3">
         <div class="f"><label>Peso de uma peça (g)</label><input type="number" min="0" step="1" data-f="peso"><span class="hint">De uma peça, não da placa toda.</span></div>
         <div class="f"><label>Peças por placa</label><input type="number" min="1" step="1" data-f="porPlaca"><span class="hint">Quantas cabem numa impressão.</span></div>
+        <div class="f" id="wrapMaq" style="display:none"><label>Impressora</label><select data-f="maqId" id="selMaq"></select><span class="hint" id="maqSelHint"></span></div>
         <div class="f"><label>Quantidade por encomenda</label><input type="number" min="1" step="1" data-f="qtd"></div>
         <div class="f"><label>Quantidade total do cliente <span class="hint">(opcional)</span></label><input type="number" min="0" step="1" data-f="qtdTotal" placeholder="igual à encomenda"><span class="hint" id="planoHint">Se o cliente quer mais, indica o total: ex. 1000 no total e 100 por encomenda = 10 encomendas.</span></div>
         <div class="f"><label id="lblH">Horas</label><input type="number" min="0" step="1" data-f="h"></div>
@@ -1514,11 +1515,13 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <div class="hint" style="margin-top:12px">Um orçamento sem identificação nem número parece um recado. Com número, data e validade, parece um documento.</div>
   </div>
 
+  <div class="card" style="max-width:720px" id="cardMaq"></div>
+
   <div class="card" style="max-width:720px">
     <p class="eyebrow">Parâmetros do negócio</p>
     <div class="g3">
       <div class="f"><label>Mão de obra (€/h)</label><input type="number" min="0" step="0.5" data-p="taxa"></div>
-      <div class="f"><label>Máquina, sem energia (€/h)</label><input type="number" min="0" step="0.05" data-p="maquinaH"></div>
+      <div class="f"><label>MAQ.-01 · Máquina, sem energia (€/h)</label><input type="number" min="0" step="0.05" data-p="maquinaH"></div>
       <div class="f"><label>Suplemento abrasivo (€/h)</label><input type="number" min="0" step="0.01" data-p="abrasivoH"></div>
       <div class="f"><label>Eletricidade (€/kWh)</label><input type="number" min="0" step="0.01" data-p="kwh"></div>
       <div class="f"><label>Potência a imprimir (W)</label><input type="number" min="0" step="5" data-p="wattsImp"><span class="hint">Regime estável, depois de aquecida.</span></div>
@@ -1546,7 +1549,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
   </div>
 
   <div class="card" style="max-width:720px">
-    <p class="eyebrow">Calcular o custo de máquina</p>
+    <p class="eyebrow">Calcular o custo de máquina · MAQ.-01</p>
     <div class="g3">
       <div class="f"><label>Preço da impressora (€)</label><input type="number" min="0" step="10" data-p="precoImp"></div>
       <div class="f"><label>Vida útil (h)</label><input type="number" min="1" step="100" data-p="vidaH"></div>
@@ -2407,7 +2410,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.8";
+const APP_VERSAO = "6.9";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -2510,8 +2513,95 @@ function taxaModelacao(){
           intermedia:num(p.modelIntermedia), complexa:num(p.modelComplexa)}[S.form.modelacao] ?? num(p.taxaProjeto);
 }
 
+// ---- Impressoras 3D: MAQ.-01 = Creality K2 Combo (valores nos Parâmetros); as outras guardam os seus ----
+const MAQ1 = "MAQ.-01", MAQ1_NOME = "Creality K2 Combo";
+function maqLer(){
+  const A = Array.isArray(S.maquinas) ? S.maquinas.filter(x=>x && typeof x==="object" && x.id) : [];
+  const m1 = A.find(x=>x.id===MAQ1) || {};
+  return [Object.assign({}, m1, {id:MAQ1, nome:m1.nome||MAQ1_NOME})].concat(A.filter(x=>x.id!==MAQ1));
+}
+function maqEsc(){
+  if(!Array.isArray(S.maquinas)) S.maquinas=[];
+  if(!S.maquinas.some(x=>x&&x.id===MAQ1)) S.maquinas.unshift({id:MAQ1, nome:MAQ1_NOME});
+  return S.maquinas;
+}
+// Valores efetivos de uma impressora (a MAQ.-01 lê os Parâmetros).
+function maqValores(id){
+  const L=maqLer(), M=L.find(x=>x.id===id) || L[0], P=S.params||{};
+  if(M.id===MAQ1) return {id:MAQ1, nome:M.nome, ativa:true, maquinaH:num(P.maquinaH), wattsImp:num(P.wattsImp), wattsAquec:num(P.wattsAquec), precoImp:num(P.precoImp), vidaH:num(P.vidaH), manutAno:num(P.manutAno), horasAno:num(P.horasAno,1000)};
+  return {id:M.id, nome:M.nome||M.id, ativa:M.ativa!==false, maquinaH:num(M.maquinaH), wattsImp:num(M.wattsImp), wattsAquec:num(M.wattsAquec), precoImp:num(M.precoImp), vidaH:num(M.vidaH,5000), manutAno:num(M.manutAno), horasAno:num(M.horasAno,1000)};
+}
+function maqEurHora(V){ return num(V.maquinaH) + (num(V.wattsImp)/1000)*num(S.params&&S.params.kwh); }    // com energia, a imprimir
+function maqNomeCurto(id){ return maqValores(id||MAQ1).nome.replace(/^Creality\s+/i,""); }
+// Parâmetros com os valores da impressora escolhida no orçamento (a MAQ.-01 é o que está em Parâmetros).
+function paramsMaquina(p, f){
+  const id=f&&f.maqId; if(!id || id===MAQ1 || !maqLer().some(x=>x.id===id)) return p;
+  const V=maqValores(id);
+  return Object.assign({}, p, {maquinaH:V.maquinaH, wattsImp:V.wattsImp, wattsAquec:V.wattsAquec, precoImp:V.precoImp, vidaH:V.vidaH, manutAno:V.manutAno, horasAno:V.horasAno});
+}
+// Horas produtivas por ano de todas as impressoras ativas (base da diluição dos custos gerais).
+function horasAnoTotal(){
+  const P=S.params||{}; let t=num(P.horasAno,1000);
+  maqLer().forEach(M=>{ if(M.id!==MAQ1 && M.ativa!==false) t+=Math.max(0,num(M.horasAno,1000)); });
+  return t;
+}
+function renderMaqSel(){
+  const sel=document.getElementById("selMaq"), w=document.getElementById("wrapMaq"); if(!sel||!w) return;
+  const L=maqLer(); w.style.display = L.length>1 ? "" : "none"; if(L.length<2) return;
+  const cur=S.form.maqId||MAQ1, op=L.filter(M=>M.id===MAQ1 || M.ativa!==false || M.id===cur);
+  sel.innerHTML=op.map(M=>`<option value="${esc(M.id)}">${esc(M.id)} · ${esc(M.nome)}${M.ativa===false?" (desativada)":""}</option>`).join("");
+  sel.value = op.some(M=>M.id===cur) ? cur : MAQ1;
+  const V=maqValores(sel.value), hint=document.getElementById("maqSelHint");
+  if(hint) hint.textContent = `${eur(maqEurHora(V))}/h com energia (${eur(V.maquinaH)} máquina + energia a ${num(V.wattsImp)} W).`;
+}
+function maqUsos(id){ return (S.historico||[]).filter(h=>((h.form&&h.form.maqId)||MAQ1)===id).length; }
+function renderMaq(){
+  const box=document.getElementById("cardMaq"); if(!box) return;
+  const L=maqLer();
+  const linhas=L.map(M=>{ const V=maqValores(M.id), n=maqUsos(M.id), prim=M.id===MAQ1;
+    return `<tr${M.ativa===false?` style="opacity:.6"`:""}><td><b>${esc(M.id)}</b></td><td>${esc(M.nome)}${prim?` <span class="hint">· valores nos cartões abaixo</span>`:""}</td><td class="num">${eur(V.maquinaH)}</td><td class="num"><b>${eur(maqEurHora(V))}</b></td><td class="num">${dec(V.horasAno,0)}</td><td>${M.ativa===false?"desativada":"ativa"}</td>
+      <td style="white-space:nowrap"><button class="btn sm ghost" data-maq-edit="${esc(M.id)}">Editar</button>${prim?"":` <button class="btn sm ghost" data-maq-tog="${esc(M.id)}">${M.ativa===false?"Ativar":"Desativar"}</button>${n?"":` <button class="btn sm ghost" data-maq-del="${esc(M.id)}">Remover</button>`}`}</td></tr>`; }).join("");
+  box.innerHTML=`<p class="eyebrow">Impressoras 3D</p>
+    <div class="hint" style="margin-bottom:10px">Cada impressora tem o seu valor por hora. A <b>MAQ.-01</b> é a ${esc(MAQ1_NOME)} e usa os valores dos Parâmetros. Quando registares outra, o orçamento passa a ter o seletor «Impressora» e as horas produtivas do ano somam as de todas as ativas.</div>
+    <div class="tscroll"><table class="his" style="min-width:560px"><thead><tr><th>Código</th><th>Impressora</th><th class="num">Máquina €/h</th><th class="num">Com energia €/h</th><th class="num">Horas/ano</th><th>Estado</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="maqAdd">＋ Adicionar impressora</button></div>`;
+}
+async function maqDialogo(id){
+  const nova=!id, prim=id===MAQ1, atual=nova?{}:maqValores(id), L=maqLer();
+  let erro="", v={nome:nova?"":atual.nome, h:nova?"":String(atual.maquinaH), wi:nova?"120":String(atual.wattsImp), wa:nova?"900":String(atual.wattsAquec), pr:nova?"":String(atual.precoImp), vi:nova?"5000":String(atual.vidaH), ma:nova?"120":String(atual.manutAno), ho:nova?"1000":String(atual.horasAno)};
+  for(;;){
+    const campo=(k,lab,step,hint)=>`<div class="f"><label>${lab}</label><input type="number" min="0" step="${step}" id="mq_${k}" value="${esc(v[k])}">${hint?`<span class="hint">${hint}</span>`:""}</div>`;
+    const html = prim
+      ? `<div class="hint" style="margin-bottom:8px">Os valores da MAQ.-01 (€/h, potências, preço, vida útil…) editam-se nos cartões de Parâmetros. Aqui só o nome.</div><div class="f"><label>Nome / modelo</label><input id="mq_nome" value="${esc(v.nome)}"></div>`
+      : `<div class="f"><label>Nome / modelo</label><input id="mq_nome" value="${esc(v.nome)}" placeholder="ex.: Bambu Lab P1S"></div>
+         <div class="g2" style="margin-top:8px">${campo("h","Máquina, sem energia (€/h)","0.05","Se deixares vazio, calcula-se com o preço, a vida útil e a manutenção.")}${campo("pr","Preço da impressora (€)","10")}
+         ${campo("wi","Potência a imprimir (W)","5")}${campo("wa","Potência a aquecer (W)","10")}${campo("vi","Vida útil (h)","100")}${campo("ma","Manutenção anual (€)","10")}${campo("ho","Horas produtivas/ano","50")}</div>`;
+    const r=await pergunta(nova?"Adicionar impressora":`Editar ${id}`, `${erro?`<div class="mt-erro" role="alert" style="margin-bottom:8px">${esc(erro)}</div>`:""}${html}`, nova?"Adicionar":"Guardar", false, "Cancelar");
+    if(r!=="ok") return false;
+    const g=k=>{ const e=document.getElementById("mq_"+k); return e?e.value:""; };
+    v.nome=g("nome").trim(); if(!prim){ ["h","wi","wa","pr","vi","ma","ho"].forEach(k=>v[k]=g(k)); }
+    if(!v.nome){ erro="Dá um nome à impressora."; continue; }
+    if(prim){ maqEsc().find(x=>x.id===MAQ1).nome=v.nome; save(); return true; }
+    const pr=num(v.pr), vi=Math.max(1,num(v.vi,5000)), ma=Math.max(0,num(v.ma)), ho=Math.max(1,num(v.ho,1000));
+    let mh = String(v.h).trim()==="" ? NaN : num(v.h);
+    if(!(mh>=0)){ if(pr>0) mh = pr/vi + ma/ho; else { erro="Indica o valor por hora de máquina ou o preço da impressora."; continue; } }
+    const rec={id:id, nome:v.nome, maquinaH:Math.round(mh*1000)/1000, wattsImp:Math.max(0,num(v.wi)), wattsAquec:Math.max(0,num(v.wa)), precoImp:pr, vidaH:vi, manutAno:ma, horasAno:ho, ativa:true};
+    const A=maqEsc();
+    if(nova){ const n=Math.max(1,...A.map(x=>parseInt(String(x.id).replace(/\D/g,""),10)||0))+1; rec.id="MAQ.-"+String(n).padStart(2,"0"); rec.criada=hojeISO(); A.push(rec); }
+    else { const i=A.findIndex(x=>x.id===id); A[i]=Object.assign({}, A[i], rec); }
+    save(); return rec.id;
+  }
+}
+document.addEventListener("click", async e=>{
+  const t=e.target.closest("#maqAdd,[data-maq-edit],[data-maq-tog],[data-maq-del]"); if(!t) return;
+  if(t.id==="maqAdd"){ const r=await maqDialogo(null); if(r){ renderMaq(); renderMaqSel(); render(); toast(`${r} registada. Já podes escolhê-la nos orçamentos.`); } return; }
+  if(t.dataset.maqEdit){ if(await maqDialogo(t.dataset.maqEdit)){ renderMaq(); renderMaqSel(); render(); toast("Impressora atualizada."); } return; }
+  if(t.dataset.maqTog){ const M=maqEsc().find(x=>x.id===t.dataset.maqTog); if(M){ M.ativa = M.ativa===false; save(); renderMaq(); renderMaqSel(); render(); } return; }
+  if(t.dataset.maqDel){ const id=t.dataset.maqDel; if(maqUsos(id)){ toast("Esta impressora já foi usada em orçamentos: desativa-a em vez de a remover."); return; }
+    if(await confirmar("Remover "+id, `Remover a impressora <b>${esc(id)}</b>? Não há orçamentos que a usem.`, "Remover")){ S.maquinas=maqEsc().filter(x=>x.id!==id); save(); renderMaq(); renderMaqSel(); render(); } }
+});
 function calc(q){
-  let f=formSeguro(S.form), p=paramsSeguros(S.params);
+  let f=formSeguro(S.form), p=paramsMaquina(paramsSeguros(S.params), S.form);
   const m=matAtual(), soMod = S.form.tipoOrc==="modelacao";
   if(soMod){            // orçamento de modelação: só contam as horas de modelação (sem material, máquina, mão de obra, embalagem nem envio)
     q=1;
@@ -3251,6 +3341,7 @@ function render(){
       : `<tr><td class="k">${esc(a)}</td><td>${b}</td></tr>`).join("");
 
   try{ window.__ultCalc={q:r.q, gerais:num(r.gerais), bruto:num(r.geraisBruto), falhas:num(r.falhasDil), falhasBruto:num(r.falhasBruto), preco:num(r.preco), horas:num(r.horasTotal), soMod:f.tipoOrc==="modelacao"}; }catch(_){}
+  try{ renderMaqSel(); renderMaq(); }catch(_){ }
   try{ renderPlano(f); }catch(e){ const pb=$("#planoBox"); if(pb) pb.innerHTML=""; }
   try{ renderEncBox(r, f, env); }catch(e){ const eb=$("#encBox"); if(eb) eb.innerHTML=""; }
   const al = alertas(r);
@@ -3330,6 +3421,7 @@ function fillForm(){
   const ex = document.getElementById("exNum");
   if(ex) ex.textContent = proximoNumero();
   pintarFoto();
+  renderMaq(); renderMaqSel();
 }
 function fillMatSelect(){
   const sel = $("#selMat");
@@ -4811,7 +4903,7 @@ $("#btnCalcMaq").onclick = ()=>{
 // Retrato dos valores em vigor quando o orçamento foi guardado. Sem ele, mudar uma taxa
 // ou um preço de material alteraria, em silêncio, os documentos de orçamentos antigos.
 function snapshotParametros(){
-  return JSON.parse(JSON.stringify({params:S.params, materiais:S.materiais, portes:S.portes}));
+  return JSON.parse(JSON.stringify({params:S.params, materiais:S.materiais, portes:S.portes, maquinas:maqLer()}));
 }
 // Gramas gastas de cada material por um orçamento do histórico: cada cor da peça, mais a purga,
 // que sai das cores secundárias (as que entram nas trocas).
@@ -4855,13 +4947,14 @@ function diagnosticoTexto(h){
   const E=v=>eur(num(v)), P=v=>dec(num(v),1)+" %";
   const calcCom = (snap)=>{
     const f=Object.assign({}, S.form, PROMO_VAZIO, h.form, {numero:h.numero||""});
-    const g={form:S.form,params:S.params,materiais:S.materiais,portes:S.portes};
-    S.form=f; if(snap && h.snap){ S.params=h.snap.params; S.materiais=h.snap.materiais; S.portes=h.snap.portes; }
-    try{ const q=Math.max(1,Math.round(num(f.qtd,1))), r=calc(q); return {q,r,env:envioDe(q),p:S.params,f}; }
-    finally{ S.form=g.form; S.params=g.params; S.materiais=g.materiais; S.portes=g.portes; }
+    const g={form:S.form,params:S.params,materiais:S.materiais,portes:S.portes,maquinas:S.maquinas};
+    S.form=f; if(snap && h.snap){ S.params=h.snap.params; S.materiais=h.snap.materiais; S.portes=h.snap.portes; if(h.snap.maquinas) S.maquinas=h.snap.maquinas; }
+    try{ const q=Math.max(1,Math.round(num(f.qtd,1))), r=calc(q); return {q,r,env:envioDe(q),p:paramsMaquina(S.params,f),f}; }
+    finally{ S.form=g.form; S.params=g.params; S.materiais=g.materiais; S.portes=g.portes; S.maquinas=g.maquinas; }
   };
   const L=[]; const A=calcCom(true), B=calcCom(false), r=A.r, p=A.p, f=A.f;
   L.push(`DIAGNÓSTICO ${h.numero||"(sem número)"} · app ${APP_VERSAO} · ${h.data||""}`);
+  L.push(`Impressora: ${(f.maqId||MAQ1)} · ${maqValores(f.maqId||MAQ1).nome} (${eur(num(p.maquinaH))}/h sem energia, ${num(p.wattsImp)} W)`);
   L.push(`Peça: ${h.desc||"—"} · material: ${h.material||"—"} · quantidade: ${A.q}`+(f.qtdTotal?` (total ${f.qtdTotal})`:""));
   L.push(`Estado: ${[h.encomendado?"encomendado":"orçamento", h.produzido?"produzido":"", h.pago?"pago":"", h.oferta||h.ofertado?"oferta":"", h.rejeitado?"rejeitado"+(h.rejeitadoMotivo?" ("+h.rejeitadoMotivo+")":""):"", h.melhor?"melhor":""].filter(Boolean).join(", ")}`);
   L.push("","— Guardado no histórico —",`Preço guardado (com envio, sem IVA): ${E(h.preco)} · custo guardado: ${E(h.custo)}`+(h.anteriorId?" · repetição de outro orçamento":""));
@@ -4883,11 +4976,11 @@ function diagnosticoTexto(h){
   return L.join("\n");
 }
 function comOrcamentoDoHistorico(h, fn){
-  const g = {form:S.form, params:S.params, materiais:S.materiais, portes:S.portes};
+  const g = {form:S.form, params:S.params, materiais:S.materiais, portes:S.portes, maquinas:S.maquinas};
   S.form = Object.assign({}, S.form, PROMO_VAZIO, h.form, {numero:h.numero||""});
-  if(h.snap){ S.params=h.snap.params; S.materiais=h.snap.materiais; S.portes=h.snap.portes; }
+  if(h.snap){ S.params=h.snap.params; S.materiais=h.snap.materiais; S.portes=h.snap.portes; if(h.snap.maquinas) S.maquinas=h.snap.maquinas; }
   try{ return fn(); }
-  finally{ S.form=g.form; S.params=g.params; S.materiais=g.materiais; S.portes=g.portes; }
+  finally{ S.form=g.form; S.params=g.params; S.materiais=g.materiais; S.portes=g.portes; S.maquinas=g.maquinas; }
 }
 
 // ---- Desfazer: pago, produzido, em produção e encomendado (um passo de cada vez ou tudo até orçamento) ----
@@ -6211,7 +6304,7 @@ function encEsc(){
 // Valores por hora e por encomenda do seguro. «ativo» = estado Ativo + o titular confirmou que entra nos orçamentos.
 function seguroTaxas(sg, tipo){
   sg=sg||encLer().seguro;
-  const va=Math.max(0,num(sg.valorAnual)), horas=Math.max(1, num(sg.horasPrev)>0 ? num(sg.horasPrev) : num(S.params&&S.params.horasAno,1000));
+  const va=Math.max(0,num(sg.valorAnual)), horas=Math.max(1, num(sg.horasPrev)>0 ? num(sg.horasPrev) : horasAnoTotal());
   const enc=Math.max(0,Math.round(num(sg.encPrev)));
   const pedido = sg.estado==="ativo" && !!sg.incluir && va>0;
   let ini="0000-01-01"; try{ ini=finLer().inicio; }catch(_){}
@@ -6230,7 +6323,7 @@ function seguroTaxas(sg, tipo){
 function geraisTaxas(){
   const ano=new Date().getFullYear(), P=(S&&S.params)||{};
   const base=geraisBaseAno(ano), ss=ssAPagarAno(ano);
-  const horas=Math.max(1,num(P.horasAno,1000)), on=P.geraisOn===undefined || num(P.geraisOn)!==0, teto=Math.max(0,num(P.geraisTeto===undefined?5:P.geraisTeto));
+  const horas=Math.max(1,horasAnoTotal()), on=P.geraisOn===undefined || num(P.geraisOn)!==0, teto=Math.max(0,num(P.geraisTeto===undefined?5:P.geraisTeto));
   return {ano,base,ss,partSS:base>0.004?Math.min(1,ss/base):0,horas,on,teto,porHora:base/horas,hora:on?base/horas:0};
 }
 // Falhas de produção do ano ainda não diluídas em encomendas diretas (resta), divididas pelas horas produtivas do ano.
@@ -7606,6 +7699,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"6.9", t:"Impressoras 3D: novo cartão em Parâmetros para registar mais impressoras. A Creality K2 Combo passa a ser a MAQ.-01 e as novas ficam MAQ.-02, MAQ.-03… Cada uma tem o seu valor por hora (máquina sem energia, potências, preço, vida útil, manutenção e horas por ano). Enquanto só houver a MAQ.-01 nada muda; com mais máquinas registadas, o orçamento passa a ter o seletor «Máquina». A faturação mostra a amortização de cada impressora e as horas produtivas do ano somam as de todas."},
   {v:"6.8", t:"Histórico: botão «Diagnóstico» em cada orçamento. Gera um texto com o cálculo completo (custos, margem, descontos, diluição de falhas e seguros, lucro) e compara o cálculo guardado com o de hoje, para perceber porque um orçamento dá pouco lucro ou prejuízo. Não leva nome, contactos nem NIF de clientes; podes copiar ou descarregar."},
   {v:"6.7", t:"Produção com falhas: o diálogo deixou de mostrar «lucro real» e «quanto cobrar a mais» e de falar no seletor antigo. Diz que as falhas não alteram o preço nem o lucro da encomenda: passam para os custos que a app não regista e só entram, diluídas, no preço dos orçamentos novos."},
   {v:"6.6", t:"Oferta, repetição e descontos: retirado o seletor «Diluir falhas de uma encomenda anterior», porque as falhas passam automaticamente para os custos que a app não regista e diluem-se com os restantes custos gerais. Os seguros só entram nos orçamentos novos a partir de 1/1/2027 (mesmo que o início de atividade seja anterior). A Segurança Social, calculada como a lei prevê (isenção inicial de 12 meses e depois a regra dos 4 IAS em acumulação), só entra nos custos gerais diluídos quando há valor a pagar: aparece no cartão «Despesas diluídas e liquidadas» e fica liquidada à medida que é recuperada nas encomendas pagas."},
@@ -8262,7 +8356,7 @@ function fmtISO(iso){ return ISO_OK.test(iso||"") ? iso.split("-").reverse().joi
 // Fica guardado, por isso mudar preços ou taxas mais tarde não altera a faturação passada.
 function fatSnapshot(h){
   return comOrcamentoDoHistorico(h, ()=>{
-    const f=formSeguro(S.form), p=paramsSeguros(S.params);
+    const f=formSeguro(S.form), p=paramsMaquina(paramsSeguros(S.params), S.form);
     const q=Math.max(1,Math.round(num(S.form.qtd,1)));
     const r=calc(q), envio=envioDe(q), iva=f.iva;
     const sub=r.preco+envio, ivaV=sub*iva/100;
@@ -8277,7 +8371,7 @@ function fatSnapshot(h){
     return {cliente:S.form.cliente||"", q, preco:R(r.preco), envio:R(envio), iva:R(ivaV), ivaPct:iva, total:R(sub+ivaV),
       mat:R(r.material), maq:R(r.maquina), ene:R(r.energia), mo:R(r.mo), model:R(r.model), modelC:R(r.modelC), emb:R(r.emb), res:R(r.reserva), seg:R(r.seguro), segp:R(r.seguroP), ger:R(r.gerais), gss:R(r.gerSS), fal:R(r.falhasDil),
       custo:R(r.custo), recup:R(r.recup), lucro:R(r.lucro), desconto:R(r.desconto), falhas:0,
-      horas:R(r.horasTotal), kwh:R(r.kwhTotal), maqDep:R(r.horasTotal*dep), maqMan:R(r.horasTotal*man),
+      horas:R(r.horasTotal), kwh:R(r.kwhTotal), maqDep:R(r.horasTotal*dep), maqMan:R(r.horasTotal*man), maqId:(S.form.maqId||MAQ1),
       g:R(lista.reduce((a,o)=>a+o.g,0)), mats:lista.map(o=>({nome:o.nome,g:R(o.g),eur:R(o.eur)}))};
   });
 }
@@ -8425,7 +8519,7 @@ function renderHis(){
           <div>${(ehEncomenda(h)&&h.encNumero)
             ? `<div class="hc-num">${esc(h.encNumero)} <span class="hint">· encomenda${h.encomendadoEm?" de "+esc(fmtISO(h.encomendadoEm)):""}</span></div><div class="hint hc-orc">📄 Orçamento ${esc(h.numero||"—")} · ${esc(h.data)}</div>`
             : `<div class="hc-num">${esc(h.numero||"—")} <span class="hint">· ${esc(h.data)}</span></div>`}
-          <div class="hc-desc">${esc(h.desc||"—")}</div>${(()=>{ const P=planoDoH(h); if(!P) return ""; const L=parcelasDe(h), tot=h.planoId?L.length:(ehEncomenda(h)?1:0); return `<div class="hint">📦 Plano: ${esc(planoTexto(P))}${h.parcelaN?` · esta é a encomenda ${h.parcelaN}/${P.N}`:""}${ehEncomenda(h)?` · criadas ${tot}/${P.N}`:""}</div>`; })()}
+          <div class="hc-desc">${esc(h.desc||"—")}</div>${maqLer().length>1 ? `<div class="hint">🖨 ${esc((h.form&&h.form.maqId)||MAQ1)} · ${esc(maqNomeCurto(h.form&&h.form.maqId))}</div>` : ""}${(()=>{ const P=planoDoH(h); if(!P) return ""; const L=parcelasDe(h), tot=h.planoId?L.length:(ehEncomenda(h)?1:0); return `<div class="hint">📦 Plano: ${esc(planoTexto(P))}${h.parcelaN?` · esta é a encomenda ${h.parcelaN}/${P.N}`:""}${ehEncomenda(h)?` · criadas ${tot}/${P.N}`:""}</div>`; })()}
           ${h.refProd ? `<div class="hint">🏷 ${esc(h.refProd)}${nomeArtigo(h.refProd)?" · "+esc(nomeArtigo(h.refProd)):""}</div>` : (ehEncomenda(h) ? `<div class="hint">🏷 sem referência de produto</div>` : "")}
           ${(h.lote && !h.rejeitado) ? `<div class="hint">📦 ${h.serieIni?"Nº de série":"Lote"} ${esc(h.lote)} <select data-idtipo="${esc(h.id)}" aria-label="Tipo de identificação" title="Lote (um por encomenda) ou número de série (um por unidade)" style="width:auto;padding:1px 6px;font-size:12px;margin-left:4px"><option value="lote"${h.serieIni?"":" selected"}>lote</option><option value="serie"${h.serieIni?" selected":""}>nº de série</option></select></div>` : ""}
           ${h.form&&h.form.cliente?`<div class="hint">${esc(h.form.cliente)}</div>`:""}
@@ -9547,19 +9641,25 @@ function renderFat(){
     <tr class="sum"><td>Faturado (sem envio e sem IVA)</td><td class="num">${eur(prec)}</td><td class="num">${prec>0?"100 %":"—"}</td></tr></tbody>`
     : `<tbody><tr><td class="hint">Sem encomendas pagas neste período.</td></tr></tbody>`;
 
-  // amortização da impressora (acumulado, sem filtro)
+  // amortização da(s) impressora(s) (acumulado, sem filtro)
   const todosAm = todos.concat(ofAll);
-  const dep = somaFat(todosAm,"maqDep"), man = somaFat(todosAm,"maqMan"), hrs = somaFat(todosAm,"horas");
-  const preco = num(S.params.precoImp), vida = num(S.params.vidaH);
-  const pA = preco>0 ? Math.min(100,dep/preco*100) : 0, pV = vida>0 ? Math.min(100,hrs/vida*100) : 0;
-  $("#fatMaq").innerHTML = preco>0 ? `
+  const maqBloco=(mid, tit)=>{
+    const dela = x=> maqLer().length<2 || (((x.fat&&x.fat.maqId)||MAQ1)===mid);
+    const L=todosAm.filter(dela), nOf=ofAll.filter(dela).length, V=maqValores(mid);
+    const dep = somaFat(L,"maqDep"), man = somaFat(L,"maqMan"), hrs = somaFat(L,"horas");
+    const preco = V.precoImp, vida = V.vidaH;
+    const pA = preco>0 ? Math.min(100,dep/preco*100) : 0, pV = vida>0 ? Math.min(100,hrs/vida*100) : 0;
+    const cab = tit ? `<div style="margin:14px 0 6px"><b>${esc(mid)} · ${esc(V.nome)}</b></div>` : "";
+    return cab + (preco>0 ? `
     <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:4px"><b>Preço da impressora recuperado</b><span class="${pA>=100?"cv-lp":""}">${eur(dep)} de ${eur(preco)} · ${dec(pA,1)} %</span></div>
     <div class="mprog"><i style="width:${pA.toFixed(2)}%"></i></div>
-    <div class="hint" style="margin:6px 0 14px">${pA>=100?"Impressora totalmente amortizada. Daqui para a frente a depreciação é ganho.":`Faltam ${eur(Math.max(0,preco-dep))} para recuperar o investimento só com a depreciação das encomendas pagas${ofAll.length?` e das ${ofAll.length} oferta${ofAll.length!==1?"s":""}`:""}.`}</div>
+    <div class="hint" style="margin:6px 0 14px">${pA>=100?"Impressora totalmente amortizada. Daqui para a frente a depreciação é ganho.":`Faltam ${eur(Math.max(0,preco-dep))} para recuperar o investimento só com a depreciação das encomendas pagas${nOf?` e das ${nOf} oferta${nOf!==1?"s":""}`:""}.`}</div>
     <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:4px"><b>Vida útil gasta</b><span>${dec(hrs,1)} h de ${dec(vida,0)} h · ${dec(pV,1)} %</span></div>
     <div class="mprog"><i style="width:${pV.toFixed(2)}%"></i></div>
-    <div class="hint" style="margin-top:8px">Manutenção das encomendas pagas e ofertas: ${eur(man)}. Contas feitas com a depreciação e a manutenção por hora dos Parâmetros (${eur(vida>0?preco/vida:0)}/h e ${eur(num(S.params.horasAno)>0?num(S.params.manutAno)/num(S.params.horasAno):0)}/h).</div>`
-    : `<div class="hint">Define o preço da impressora em Parâmetros para acompanhar a amortização.</div>`;
+    <div class="hint" style="margin-top:8px">Manutenção das encomendas pagas e ofertas: ${eur(man)}. Contas feitas com a depreciação e a manutenção por hora ${tit?"desta impressora":"dos Parâmetros"} (${eur(vida>0?preco/vida:0)}/h e ${eur(V.horasAno>0?V.manutAno/V.horasAno:0)}/h).</div>`
+    : `<div class="hint">${tit?"Define o preço desta impressora para acompanhar a amortização.":"Define o preço da impressora em Parâmetros para acompanhar a amortização."}</div>`);
+  };
+  { const ML=maqLer(); $("#fatMaq").innerHTML = ML.length<2 ? maqBloco(MAQ1,false) : ML.map(M=>maqBloco(M.id,true)).join(""); }
 
   // filamento por material (período)
   const mm = {};
@@ -9794,7 +9894,7 @@ function specsCorpo(r, pos){
     <div><b>Impressão</b>${esc(cores)}</div>
     <div><b>${pos?"Quantidade produzida":"Quantidade"}</b>${r.q} unidade${r.q>1?"s":""}</div>
     <div><b>Preço por unidade</b>${r.oferta ? "Oferta" : eur(r.precoVenda/r.q)+(envioDe(r.q)>0?" · sem envio":"")}</div>
-    <div><b>Tecnologia</b>FFF (Fused Filament Fabrication) · Creality K2 Combo</div>
+    <div><b>Tecnologia</b>FFF (Fused Filament Fabrication) · ${esc(maqValores(S.form.maqId||MAQ1).nome)}</div>
   </div>`;
 }
 
@@ -9889,7 +9989,7 @@ function docCliente(opts){
     <div class="doc-foot">
       <span><b>${esc(S.emitente.nome||S.emitente.marca||"Impressão 3D")}</b>Emitente</span>
       <span><b>${esc(pos ? numProd : numeroAtual())}</b>${pos ? "Ficha" : "Referência"}</span>
-      <span><b>${modo?"Modelação 3D":"FFF · K2 Combo"}</b>${modo?"Serviço":"Processo"}</span>
+      <span><b>${modo?"Modelação 3D":"FFF · "+esc(maqNomeCurto(S.form.maqId))}</b>${modo?"Serviço":"Processo"}</span>
       <span><b>${esc(pos ? dataProd : new Date().toLocaleDateString("pt-PT"))}</b>${pos ? "Produção" : "Emissão"}</span>
     </div>
   </div>`;
