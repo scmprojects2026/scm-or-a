@@ -108,6 +108,8 @@ table.mats input{padding:5px 7px;font-size:12.5px}
 .num{text-align:right}
 .alert{display:flex;gap:10px;font-family:var(--mono);font-size:12px;line-height:1.5;padding:9px 11px;border-radius:2px;margin-bottom:8px}
 .alert b{flex:none}
+.plano-box{flex-direction:column;align-items:center;text-align:center;gap:6px}
+.plano-box>b,.plano-box>span{display:block;width:100%;min-width:0;overflow-wrap:anywhere}
 .a-warn{background:#F6EDDC;color:var(--amber);border:1px solid #E2CE9F}
 .a-stop{background:#F7E6E2;color:var(--alert);border:1px solid #E3BDB4}
 .a-info{background:#DCE8F7;color:var(--blue);border:1px solid #B5CDEE}
@@ -2410,7 +2412,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "6.9";
+const APP_VERSAO = "7.0";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -2920,7 +2922,7 @@ function renderPlano(f){
     : (T<=q ? "O total tem de ser maior do que a quantidade por encomenda; senão é ignorado." : `= ${planoTexto(planoDe(f))}.`);
   const V=planoValores(f); if(!V){ box.innerHTML=""; return; }
   const un=V.total/V.T;
-  box.innerHTML=`<div class="alert a-ok" style="margin:10px 0"><b>Plano de encomendas · ${esc(planoTexto(V))}</b><span>${V.oferta?"Oferta: sem cobrança.":`Cada encomenda de ${V.q} un.: <b>${eur(V.pq)}</b> (${eur(V.pq/V.q)}/un.)${V.resto!==V.q?` · a última de ${V.resto} un.: <b>${eur(V.ult)}</b>`:""} · <b>Total do plano: ${eur(V.total)}</b> (${eur(un)}/un.), sem IVA. O preço de cada encomenda é o do seu lote: arranque e envio contam em cada uma.`}</span></div>`;
+  box.innerHTML=`<div class="alert a-ok plano-box" style="margin:10px 0"><b>Plano de encomendas · ${esc(planoTexto(V))}</b><span>${V.oferta?"Oferta: sem cobrança.":`Cada encomenda de ${V.q} un.: <b>${eur(V.pq)}</b> (${eur(V.pq/V.q)}/un.)${V.resto!==V.q?` · a última de ${V.resto} un.: <b>${eur(V.ult)}</b>`:""} · <b>Total do plano: ${eur(V.total)}</b> (${eur(un)}/un.), sem IVA. O preço de cada encomenda é o do seu lote: arranque e envio contam em cada uma.`}</span></div>`;
 }
 // Validade da proposta: só 30 ou 60 dias (valores antigos arredondam: até 45 → 30, acima → 60)
 function validadeDias(v){ return num(v,30)>45 ? 60 : 30; }
@@ -7699,6 +7701,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"7.0", t:"Plano de encomendas: o cartão com o plano (quantidade total dividida em encomendas) passou a mostrar o texto todo, centrado e a toda a largura, em vez de espremido numa coluna estreita."},
   {v:"6.9", t:"Impressoras 3D: novo cartão em Parâmetros para registar mais impressoras. A Creality K2 Combo passa a ser a MAQ.-01 e as novas ficam MAQ.-02, MAQ.-03… Cada uma tem o seu valor por hora (máquina sem energia, potências, preço, vida útil, manutenção e horas por ano). Enquanto só houver a MAQ.-01 nada muda; com mais máquinas registadas, o orçamento passa a ter o seletor «Máquina». A faturação mostra a amortização de cada impressora e as horas produtivas do ano somam as de todas."},
   {v:"6.8", t:"Histórico: botão «Diagnóstico» em cada orçamento. Gera um texto com o cálculo completo (custos, margem, descontos, diluição de falhas e seguros, lucro) e compara o cálculo guardado com o de hoje, para perceber porque um orçamento dá pouco lucro ou prejuízo. Não leva nome, contactos nem NIF de clientes; podes copiar ou descarregar."},
   {v:"6.7", t:"Produção com falhas: o diálogo deixou de mostrar «lucro real» e «quanto cobrar a mais» e de falar no seletor antigo. Diz que as falhas não alteram o preço nem o lucro da encomenda: passam para os custos que a app não regista e só entram, diluídas, no preço dos orçamentos novos."},
