@@ -1687,7 +1687,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
   </div>
   <div class="card" id="histCard">
     <p class="eyebrow">Histórico público · página aberta a todos</p>
-    <div class="hint" style="margin-bottom:12px">Cria a página <b>historico.html</b> com o histórico da SCM Projects: para cada <b>encomenda</b> mostra só a <b>referência, a peça, a quantidade e o estado animado</b>. <b>Sem preços, sem nomes de clientes e sem botões.</b> Se a peça tiver foto, aparece uma miniatura. Qualquer pessoa com o link a vê, por isso desmarca o que não queres mostrar (a caixa 📷 esconde só a foto). Só aparecem os <b>produtos encomendados</b>: os orçamentos ainda não encomendados e os rejeitados nunca aparecem.</div>
+    <div class="hint" style="margin-bottom:12px">Cria a página <b>historico.html</b> com o histórico da SCM Projects: para cada <b>encomenda</b> mostra só a <b>referência, a peça, a quantidade e o estado animado</b>. <b>Sem preços, sem nomes de clientes e sem botões.</b> Se a peça tiver foto, aparece uma miniatura. Qualquer pessoa com o link a vê, por isso desmarca o que não queres mostrar (a caixa 📷 esconde só a foto). Só aparecem os <b>produtos encomendados</b>: os orçamentos ainda não encomendados, os rejeitados e as encomendas <b>já pagas</b> não aparecem (saem da página assim que marcas o pagamento).</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="histGerar" type="button">Gerar historico.json</button><button class="btn ghost" id="histPrev" type="button">Pré-visualizar</button><button class="btn ghost" id="histLink" type="button">Copiar link da página</button></div>
     <div class="hint" id="histEstado" style="margin-top:10px"></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" id="histTodos" type="button">Mostrar todos</button><button class="btn ghost sm" id="histNenhum" type="button">Esconder todos</button></div>
@@ -2412,7 +2412,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "7.0";
+const APP_VERSAO = "7.1";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -7701,6 +7701,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"7.1", t:"Encomendas pagas: deixam de aparecer no «Histórico público · página aberta a todos» (e na lista para publicar) e no cartão «Orçamentos e encomendas em curso». Depois de marcares o pagamento, gera e publica de novo o historico.json e o estado."},
   {v:"7.0", t:"Plano de encomendas: o cartão com o plano (quantidade total dividida em encomendas) passou a mostrar o texto todo, centrado e a toda a largura, em vez de espremido numa coluna estreita."},
   {v:"6.9", t:"Impressoras 3D: novo cartão em Parâmetros para registar mais impressoras. A Creality K2 Combo passa a ser a MAQ.-01 e as novas ficam MAQ.-02, MAQ.-03… Cada uma tem o seu valor por hora (máquina sem energia, potências, preço, vida útil, manutenção e horas por ano). Enquanto só houver a MAQ.-01 nada muda; com mais máquinas registadas, o orçamento passa a ter o seletor «Máquina». A faturação mostra a amortização de cada impressora e as horas produtivas do ano somam as de todas."},
   {v:"6.8", t:"Histórico: botão «Diagnóstico» em cada orçamento. Gera um texto com o cálculo completo (custos, margem, descontos, diluição de falhas e seguros, lucro) e compara o cálculo guardado com o de hoje, para perceber porque um orçamento dá pouco lucro ou prejuízo. Não leva nome, contactos nem NIF de clientes; podes copiar ou descarregar."},
@@ -7778,7 +7779,7 @@ function hojeUTC(){ const d=new Date(); return Date.UTC(d.getFullYear(), d.getMo
 function validadeAte(h){ const d=rnDia(h.data); return d===null ? null : d + validadeDias(h.form&&h.form.validade)*86400000; }
 function ehConcluida(h){ return !!(h.produzido && (h.pago || (ehOferta(h) && estaEmbalado(h)))); }   // oferta: concluída só depois de embalada
 function ehExpirado(h){ if(h.rejeitado || ehEncomenda(h)) return false; const t=validadeAte(h); return t!==null && t<hojeUTC(); }
-function emCursoPub(h){ return !h.rejeitado && !ehConcluida(h) && !ehExpirado(h); }
+function emCursoPub(h){ return !h.rejeitado && !h.pago && !ehConcluida(h) && !ehExpirado(h); }   // pago = sai das listas em curso
 function listaEstado(){
   const rank = h => ehConcluida(h) ? 5 : h.produzido ? 3 : h.emProducao ? 1 : ehEncomenda(h) ? 2 : 4;
   const L = S.historico.map((h,i)=>({h,i})).filter(x=>!x.h.rejeitado && (pub().concl || emCursoPub(x.h)));
@@ -7975,7 +7976,8 @@ async function itensHistPubFoto(){
   for(const o of L){ const {fid,...resto}=o; r.push(fid ? Object.assign(resto,{foto:await miniFoto(fid)}) : resto); }
   return r;
 }
-function listaHistPub(){ return S.historico.filter(h=>!h.rejeitado && ehEncomenda(h)).reverse(); }
+// Só aparecem as encomendas em curso: rejeitadas e as que já estão pagas saem da página pública
+function listaHistPub(){ return S.historico.filter(h=>!h.rejeitado && !h.pago && ehEncomenda(h)).reverse(); }
 function itensHistPub(){ return listaHistPub().filter(h=>!h.semHistPub).map(historicoPublico); }
 function linkHist(){ const b=linkBase(); return b ? b.replace(/estado\.html?$/i,"historico.html") : ""; }
 function renderHistPub(){
