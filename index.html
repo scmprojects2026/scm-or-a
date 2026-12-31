@@ -2412,7 +2412,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "7.1";
+const APP_VERSAO = "7.2";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -7701,6 +7701,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"7.2", t:"Ofertas: os orçamentos/encomendas com «oferta» ativa também deixam de aparecer no «Histórico público · página aberta a todos» (e na lista para publicar) e no cartão «Orçamentos e encomendas em curso». Gera e publica de novo o historico.json e o estado."},
   {v:"7.1", t:"Encomendas pagas: deixam de aparecer no «Histórico público · página aberta a todos» (e na lista para publicar) e no cartão «Orçamentos e encomendas em curso». Depois de marcares o pagamento, gera e publica de novo o historico.json e o estado."},
   {v:"7.0", t:"Plano de encomendas: o cartão com o plano (quantidade total dividida em encomendas) passou a mostrar o texto todo, centrado e a toda a largura, em vez de espremido numa coluna estreita."},
   {v:"6.9", t:"Impressoras 3D: novo cartão em Parâmetros para registar mais impressoras. A Creality K2 Combo passa a ser a MAQ.-01 e as novas ficam MAQ.-02, MAQ.-03… Cada uma tem o seu valor por hora (máquina sem energia, potências, preço, vida útil, manutenção e horas por ano). Enquanto só houver a MAQ.-01 nada muda; com mais máquinas registadas, o orçamento passa a ter o seletor «Máquina». A faturação mostra a amortização de cada impressora e as horas produtivas do ano somam as de todas."},
@@ -7779,7 +7780,7 @@ function hojeUTC(){ const d=new Date(); return Date.UTC(d.getFullYear(), d.getMo
 function validadeAte(h){ const d=rnDia(h.data); return d===null ? null : d + validadeDias(h.form&&h.form.validade)*86400000; }
 function ehConcluida(h){ return !!(h.produzido && (h.pago || (ehOferta(h) && estaEmbalado(h)))); }   // oferta: concluída só depois de embalada
 function ehExpirado(h){ if(h.rejeitado || ehEncomenda(h)) return false; const t=validadeAte(h); return t!==null && t<hojeUTC(); }
-function emCursoPub(h){ return !h.rejeitado && !h.pago && !ehConcluida(h) && !ehExpirado(h); }   // pago = sai das listas em curso
+function emCursoPub(h){ return !h.rejeitado && !h.pago && !ehOferta(h) && !ehConcluida(h) && !ehExpirado(h); }   // pago = sai das listas em curso
 function listaEstado(){
   const rank = h => ehConcluida(h) ? 5 : h.produzido ? 3 : h.emProducao ? 1 : ehEncomenda(h) ? 2 : 4;
   const L = S.historico.map((h,i)=>({h,i})).filter(x=>!x.h.rejeitado && (pub().concl || emCursoPub(x.h)));
@@ -7976,8 +7977,8 @@ async function itensHistPubFoto(){
   for(const o of L){ const {fid,...resto}=o; r.push(fid ? Object.assign(resto,{foto:await miniFoto(fid)}) : resto); }
   return r;
 }
-// Só aparecem as encomendas em curso: rejeitadas e as que já estão pagas saem da página pública
-function listaHistPub(){ return S.historico.filter(h=>!h.rejeitado && !h.pago && ehEncomenda(h)).reverse(); }
+// Só aparecem as encomendas em curso: rejeitadas, pagas e ofertas saem da página pública
+function listaHistPub(){ return S.historico.filter(h=>!h.rejeitado && !h.pago && !ehOferta(h) && ehEncomenda(h)).reverse(); }
 function itensHistPub(){ return listaHistPub().filter(h=>!h.semHistPub).map(historicoPublico); }
 function linkHist(){ const b=linkBase(); return b ? b.replace(/estado\.html?$/i,"historico.html") : ""; }
 function renderHistPub(){
