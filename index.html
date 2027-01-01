@@ -2412,7 +2412,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "7.2";
+const APP_VERSAO = "7.3";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -7639,6 +7639,101 @@ function textoFatura(h){
   L.push(`Referência interna: ${h.encNumero||h.numero||""}${h.encNumero&&h.numero?" · orçamento "+h.numero:""}`);
   return L.join("\n");
 }
+// ---- FIZ (API): cria a fatura-recibo como RASCUNHO no FIZ. A app NÃO emite nem comunica à AT: o FIZ (certificado) é que emite, depois de confirmares lá. ----
+const FIZ_API = "https://api.fiz.co";
+const FIZ_FORMA = {"Numerário":"cash","MB Way":"mbWay","Transferência":"bankTransfer","Multibanco":"multibanco","Outro":"other"};
+function fizVatRate(p){ p=Math.round(num(p,0)*100)/100; return p===23?"NORMAL" : p===13?"INTERMEDIATE" : p===6?"REDUCED" : p===0?"EXEMPT" : ""; }
+function fizIdem(...partes){ return partes.join("-").replace(/[^A-Za-z0-9_-]/g,"").slice(0,120); }
+function fizCaes(c){ const s=JSON.stringify((c&&c.cae)||""), m=s.match(/\d{5}/g)||[]; return m.filter((x,i)=>m.indexOf(x)===i); }
+async function fizPedido(chave, metodo, caminho, corpo, idem){
+  const hd={"x-api-key":chave,"Accept":"application/json"};
+  if(corpo!==undefined) hd["Content-Type"]="application/json";
+  if(idem) hd["Idempotency-Key"]=String(idem).slice(0,128);
+  let r; try{ r=await fetch(FIZ_API+caminho,{method:metodo,headers:hd,body:corpo!==undefined?JSON.stringify(corpo):undefined}); }
+  catch(_){ const x=new Error("Sem ligação ao FIZ a partir deste navegador."); x.rede=true; throw x; }
+  const t=await r.text(); let j=null; try{ j=t?JSON.parse(t):null; }catch(_){}
+  if(!r.ok){
+    const m=j&&(Array.isArray(j.message)?j.message.join("; "):j.message||j.error);
+    const x=new Error(String(m||t.slice(0,200)||("HTTP "+r.status))); x.status=r.status; throw x;
+  }
+  return j;
+}
+// Linhas e totais que vão para o FIZ (preço unitário sem IVA: o FIZ calcula o IVA).
+function fizLinhas(h){
+  const d=dadosResumo(h), q=Math.max(1,d.q), R6=v=>Math.round(v*1e6)/1e6;
+  const ref=h.refProd||"";
+  const L=[{nome:(ref?ref+" - ":"")+(d.desc||"Peça impressa em 3D"), tipo:"PRODUCT", qtd:q, preco:R6(d.preco/q)}];
+  if(d.envio>0) L.push({nome:"Portes de envio", tipo:"SERVICE", qtd:1, preco:R6(d.envio)});
+  return {d, L};
+}
+async function fizRascunho(h){
+  if(!h || !h.pago || !h.fat || ehOferta(h)) return;
+  const {d, L}=fizLinhas(h), taxa=fizVatRate(d.ivaPct);
+  if(!taxa){ aviso("Taxa de IVA não suportada", `Esta encomenda tem IVA a <b>${esc(String(d.ivaPct))} %</b>. Só envio para o FIZ as taxas de Portugal continental (23 %, 13 %, 6 %) ou IVA 0 com isenção. Emite esta fatura diretamente no FIZ (os dados estão em «🧾 Faturar no FIZ» no Histórico).`, "Ok", false); return; }
+  let forma=FIZ_FORMA[h.forma]||"", mot=S.fizMotivo||"", erro="";
+  for(;;){
+    const r=await pergunta("Criar rascunho da fatura-recibo no FIZ", `
+      <div class="hint" style="margin-bottom:8px">A app envia os dados para o <b>teu</b> FIZ e cria um <b>rascunho</b>. <b>Nada é emitido nem comunicado à AT</b> até abrires o rascunho no FIZ, conferires e emitires lá.</div>
+      <div class="hint" style="margin-bottom:8px"><b>${esc(h.numero||"Encomenda")}</b> · ${esc(d.cliente||"Consumidor final")} · ${esc(d.desc||"")}<br>${d.q} un. · sem IVA ${eur(d.preco+d.envio)} · IVA ${esc(String(d.ivaPct))} % · <b>total ${eur(d.total)}</b></div>
+      <div class="f"><label for="fzKey">Chave de API do FIZ <span class="hint">(em FIZ → Integrações; não fica guardada)</span></label><input id="fzKey" type="password" autocomplete="off" spellcheck="false" placeholder="cola aqui a chave"></div>
+      <div class="g2"><div class="f"><label for="fzNif">NIF do cliente <span class="hint">(opcional; sem NIF = consumidor final)</span></label><input id="fzNif" inputmode="numeric" maxlength="9" autocomplete="off"></div>
+      <div class="f"><label for="fzEml">Email do cliente <span class="hint">(opcional)</span></label><input id="fzEml" type="email" autocomplete="off"></div></div>
+      <div class="g2"><div class="f"><label for="fzForma">Forma de pagamento</label><select id="fzForma"><option value="">—</option>${FORMAS_PAG.map(x=>`<option value="${FIZ_FORMA[x]}"${FIZ_FORMA[x]===forma?" selected":""}>${x}</option>`).join("")}</select></div>
+      ${taxa==="EXEMPT" ? `<div class="f"><label for="fzMot">Motivo de isenção</label><input id="fzMot" maxlength="20" autocomplete="off" placeholder="código do FIZ, ex.: M10" value="${esc(mot)}"></div>` : `<div></div>`}</div>
+      <div id="fzErro" class="mt-erro" role="alert">${esc(erro)}</div>`, "Criar rascunho");
+    if(r!=="ok") return;
+    const chave=$("#fzKey").value.trim(), nif=$("#fzNif").value.replace(/\s/g,""), eml=$("#fzEml").value.trim(); forma=$("#fzForma").value; if(taxa==="EXEMPT") mot=$("#fzMot").value.trim();
+    $("#fzKey").value="";
+    if(!chave){ erro="Cola a chave de API do FIZ."; continue; }
+    if(nif && !/^\d{9}$/.test(nif)){ erro="O NIF tem 9 dígitos (ou deixa em branco)."; continue; }
+    if(!forma){ erro="Escolhe a forma de pagamento (a fatura-recibo exige-a)."; continue; }
+    if(taxa==="EXEMPT" && !mot){ erro="Com IVA 0, o FIZ pede o motivo de isenção. A app não o adivinha."; continue; }
+    if(taxa==="EXEMPT"){ S.fizMotivo=mot; save(); }
+    try{ await fizEnviar(h, {chave, nif, eml, forma, mot, taxa, d, L}); }
+    catch(e){
+      if(e&&e.cancelado) return;
+      const ext = e&&e.rede ? `Não consegui ligar ao FIZ a partir deste navegador (rede ou bloqueio do navegador). Copiei os dados da fatura para os colares no FIZ.` :
+        (e&&(e.status===401||e.status===403)) ? `O FIZ recusou a chave (${e.status}). Confirma a chave e se o plano inclui a API.` : `O FIZ respondeu: ${esc(String(e&&e.message||e))}`;
+      if(e&&e.rede){ try{ copiarTexto(textoFatura(h), "Dados da fatura copiados."); }catch(_){} }
+      aviso("Não foi criado o rascunho", `<div>${ext}</div><div class="hint" style="margin-top:8px">Se já tinhas um rascunho desta encomenda, confirma no FIZ antes de tentares outra vez.</div>`, "Ok", false);
+    }
+    return;
+  }
+}
+async function fizEnviar(h, o){
+  const {chave, nif, eml, forma, mot, taxa, d, L}=o, id=h.id, tent=num(h.fizTent,0);
+  aviso("A falar com o FIZ…", `<div class="hint">A criar o rascunho. Não feches esta janela.</div>`, "…", false);
+  try{
+    const emp=await fizPedido(chave,"GET","/company");
+    let cae=fizCaes(emp);
+    if(!cae.length) throw new Error("O FIZ não devolveu nenhum CAE. Confirma o perfil no FIZ.");
+    if(cae.length>1){
+      fecharAviso();
+      const r=await pergunta("Que CAE usar?", `<div class="f"><label for="fzCae">Atividade (CAE) da fatura</label><select id="fzCae">${cae.map(c=>`<option>${c}</option>`).join("")}</select></div>`, "Continuar");
+      if(r!=="ok"){ const x=new Error("cancelado"); x.cancelado=true; throw x; }
+      cae=[$("#fzCae").value];
+      aviso("A falar com o FIZ…", `<div class="hint">A criar o rascunho. Não feches esta janela.</div>`, "…", false);
+    }
+    const cli=await fizPedido(chave,"POST","/customers", Object.assign({name:d.cliente||"Consumidor final"}, nif?{taxpayerNumber:nif}:{}, eml?{email:eml}:{}), fizIdem("scm-cli",hashTxt(String(d.cliente||"")+"|"+nif+"|"+eml)));
+    if(!cli||!cli.id) throw new Error("O FIZ não devolveu o cliente.");
+    const itens=[];
+    for(let i=0;i<L.length;i++){
+      const l=L[i], corpo={name:l.nome.slice(0,200), type:l.tipo, vatRate:taxa, unitPrice:l.preco, unitType:"UNIT"}; if(taxa==="EXEMPT") corpo.vatExemptionReason=mot;
+      const it=await fizPedido(chave,"POST","/items", corpo, fizIdem("scm-it",id,i,tent));
+      if(!it||!it.id) throw new Error("O FIZ não devolveu o artigo.");
+      itens.push({id:it.id, quantity:l.qtd, unitPrice:l.preco});
+    }
+    const dt = ISO_OK.test(h.pagoEm||"") ? h.pagoEm : hojeISO();
+    const corpo={type:"INVOICE_RECEIPT", cae:cae[0], customerId:cli.id, date:dt, items:itens, payment:{method:forma, date:dt}, notes:("Ref. "+(h.encNumero||h.numero||"")).trim().slice(0,200)};
+    const inv=await fizPedido(chave,"POST","/invoices", corpo, fizIdem("scm-inv",id,tent));
+    if(!inv||!inv.id) throw new Error("O FIZ não devolveu o rascunho.");
+    h.fizRascunho={id:String(inv.id), em:hojeISO(), total:Math.round(d.total*100)/100}; h.fizTent=tent+1; save(); renderFat();
+    fecharAviso();
+    const r=await pergunta("Rascunho criado no FIZ", `<div>O rascunho da fatura-recibo de <b>${esc(h.numero||"")}</b> ficou no FIZ (estado «rascunho», sem efeito fiscal).</div>
+      <div class="hint" style="margin-top:8px">Abre o FIZ, <b>confere o total: ${eur(d.total)}</b> (com IVA), os dados do cliente e emite. É o FIZ que atribui o número e o ATCUD e comunica à AT. Se o cliente já existia no FIZ, pode ter ficado duplicado: junta-os lá.</div>`, "Abrir o FIZ", false, "Fechar");
+    if(r==="ok"){ try{ window.open(FIZ_URL,"_blank","noopener"); }catch(_){} }
+  }catch(e){ fecharAviso(); throw e; }
+}
 function fecharResumo(){ $("#dlgResumo").hidden = true; }
 $("#rsX").onclick = fecharResumo; $("#rsFechar").onclick = fecharResumo;
 $("#rsFicha").onclick = ()=>{ const id=$("#dlgResumo").dataset.id; fecharResumo(); abrirFichaEnc(id, true); };
@@ -7701,6 +7796,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"7.3", t:"Faturação: botão «🧾 Rascunho FIZ» nas encomendas pagas. Cria no teu FIZ (pela API, com uma chave que pedes de cada vez e não fica guardada) o rascunho da fatura-recibo com cliente, artigo, portes, IVA e forma de pagamento. A app não emite nem comunica à AT: confirmas e emites no FIZ, que é certificado e gera o SAF-T."},
   {v:"7.2", t:"Ofertas: os orçamentos/encomendas com «oferta» ativa também deixam de aparecer no «Histórico público · página aberta a todos» (e na lista para publicar) e no cartão «Orçamentos e encomendas em curso». Gera e publica de novo o historico.json e o estado."},
   {v:"7.1", t:"Encomendas pagas: deixam de aparecer no «Histórico público · página aberta a todos» (e na lista para publicar) e no cartão «Orçamentos e encomendas em curso». Depois de marcares o pagamento, gera e publica de novo o historico.json e o estado."},
   {v:"7.0", t:"Plano de encomendas: o cartão com o plano (quantidade total dividida em encomendas) passou a mostrar o texto todo, centrado e a toda a largura, em vez de espremido numa coluna estreita."},
@@ -9685,7 +9781,7 @@ function renderFat(){
       <td class="num">${eur(f.total)}</td><td class="num">${eur(f.mat)}</td><td class="num">${eur(f.maq)}</td><td class="num">${eur(num(f.custo)-num(f.mat)-num(f.maq))}</td>
       <td class="num">${fnet(num(f.falhas))}</td>
       <td class="num"><span class="cv-${c}">${eur(Math.round(lr*100)/100+0)}</span></td>
-      <td><button class="btn sm danger" data-fanul="${esc(h.id)}" title="Passar a não pago">Anular</button></td></tr>`; }).join("")}
+      <td style="white-space:nowrap"><button class="btn sm ghost" data-fizapi="${esc(h.id)}" title="${h.fizRascunho?`Já criaste um rascunho no FIZ em ${esc(fmtISO(h.fizRascunho.em))}. Clica para criar outro.`:"Cria a fatura-recibo como rascunho no FIZ (quem emite é o FIZ)"}">${h.fizRascunho?"✓ Rascunho FIZ":"🧾 Rascunho FIZ"}</button> <button class="btn sm danger" data-fanul="${esc(h.id)}" title="Passar a não pago">Anular</button></td></tr>`; }).join("")}
     <tr class="sum"><td colspan="3">Total</td><td class="num">${eur(rec)}</td><td class="num">${eur(somaFat(LL,"mat"))}</td><td class="num">${eur(somaFat(LL,"maq"))}</td><td class="num">${eur(somaFat(LL,"custo")-somaFat(LL,"mat")-somaFat(LL,"maq"))}</td><td class="num">${fnet(falhas)}</td><td class="num"><span class="cv-${cl}">${eur(Math.round(lucro*100)/100+0)}</span></td><td></td></tr></tbody>`
     : `<tbody><tr><td class="hint">Sem recebimentos neste período.</td></tr></tbody>`;
   $$("[data-fofer]").forEach(el=> el.onclick = ()=>{
@@ -9699,6 +9795,11 @@ function renderFat(){
   $$("[data-fforma]").forEach(el=> el.onchange = ()=>{
     const h=S.historico.find(x=>x.id===el.dataset.fforma); if(!h) return;
     h.forma = FORMAS_PAG.includes(el.value) ? el.value : ""; save();
+  });
+  $$("[data-fizapi]").forEach(el=> el.onclick = async ()=>{
+    const h=S.historico.find(x=>x.id===el.dataset.fizapi); if(!h) return;
+    if(h.fizRascunho && !(await confirmar("Criar outro rascunho?", `Já criaste um rascunho no FIZ desta encomenda em <b>${esc(fmtISO(h.fizRascunho.em))}</b>. Criar outro pode deixar dois rascunhos no FIZ (só emites um).`, "Criar outro"))) return;
+    await fizRascunho(h);
   });
   $$("[data-fanul]").forEach(el=> el.onclick = async ()=>{
     const h=S.historico.find(x=>x.id===el.dataset.fanul); if(!h) return;
