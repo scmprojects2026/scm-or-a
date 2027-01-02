@@ -2419,7 +2419,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "7.6";
+const APP_VERSAO = "7.7";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -7636,9 +7636,9 @@ function textoResumo(h){
 function arqCartao(h){
   const f=h.fat||{}, cli=f.cliente||(h.form&&h.form.cliente)||"";
   return `<tr class="hcard"><td><div class="arq-i" data-id="${esc(h.id)}" style="margin:0">
-    <div class="arq-h"><b>${esc(h.encNumero||h.numero||"—")}</b><span class="hint">· orçamento ${esc(h.numero||"—")}</span><span class="badge pago">pago ${esc(fmtISO(h.pagoEm))}</span></div>
+    <div class="arq-h"><b>${esc(h.encNumero||h.numero||"—")}</b><span class="hint">· orçamento ${esc(h.numero||"—")}</span>${ehOferta(h)?`<span class="badge ok">🎁 oferta</span>`:`<span class="badge pago">pago ${esc(fmtISO(h.pagoEm))}</span>`}</div>
     <div class="hint">${esc(cli)}${cli&&h.desc?" · ":""}${esc(h.desc||"—")} · ${esc(String(h.qtd))} un.${h.forma?" · "+esc(h.forma):""}</div>
-    <div class="arq-l"><span>Total recebido (com IVA)</span><b>${eur(num(f.total))}</b></div>
+    ${ehOferta(h)?`<div class="arq-l"><span>Oferta</span><b>sem cobrança</b></div>`:`<div class="arq-l"><span>Total recebido (com IVA)</span><b>${eur(num(f.total))}</b></div>`}
     <div class="hint">${h.faturado?"Faturado em "+esc(fmtISO(h.faturadoEm))+" · ":""}Arquivada em ${esc(fmtISO(h.arquivadoEm))} · já não pode ser editada</div>
     <div class="arq-b"><button type="button" class="btn ghost sm" data-aq="res">Resumo</button><button type="button" class="btn ghost sm" data-aq="fenc">Ficha encomenda</button><button type="button" class="btn sm" data-aq="novo" title="Abre um orçamento novo com os mesmos dados; a encomenda arquivada não é alterada">Novo orçamento a partir deste</button></div>
   </div></td></tr>`;
@@ -7657,6 +7657,28 @@ $("#hisBody").addEventListener("click", e=>{
     render(); trocarTab("orc"); toast("Novo orçamento com os dados de "+(h.encNumero||h.numero||"a encomenda arquivada")+". Ajusta e guarda.", 5000);
   }
 });
+// ---- Alterar a data do orçamento (e da encomenda). Não recalcula preços. ----
+async function alterarData(id){
+  const h=S.historico.find(x=>x.id===id); if(!h || h.arquivado) return;
+  const d0=rnDia(h.data), isoO = d0!==null ? rnISO(d0) : hojeISO(), temEnc = ehEncomenda(h) && ISO_OK.test(h.encomendadoEm||""), hoje=hojeISO();
+  let erro="", vO=isoO, vE=temEnc?h.encomendadoEm:"";
+  for(;;){
+    const r=await pergunta("Data de "+(h.numero||"orçamento"), `
+      <div class="hint" style="margin-bottom:8px">Muda só as datas. <b>Não recalcula</b> preços nem custos: para aplicar as regras do novo ano (por exemplo, seguros a partir de 1/1/2027), abre o orçamento e guarda de novo.</div>
+      <div class="g2"><div class="f"><label for="dtO">Data do orçamento</label><input id="dtO" type="date" value="${esc(vO)}" max="${esc(hoje)}"></div>
+      ${temEnc?`<div class="f"><label for="dtE">Data da encomenda</label><input id="dtE" type="date" value="${esc(vE)}" max="${esc(hoje)}"></div>`:`<div></div>`}</div>
+      <div id="dtErro" class="mt-erro" role="alert">${esc(erro)}</div>`, "Guardar");
+    if(r!=="ok") return;
+    vO=$("#dtO").value; vE=temEnc?$("#dtE").value:"";
+    if(!ISO_OK.test(vO)){ erro="Escolhe a data do orçamento."; continue; }
+    if(vO>hoje || (temEnc && vE>hoje)){ erro="A data não pode ser futura."; continue; }
+    if(temEnc && !ISO_OK.test(vE)){ erro="Escolhe a data da encomenda."; continue; }
+    if(temEnc && vE<vO){ erro="A encomenda não pode ser anterior ao orçamento."; continue; }
+    const [y,m,d]=vO.split("-").map(Number);
+    h.data=new Date(y,m-1,d).toLocaleDateString("pt-PT"); if(temEnc) h.encomendadoEm=vE;
+    save(); renderHis(); toast("Data de "+(h.numero||"orçamento")+" alterada para "+fmtISO(temEnc?vE:vO)+"."); return;
+  }
+}
 function fecharResumo(){ $("#dlgResumo").hidden = true; }
 $("#rsX").onclick = fecharResumo; $("#rsFechar").onclick = fecharResumo;
 $("#rsFicha").onclick = ()=>{ const id=$("#dlgResumo").dataset.id; fecharResumo(); abrirFichaEnc(id, true); };
@@ -7719,6 +7741,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"7.7", t:"Ofertas produzidas: passam a ter apenas o botão «Arquivar» (vão para o Arquivo). Novo botão «Data» em cada linha do Histórico para alterar a data do orçamento e da encomenda (não recalcula preços)."},
   {v:"7.6", t:"Arquivo: a aba «Arquivar» foi substituída por um botão «Arquivo» no Histórico, ao lado de «Encomendas». O botão «Arquivar» continua nas encomendas pagas e envia a encomenda para o Arquivo (só de consulta, com «Novo orçamento a partir deste»). O botão «Faturar no FIZ» foi retirado e passou a haver o botão «Faturado», para marcares quando já emitiste a fatura no FIZ."},
   {v:"7.5", t:"Estado: retirados os cartões «Estado para clientes · página online» e «Histórico público · página aberta a todos»; o endereço do site, «incluir concluídas», a pré-visualização e a escolha do que aparece no histórico público passaram para o cartão «Publicar no GitHub». Novo botão «Arquivar» nas encomendas pagas do Histórico e nova aba «Arquivar»: as encomendas arquivadas ficam só de consulta (não se editam; para mudar algo faz-se novo orçamento e nova encomenda) e continuam a contar na Faturação."},
   {v:"7.4", t:"Retirado o botão «Rascunho FIZ» da Faturação (e a ligação à API do FIZ). A emissão das faturas faz-se no FIZ; a app continua a preparar os dados («🧾 Faturar no FIZ») e o ficheiro de artigos."},
@@ -8517,7 +8540,7 @@ function renderHis(){
         fluxo += `<span class="step done">4 · Produzido${h.produzidoEm?" · "+esc(h.produzidoEm):""}</span>`
                + (ehModelacao(h) ? "" : `<i class="ln"></i><button class="btn sm ${estaEmbalado(h)?"embOn":"embOff"}" data-emb="${esc(h.id)}" aria-pressed="${estaEmbalado(h)}" title="${estaEmbalado(h)?"Embalado"+(h.embaladoEm?" em "+esc(fmtISO(h.embaladoEm)):"")+". Clica para desativar":"Marcar como embalado (só depois fica ativo o Pago)"}">${estaEmbalado(h)?"✔ Embalado":"Não embalado"}</button>`);
         if(ehOferta(h))
-          fluxo += `<i class="ln"></i><span class="step ofr">🎁 Oferta · sem cobrança</span>`;
+          fluxo += `<i class="ln"></i><span class="step ofr">🎁 Oferta · sem cobrança</span><i class="ln"></i><button class="btn sm" data-arq="${esc(h.id)}" title="Arquiva a oferta produzida: passa para o Arquivo e deixa de poder ser editada">Arquivar</button>`;
         else
           fluxo += `<i class="ln"></i><button class="btn sm ${h.pago?"pagoOn":"pagoOff"}" data-pago="${esc(h.id)}" aria-pressed="${!!h.pago}"${estaEmbalado(h)?"":" disabled"} title="${h.pago?"Pago. Clica para desativar":(estaEmbalado(h)?"Marcar como pago":"Primeiro marca como Embalado")}">${h.pago?"✔ Pago":"Não pago"}</button>`
                  + `<i class="ln"></i><button class="btn sm ${h.faturado?"fatOn":"fatOff"}" data-fatdo="${esc(h.id)}" aria-pressed="${!!h.faturado}" title="${h.faturado?"Faturado em "+esc(fmtISO(h.faturadoEm))+". Clica para desativar":"Marca quando já emitiste a fatura no FIZ"}">${h.faturado?"✔ Faturado":"Não faturado"}</button>`
@@ -8532,6 +8555,7 @@ function renderHis(){
       ehEncomenda(h) ? btn("ghost","data-ref",h.id,"Referência","Referência do produto (SCM-P, SCM-PROT ou SCM-S)") : "",
       (ehEncomenda(h) && h.refProd && !/^SCM-S/.test(h.refProd)) ? btn("ghost","data-proc",h.id,"Processo","Estrutura de fabrico e consumos desta encomenda") : "",
       btn("ghost","data-hcopy",h.id,"Copiar","Copiar o texto deste orçamento"),
+      btn("ghost","data-dat",h.id,"Data","Alterar a data do orçamento (e da encomenda)"),
       btn("ghost","data-rep",h.id,"Repetir","Nova encomenda igual a esta, ligada a ela (histórico do produto e diluição das falhas)"),
       (h.oferta || h.rejeitado) ? "" : `<button class="btn sm ${h.ofertado?"ofOn":"ofOff"}" data-ofer="${esc(h.id)}" aria-pressed="${!!h.ofertado}"${h.pago?" disabled":""} title="${h.pago?"Já está paga: passa a Não pago para marcar como oferta":(h.ofertado?"É uma oferta: conta para as amortizações, sem cobrança nem lucro. Clica para retirar":"Marcar como oferta: conta para as amortizações, mas não fatura nem dá lucro")}">${h.ofertado?"Oferta ativa":"Oferta"}</button>`,
       cadeiaProduto(h.id).length>1 ? btn("ghost","data-prodhist",h.id,"Produto","Histórico deste produto (todas as repetições e as falhas)") : "",
@@ -8734,9 +8758,10 @@ function renderHis(){
       toast(`${h.numero||"Encomenda"} paga: ${eur(h.fat.total)} · lucro ${eur(h.fat.lucro)}. Está na Faturação.`, 5000);
     }
   });
+  $$("[data-dat]").forEach(b=> b.onclick = ()=> alterarData(b.dataset.dat));
   $$("[data-arq]").forEach(b=> b.onclick = async ()=>{
-    const h = S.historico.find(x=>x.id===b.dataset.arq); if(!h || !h.pago || ehOferta(h) || h.arquivado) return;
-    if(!(await confirmar("Arquivar a encomenda?", `<b>${esc(h.encNumero||h.numero||"Esta encomenda")}</b> passa para o <b>Arquivo</b> do Histórico e <b>deixa de poder ser editada</b> (preço, produção, pagamento, ficha). Se for preciso mudar algo, terás de fazer um novo orçamento e criar outra encomenda. Continua a contar na Faturação e no Balanço anual.${h.faturado?"":`<div class="hint" style="margin-top:8px">⚠ Ainda não marcaste esta encomenda como <b>Faturada</b>.</div>`}`, "Arquivar"))) return;
+    const h = S.historico.find(x=>x.id===b.dataset.arq); if(!h || h.arquivado || !(h.pago || (ehOferta(h) && h.produzido))) return;
+    if(!(await confirmar("Arquivar a encomenda?", `<b>${esc(h.encNumero||h.numero||"Esta encomenda")}</b> passa para o <b>Arquivo</b> do Histórico e <b>deixa de poder ser editada</b> (preço, produção, pagamento, ficha). Se for preciso mudar algo, terás de fazer um novo orçamento e criar outra encomenda. Continua a contar na Faturação e no Balanço anual.${(h.faturado||ehOferta(h))?"":`<div class="hint" style="margin-top:8px">⚠ Ainda não marcaste esta encomenda como <b>Faturada</b>.</div>`}`, "Arquivar"))) return;
     h.arquivado=true; h.arquivadoEm=hojeISO(); save(); renderHis(); toast((h.encNumero||h.numero||"Encomenda")+" arquivada.");
   });
   $$("[data-unpago]").forEach(b=> b.onclick = async ()=>{
