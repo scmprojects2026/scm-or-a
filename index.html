@@ -631,6 +631,11 @@ h1 .ver{display:inline-block;vertical-align:middle;margin-left:12px;font-family:
 @keyframes hpFaixa{from{left:-40%}to{left:100%}}
 @media (prefers-reduced-motion:reduce){.hp-card,.hp-card::before,.hp-flow li::after,.hp-dot,.hp-badge::before,.imp3d,.imp3d *{animation:none !important}.hp-flow li.ok::after{transform:scaleX(1)}}
 .est-hl{max-height:340px;overflow:auto;border:1px solid #E1E9F5;border-radius:12px;margin:10px 0}
+.arq-i{border:1px solid #E2EAF5;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.arq-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.arq-l{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px}
+.arq-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+[data-arq]::before{content:"📁  "}
 .est-hr{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid #EEF3FA;font-size:13px;cursor:pointer}
 .est-hr:last-child{border-bottom:0}
 .est-hr.off{opacity:.5}
@@ -1194,6 +1199,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     </div>
     <div class="ini-col">
     <button type="button" class="ini-b" data-tab="his"><span class="ini-i" aria-hidden="true">🗂️</span><span class="ini-t"><b>Histórico</b><small>Orçamentos e encomendas, da produção ao pagamento</small></span><span class="ini-n" id="ini-n-his" hidden></span></button>
+    <button type="button" class="ini-b" data-tab="arq"><span class="ini-i" aria-hidden="true">📁</span><span class="ini-t"><b>Arquivar</b><small>Encomendas pagas e fechadas, só de consulta</small></span></button>
     <button type="button" class="ini-b" data-tab="est"><span class="ini-i" aria-hidden="true">🔗</span><span class="ini-t"><b>Estado</b><small>Páginas online para os clientes</small></span><span class="ini-n" id="ini-n-est" hidden></span></button>
     <button type="button" class="ini-b" data-tab="fat"><span class="ini-i" aria-hidden="true">💶</span><span class="ini-t"><b>Faturação</b><small>Receitas, falhas e lucro</small></span><span class="ini-n" id="ini-n-fat" hidden></span></button>
     <button type="button" class="ini-b" data-tab="ref"><span class="ini-i" aria-hidden="true">🏷️</span><span class="ini-t"><b>Referências</b><small>Lista das referências dos produtos</small></span><span class="ini-n" id="ini-n-ref" hidden></span></button>
@@ -1652,18 +1658,12 @@ table.doc-t + .doc-nota{margin-top:9pt}
 </section>
 
 <section id="tab-est" class="noprint" hidden>
-  <div class="card">
-    <p class="eyebrow">Estado para clientes · página online</p>
-    <div class="hint" style="margin-bottom:12px">Cria uma página (<b>estado.html</b>) onde cada cliente, com o seu código, vê em que estado está o orçamento ou a encomenda e o <b>custo total por peça</b>. Não mostra lucro, material, horas nem custos internos. Só entram os orçamentos e encomendas <b>em curso</b>.</div>
-    <div class="f" style="margin-bottom:10px"><label>Endereço do teu site (GitHub Pages)</label><input id="estUrl" type="url" placeholder="https://o-teu-utilizador.github.io/o-teu-repositorio/"><span class="hint" id="estUrlUsa">A app acrescenta estado.html ao endereço.</span></div>
-    <label class="est-sw" style="margin-bottom:12px"><input type="checkbox" id="estConcl"> Incluir também as concluídas e os orçamentos com a validade terminada</label>
-    <div class="row"><button class="btn" id="estGerar" type="button">Gerar estado.json</button></div>
-    <div class="hint" id="estEstado" style="margin-top:10px"></div>
-    <div class="hint" style="margin-top:10px"><b>Como publicar:</b> 1) Gera o <b>estado.json</b>. 2) No GitHub, abre o repositório do site, <i>Add file → Upload files</i>, arrasta o estado.json (substitui o anterior) e faz <i>Commit</i>. 3) Passado um minuto a página mostra o estado novo. 4) Copia a mensagem de cada cliente e envia-lha. O ficheiro vai <b>cifrado</b>: sem o código de cada cliente ninguém lê os dados. A página <b>estado.html</b> vem no pacote do site e publica-se uma só vez.</div>
-  </div>
   <div class="card" id="puCard">
     <p class="eyebrow">Publicar no GitHub · sem carregar ficheiros à mão</p>
     <div class="hint" style="margin-bottom:12px">Envia o <b>estado.json</b> e o <b>historico.json</b> diretamente para o repositório <b>do site</b> (o público, com o GitHub Pages). Precisas de um token <b>só para esse repositório</b>, com a permissão <i>Contents: Read and write</i>. O token fica só neste dispositivo e nunca entra nas cópias de segurança. <b>Não uses o mesmo token nem o repositório privado da sincronização.</b></div>
+    <div class="hint" style="margin-bottom:10px"><b>Estado para clientes</b> (<b>estado.html</b>): cada cliente, com o seu código, vê o estado do orçamento ou da encomenda e o <b>custo total por peça</b>; o ficheiro vai <b>cifrado</b>. <b>Histórico público</b> (<b>historico.html</b>): só referência, peça, quantidade e estado, sem preços nem nomes de clientes; este ficheiro <b>não é cifrado</b>. As duas páginas vêm no pacote do site.</div>
+    <div class="f" style="margin-bottom:10px"><label>Endereço do teu site (GitHub Pages)</label><input id="estUrl" type="url" placeholder="https://o-teu-utilizador.github.io/o-teu-repositorio/"><span class="hint" id="estUrlUsa">A app acrescenta estado.html ao endereço.</span></div>
+    <label class="est-sw" style="margin-bottom:12px"><input type="checkbox" id="estConcl"> Incluir também as concluídas e os orçamentos com a validade terminada</label>
     <div class="g2">
       <div class="f"><label>Repositório do site (dono/nome)</label><input id="puRepo" placeholder="o-teu-utilizador/o-teu-repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <div class="f"><label>Pasta no repositório (deixa vazio se o site está na raiz)</label><input id="puPasta" placeholder="" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -1678,6 +1678,19 @@ table.doc-t + .doc-nota{margin-top:9pt}
       <button class="btn danger" id="puEsquecer" type="button">Esquecer token</button>
     </div>
     <label class="est-sw" style="margin:10px 0 0"><input type="checkbox" id="puAuto"> Publicar o estado e o histórico <b>automaticamente</b> quando houver alterações <span class="hint">(com a app aberta e ligada à internet; espera uns segundos depois da última alteração)</span></label>
+    <div class="hint" id="estEstado" style="margin-top:10px"></div>
+    <div class="hint" id="histEstado" style="margin-top:4px"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn ghost sm" id="histPrev" type="button">Pré-visualizar o histórico público</button>
+      <button class="btn ghost sm" id="histLink" type="button">Copiar link do histórico</button>
+      <button class="btn ghost sm" id="estGerar" type="button" title="Só descarrega o ficheiro, sem publicar">Descarregar estado.json</button>
+      <button class="btn ghost sm" id="histGerar" type="button" title="Só descarrega o ficheiro, sem publicar">Descarregar historico.json</button>
+    </div>
+    <details id="histCard" open style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Escolher o que aparece no histórico público</summary>
+      <div class="hint" style="margin:8px 0">Só aparecem os <b>produtos encomendados</b>: os orçamentos ainda não encomendados, os rejeitados, as ofertas e as encomendas <b>já pagas</b> não aparecem (saem da página assim que marcas o pagamento). Qualquer pessoa com o link vê a lista, por isso desmarca o que não queres mostrar (a caixa 📷 esconde só a foto).</div>
+      <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn ghost sm" id="histTodos" type="button">Mostrar todos</button><button class="btn ghost sm" id="histNenhum" type="button">Esconder todos</button></div>
+      <div class="est-hl" id="histLista"></div>
+    </details>
     <div class="hint" id="puInfo" style="margin-top:10px"></div>
     <div class="hint" style="margin-top:6px"><b>Publicar a app:</b> escolhe o <b>scm-orca-site.zip</b> que recebeste (ou só o scm-orca.html). A app compara com o que está no GitHub e envia apenas os ficheiros que mudaram, incluindo o <i>sw.js</i> com um número de cache novo para os telemóveis atualizarem. O token fica guardado neste dispositivo logo que o colas (não entra nas cópias de segurança). O <b>portes.json</b> também vai no zip. O estado dos clientes vai cifrado, como antes.</div>
   </div>
@@ -1685,17 +1698,16 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <p class="eyebrow">Orçamentos e encomendas em curso</p>
     <div id="estLista"></div>
   </div>
-  <div class="card" id="histCard">
-    <p class="eyebrow">Histórico público · página aberta a todos</p>
-    <div class="hint" style="margin-bottom:12px">Cria a página <b>historico.html</b> com o histórico da SCM Projects: para cada <b>encomenda</b> mostra só a <b>referência, a peça, a quantidade e o estado animado</b>. <b>Sem preços, sem nomes de clientes e sem botões.</b> Se a peça tiver foto, aparece uma miniatura. Qualquer pessoa com o link a vê, por isso desmarca o que não queres mostrar (a caixa 📷 esconde só a foto). Só aparecem os <b>produtos encomendados</b>: os orçamentos ainda não encomendados, os rejeitados e as encomendas <b>já pagas</b> não aparecem (saem da página assim que marcas o pagamento).</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="histGerar" type="button">Gerar historico.json</button><button class="btn ghost" id="histPrev" type="button">Pré-visualizar</button><button class="btn ghost" id="histLink" type="button">Copiar link da página</button></div>
-    <div class="hint" id="histEstado" style="margin-top:10px"></div>
-    <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" id="histTodos" type="button">Mostrar todos</button><button class="btn ghost sm" id="histNenhum" type="button">Esconder todos</button></div>
-    <div class="est-hl" id="histLista"></div>
-    <div class="hint"><b>Como publicar:</b> igual ao estado dos clientes. Gera o <b>historico.json</b> e, no GitHub, faz <i>Add file → Upload files</i> no repositório do site (substitui o anterior). A página <b>historico.html</b> vem no pacote do site. Este ficheiro <b>não é cifrado</b>: é público por desenho.</div>
-  </div>
 </section>
 
+<section id="tab-arq" class="noprint" hidden>
+  <div class="card">
+    <p class="eyebrow">Encomendas arquivadas</p>
+    <div class="hint" style="margin-bottom:10px">Aqui ficam as encomendas <b>pagas</b> que arquivaste no Histórico. Estão só para consulta: <b>já não se podem editar</b>. Se for preciso mudar alguma coisa, faz-se um novo orçamento e cria-se outra encomenda. Continuam a contar na Faturação e no Balanço anual.</div>
+    <div class="hint" id="arqResumo" style="margin-bottom:10px"></div>
+    <div id="arqLista"></div>
+  </div>
+</section>
 <section id="tab-fin" class="noprint" hidden><div id="finConteudo"></div></section>
 <section id="tab-con" class="noprint" hidden><div class="card" id="conCorpo"></div></section>
 <section id="tab-forn" class="noprint" hidden><div class="card" id="fornCorpo"></div></section>
@@ -2412,7 +2424,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "7.4";
+const APP_VERSAO = "7.5";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -3532,7 +3544,7 @@ document.addEventListener("click", e=>{
   if(b.dataset.tab){ trocarTab(b.dataset.tab); return; }
 });
 
-const NOMES_TAB = {orc:"Orçamento", mat:"Materiais e stock", por:"Portes", par:"Parâmetros", his:"Histórico", fat:"Faturação", fin:"Balanço anual", enc:"Encargos", est:"Estado", ref:"Referências", con:"Fiscalização e conformidade", forn:"Fornecedores", pro:"Processos de fabrico"};
+const NOMES_TAB = {orc:"Orçamento", mat:"Materiais e stock", por:"Portes", par:"Parâmetros", his:"Histórico", fat:"Faturação", fin:"Balanço anual", enc:"Encargos", est:"Estado", arq:"Arquivar", ref:"Referências", con:"Fiscalização e conformidade", forn:"Fornecedores", pro:"Processos de fabrico"};
 // Orçamentos cuja validade terminou sem terem passado a encomendado nem rejeitados: ficam em alerta até serem rejeitados.
 function orcExpirados(){
   return (S.historico||[]).filter(h=>h && ehExpirado(h)).sort((a,b)=>(validadeAte(a)||0)-(validadeAte(b)||0));
@@ -3595,7 +3607,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 function trocarTab(t){
   if(t!=="ini" && !NOMES_TAB[t]) t="ini";
   $$("nav.tabs button").forEach(x=> x.setAttribute("aria-selected", String(x.dataset.tab===t)));
-  ["ini","orc","mat","por","par","his","fat","fin","enc","est","ref","con","forn","pro"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
+  ["ini","orc","mat","por","par","his","fat","fin","enc","est","arq","ref","con","forn","pro"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
   $("#navVolta").hidden = (t==="ini"); $("#orcAcoes").hidden = (t!=="orc"); $("#navPag").textContent = NOMES_TAB[t]||"";
   document.body.classList.toggle("na-ini", t==="ini");
   if(t==="ini") renderIni();
@@ -3608,6 +3620,7 @@ function trocarTab(t){
   if(t==="fin") renderFin();
   if(t==="enc") renderEnc();
   if(t==="est") renderEst();
+  if(t==="arq") renderArq();
   if(t==="ref") renderRefs();
   if(t==="con") renderCon();
   if(t==="forn") renderForn();
@@ -7639,6 +7652,37 @@ function textoFatura(h){
   L.push(`Referência interna: ${h.encNumero||h.numero||""}${h.encNumero&&h.numero?" · orçamento "+h.numero:""}`);
   return L.join("\n");
 }
+// ---- Arquivar: encomendas pagas fechadas, só de consulta ----
+function arqLista(){ return S.historico.filter(h=>h.arquivado).sort((a,b)=>String(b.arquivadoEm||"").localeCompare(String(a.arquivadoEm||""))); }
+function renderArq(){
+  const el=$("#arqLista"); if(!el) return;
+  const L=arqLista(), tot=L.reduce((a,h)=>a+num(h.fat&&h.fat.total),0);
+  $("#arqResumo").textContent = L.length ? `${L.length} encomenda${L.length!==1?"s":""} arquivada${L.length!==1?"s":""} · ${eur(tot)} recebidos (com IVA)` : "Ainda não arquivaste nenhuma encomenda. No Histórico, as encomendas pagas têm o botão «Arquivar».";
+  el.innerHTML = L.map(h=>{
+    const f=h.fat||{}, cli=f.cliente||(h.form&&h.form.cliente)||"";
+    return `<div class="arq-i" data-id="${esc(h.id)}">
+      <div class="arq-h"><b>${esc(h.encNumero||h.numero||"—")}</b><span class="hint">· orçamento ${esc(h.numero||"—")}</span><span class="badge pago">pago ${esc(fmtISO(h.pagoEm))}</span></div>
+      <div class="hint">${esc(cli)}${cli&&h.desc?" · ":""}${esc(h.desc||"—")} · ${esc(String(h.qtd))} un.${h.forma?" · "+esc(h.forma):""}</div>
+      <div class="arq-l"><span>Total recebido (com IVA)</span><b>${eur(num(f.total))}</b></div>
+      <div class="hint">Arquivada em ${esc(fmtISO(h.arquivadoEm))} · já não pode ser editada</div>
+      <div class="arq-b"><button type="button" class="btn ghost sm" data-aq="res">Resumo</button><button type="button" class="btn ghost sm" data-aq="fenc">Ficha encomenda</button><button type="button" class="btn sm" data-aq="novo" title="Abre um orçamento novo com os mesmos dados; a encomenda arquivada não é alterada">Novo orçamento a partir deste</button></div>
+    </div>`;
+  }).join("");
+}
+$("#arqLista").addEventListener("click", e=>{
+  const b=e.target.closest("[data-aq]"); if(!b) return;
+  const h=S.historico.find(x=>x.id===b.closest(".arq-i").dataset.id); if(!h) return;
+  const a=b.dataset.aq;
+  if(a==="res") abrirResumo(h.id);
+  else if(a==="fenc") abrirFichaEnc(h.id, true);
+  else if(a==="novo"){
+    S.form = Object.assign({}, S.form, PROMO_VAZIO, h.form, PROMO_VAZIO, {numero:"", anteriorId:"", refArtigo:(h.form&&h.form.refArtigo)||h.refProd||""});
+    delete S.form.numero;
+    save(); fillMatSelect(); fillForm(); pintarLogo();
+    $$("[data-pt]").forEach(el=> el.value = S.portes[el.dataset.pt]);
+    render(); trocarTab("orc"); toast("Novo orçamento com os dados de "+(h.encNumero||h.numero||"a encomenda arquivada")+". Ajusta e guarda.", 5000);
+  }
+});
 function fecharResumo(){ $("#dlgResumo").hidden = true; }
 $("#rsX").onclick = fecharResumo; $("#rsFechar").onclick = fecharResumo;
 $("#rsFicha").onclick = ()=>{ const id=$("#dlgResumo").dataset.id; fecharResumo(); abrirFichaEnc(id, true); };
@@ -7701,6 +7745,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"7.5", t:"Estado: retirados os cartões «Estado para clientes · página online» e «Histórico público · página aberta a todos»; o endereço do site, «incluir concluídas», a pré-visualização e a escolha do que aparece no histórico público passaram para o cartão «Publicar no GitHub». Novo botão «Arquivar» nas encomendas pagas do Histórico e nova aba «Arquivar»: as encomendas arquivadas ficam só de consulta (não se editam; para mudar algo faz-se novo orçamento e nova encomenda) e continuam a contar na Faturação."},
   {v:"7.4", t:"Retirado o botão «Rascunho FIZ» da Faturação (e a ligação à API do FIZ). A emissão das faturas faz-se no FIZ; a app continua a preparar os dados («🧾 Faturar no FIZ») e o ficheiro de artigos."},
   {v:"7.3", t:"Faturação: botão «🧾 Rascunho FIZ» nas encomendas pagas. Cria no teu FIZ (pela API, com uma chave que pedes de cada vez e não fica guardada) o rascunho da fatura-recibo com cliente, artigo, portes, IVA e forma de pagamento. A app não emite nem comunica à AT: confirmas e emites no FIZ, que é certificado e gera o SAF-T."},
   {v:"7.2", t:"Ofertas: os orçamentos/encomendas com «oferta» ativa também deixam de aparecer no «Histórico público · página aberta a todos» (e na lista para publicar) e no cartão «Orçamentos e encomendas em curso». Gera e publica de novo o historico.json e o estado."},
@@ -8008,7 +8053,7 @@ async function gerarHistorico(){
 $("#histGerar").onclick = gerarHistorico;
 $("#histPrev").onclick = async ()=>{ $("#epTitulo").textContent="Histórico público"; $("#epSub").textContent="Assim vê quem abre a página historico.html";
   $("#epCorpo").innerHTML=`<div class="hp-lista">${htmlHistPublico(await itensHistPubFoto())}</div>`; $("#dlgEstPrev").hidden=false; };
-$("#histLink").onclick = ()=>{ const l=linkHist(); if(l) copiarTexto(l,"Link copiado."); else toast("Define primeiro o endereço do site, no campo «Endereço do teu site» desta aba.", 5000); };
+$("#histLink").onclick = ()=>{ const l=linkHist(); if(l) copiarTexto(l,"Link copiado."); else toast("Define primeiro o endereço do site, no cartão «Publicar no GitHub» desta aba.", 5000); };
 $("#histTodos").onclick = ()=>{ S.historico.forEach(h=>{ delete h.semHistPub; }); save(); renderHistPub(); };
 $("#histNenhum").onclick = ()=>{ S.historico.forEach(h=>{ h.semHistPub=true; }); save(); renderHistPub(); };
 $("#histLista").addEventListener("change", e=>{
@@ -8019,7 +8064,7 @@ $("#histLista").addEventListener("change", e=>{
   if(c.checked) delete h.semHistPub; else h.semHistPub=true;
   save(); renderHistPub();
 });
-const btnHO=$("#btnHistOnline"); if(btnHO) btnHO.onclick = ()=>{ trocarTab("est"); const el=$("#histCard"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); };
+const btnHO=$("#btnHistOnline"); if(btnHO) btnHO.onclick = ()=>{ trocarTab("est"); const el=$("#histCard"); if(el){ el.open=true; el.scrollIntoView({behavior:"smooth",block:"start"}); } };
 // ---- Publicar no GitHub: envia estado.json e historico.json para o repositório do site (público) ----
 // Token e repositório ficam numa chave à parte do localStorage: nunca entram nas cópias de segurança.
 function pubKey(){ return "orcamentador3d.pub"; }
@@ -8429,6 +8474,8 @@ function renderHis(){
     if(t) partes.push(`${t} orçamento${t>1?"s":""} · ${enc} encomendado${enc!==1?"s":""} · ${emp} em produção · ${prod} produzido${prod!==1?"s":""} · ${pagos} pago${pagos!==1?"s":""} · ${rej} rejeitado${rej!==1?"s":""}`);
     const nOf = HA.filter(h=>h.ofertado).length;
     if(nOf) partes.push(`${nOf} oferta${nOf!==1?"s":""} (sem cobrança)`);
+    const nArq = HA.filter(h=>h.arquivado).length;
+    if(nArq) partes.push(`${nArq} arquivada${nArq!==1?"s":""} (separador Arquivar)`);
     if(pendH.length) partes.push(`Protótipos oferecidos por recuperar: ${pendH.length} · ${eur(pendH.reduce((a,h)=>a+num(h.custoRecuperar),0))}`);
     hRes.textContent = partes.join("  |  ");
   }
@@ -8439,14 +8486,14 @@ function renderHis(){
   }
   if(garantirEncNumeros()) save();
   const filtro = hisFiltro;
-  const nEnc = HA.filter(ehEncomenda).length;
+  const HAv = HA.filter(h=>!h.arquivado), nEnc = HAv.filter(ehEncomenda).length;
   if(document.getElementById("hisFiltro")){
     $$("#hisFiltro button").forEach(b=>{ b.setAttribute("aria-pressed", String(b.dataset.v===filtro));
-      b.textContent = ({orc:`Orçamentos (${HA.length-nEnc})`, enc:`Encomendas (${nEnc})`})[b.dataset.v]; });
+      b.textContent = ({orc:`Orçamentos (${HAv.length-nEnc})`, enc:`Encomendas (${nEnc})`})[b.dataset.v]; });
   }
   const btn=(cls,attr,id,txt,tit)=>`<button class="btn sm ${cls}" ${attr}="${esc(id)}"${tit?` title="${esc(tit)}"`:""}>${txt}</button>`;
   const _fpr = new Map(falhasPorRecuperar().map(x=>[x.h.id,x]));
-  const visiveis = S.historico.slice().reverse().filter(h=> hisAnoDe(h)===hisAno && (filtro==="enc" ? ehEncomenda(h) : !ehEncomenda(h)));
+  const visiveis = S.historico.slice().reverse().filter(h=> !h.arquivado && hisAnoDe(h)===hisAno && (filtro==="enc" ? ehEncomenda(h) : !ehEncomenda(h)));
   if(!visiveis.length){ $("#hisBody").innerHTML = `<tr><td class="hint" style="padding:14px 0">${filtro==="enc"?`Ainda não há encomendas em ${hisAno}${S.historico.some(h=>!ehEncomenda(h)&&!h.rejeitado)?": marca um orçamento como Encomendado.":"."}`:`Sem orçamentos em ${hisAno}.`}</td></tr>`; return; }
   $("#hisBody").innerHTML = visiveis.map(h=>{
     const estado = h.rejeitado ? "rej" : (h.produzido ? (ehOferta(h) ? "prod" : (h.pago ? "pago" : "pend")) : (h.emProducao ? "emp" : (h.encomendado ? "enc" : "orc")));
@@ -8492,7 +8539,8 @@ function renderHis(){
           fluxo += `<i class="ln"></i><span class="step ofr">🎁 Oferta · sem cobrança</span>`;
         else
           fluxo += `<i class="ln"></i><button class="btn sm ${h.pago?"pagoOn":"pagoOff"}" data-pago="${esc(h.id)}" aria-pressed="${!!h.pago}"${estaEmbalado(h)?"":" disabled"} title="${h.pago?"Pago. Clica para desativar":(estaEmbalado(h)?"Marcar como pago":"Primeiro marca como Embalado")}">${h.pago?"✔ Pago":"Não pago"}</button>`
-                 + `<i class="ln"></i><button class="btn sm ghost" data-fiz="${esc(h.id)}" title="Copia os dados da fatura e abre o FIZ">🧾 Faturar no FIZ</button>`;
+                 + `<i class="ln"></i><button class="btn sm ghost" data-fiz="${esc(h.id)}" title="Copia os dados da fatura e abre o FIZ">🧾 Faturar no FIZ</button>`
+                 + (h.pago ? `<i class="ln"></i><button class="btn sm" data-arq="${esc(h.id)}" title="Arquiva a encomenda paga: passa para o separador Arquivar e deixa de poder ser editada">Arquivar</button>` : "");
       }
     }
     const ferr = [
@@ -8702,6 +8750,11 @@ function renderHis(){
       marcarPago(h); save(); renderHis();
       toast(`${h.numero||"Encomenda"} paga: ${eur(h.fat.total)} · lucro ${eur(h.fat.lucro)}. Está na Faturação.`, 5000);
     }
+  });
+  $$("[data-arq]").forEach(b=> b.onclick = async ()=>{
+    const h = S.historico.find(x=>x.id===b.dataset.arq); if(!h || !h.pago || ehOferta(h) || h.arquivado) return;
+    if(!(await confirmar("Arquivar a encomenda?", `<b>${esc(h.encNumero||h.numero||"Esta encomenda")}</b> passa para o separador <b>Arquivar</b> e <b>deixa de poder ser editada</b> (preço, produção, pagamento, ficha). Se for preciso mudar algo, terás de fazer um novo orçamento e criar outra encomenda. Continua a contar na Faturação e no Balanço anual.`, "Arquivar"))) return;
+    h.arquivado=true; h.arquivadoEm=hojeISO(); save(); renderHis(); toast((h.encNumero||h.numero||"Encomenda")+" arquivada.");
   });
   $$("[data-unpago]").forEach(b=> b.onclick = async ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.unpago); if(!h || !h.pago) return;
@@ -9681,13 +9734,13 @@ function renderFat(){
   // recebimentos
   $("#fatTab").innerHTML = LL.length ? `<thead><tr><th>Data</th><th>Encomenda</th><th>Forma</th><th class="num">Recebido</th><th class="num">Filamento</th><th class="num">Máquina</th><th class="num">Outros custos</th><th class="num">Falhas</th><th class="num">Lucro real</th><th></th></tr></thead><tbody>
     ${LL.map(h=>{ if(!h.pago) return linhaOfertaFat(h); const f=h.fat, lr=num(f.lucro)-num(f.falhas), c=classeLucro(lr); return `<tr>
-      <td><input type="date" value="${ISO_OK.test(h.pagoEm||"")?esc(h.pagoEm):""}" data-fdate="${esc(h.id)}"></td>
+      <td><input type="date" value="${ISO_OK.test(h.pagoEm||"")?esc(h.pagoEm):""}" data-fdate="${esc(h.id)}"${h.arquivado?" disabled":""}></td>
       <td>${esc(h.numero||"")}${h.encNumero?` <span class="hint">· ${esc(h.encNumero)}</span>`:""}${h.prodNumero?` <span class="hint">· ${esc(h.prodNumero)}</span>`:""}<div class="hint">${esc(f.cliente||"")}${f.cliente&&h.desc?" · ":""}${esc(h.desc||"")}</div></td>
-      <td><select data-fforma="${esc(h.id)}"><option value="">—</option>${FORMAS_PAG.map(x=>`<option${h.forma===x?" selected":""}>${x}</option>`).join("")}</select></td>
+      <td><select data-fforma="${esc(h.id)}"${h.arquivado?" disabled":""}><option value="">—</option>${FORMAS_PAG.map(x=>`<option${h.forma===x?" selected":""}>${x}</option>`).join("")}</select></td>
       <td class="num">${eur(f.total)}</td><td class="num">${eur(f.mat)}</td><td class="num">${eur(f.maq)}</td><td class="num">${eur(num(f.custo)-num(f.mat)-num(f.maq))}</td>
       <td class="num">${fnet(num(f.falhas))}</td>
       <td class="num"><span class="cv-${c}">${eur(Math.round(lr*100)/100+0)}</span></td>
-      <td><button class="btn sm danger" data-fanul="${esc(h.id)}" title="Passar a não pago">Anular</button></td></tr>`; }).join("")}
+      <td>${h.arquivado?`<span class="hint" title="Arquivada em ${esc(fmtISO(h.arquivadoEm))}: já não pode ser editada">📁 arquivada</span>`:`<button class="btn sm danger" data-fanul="${esc(h.id)}" title="Passar a não pago">Anular</button>`}</td></tr>`; }).join("")}
     <tr class="sum"><td colspan="3">Total</td><td class="num">${eur(rec)}</td><td class="num">${eur(somaFat(LL,"mat"))}</td><td class="num">${eur(somaFat(LL,"maq"))}</td><td class="num">${eur(somaFat(LL,"custo")-somaFat(LL,"mat")-somaFat(LL,"maq"))}</td><td class="num">${fnet(falhas)}</td><td class="num"><span class="cv-${cl}">${eur(Math.round(lucro*100)/100+0)}</span></td><td></td></tr></tbody>`
     : `<tbody><tr><td class="hint">Sem recebimentos neste período.</td></tr></tbody>`;
   $$("[data-fofer]").forEach(el=> el.onclick = ()=>{
@@ -9760,7 +9813,7 @@ $("#btnSave").onclick = async ()=>{
   // Reabrir um orçamento do histórico reutiliza o número que já tinha.
   const ano = new Date().getFullYear();
   if(S.numeracao.ano !== ano){ S.numeracao.ano = ano; S.numeracao.seq = 0; }
-  const jaNoHistorico = S.form.numero && S.historico.some(h=>h.numero===S.form.numero);
+  const jaNoHistorico = S.form.numero && S.historico.some(h=>h.numero===S.form.numero && !h.arquivado);
   if(!jaNoHistorico){
     S.numeracao.seq += 1;
     S.form.numero = `${S.emitente.prefixo||"ORC"} ${ano}/${String(S.numeracao.seq).padStart(3,"0")}`;

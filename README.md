@@ -1,6 +1,6 @@
 # SCM Projects OrçaPrint3D
 
-**Versão atual: 7.4** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-7.4-0573f579`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
+**Versão atual: 7.5** (aparece à frente do nome da app, no cabeçalho). O nome da CACHE em `sw.js` leva a versão e uma marca do `index.html` (`scm-orca-7.5-dd5d4c8e`); a própria app atualiza-o quando usas «Publicar a app» na área Estado.
 
 Orçamentação de impressão 3D pelo custo real de produção — SCM Projects.
 
@@ -53,6 +53,7 @@ Na aba **Portes**, o botão **Atualizar preços online** lê o ficheiro `portes.
 
 Todas as versões anteriores à 2.0 foram versões de construção da app, a partir da 0.0. Cada número de versão usa-se **uma só vez**: nunca se repete nem se reutiliza, mesmo que a alteração seja pequena.
 
+- **7.5** — Estado: dois cartões retirados (passam para «Publicar no GitHub»); botão «Arquivar» nas encomendas pagas e aba «Arquivar» (só de consulta).
 - **7.4** — retirado o botão «Rascunho FIZ» (e a ligação à API do FIZ).
 - **7.3** — Faturação: «Rascunho FIZ» cria a fatura-recibo como rascunho no FIZ (API); a emissão, o ATCUD, a comunicação à AT e o SAF-T ficam no FIZ.
 - **7.2** — ofertas também saem do histórico público e do cartão «Orçamentos e encomendas em curso».
