@@ -693,6 +693,10 @@ h1 .ver{display:inline-block;vertical-align:middle;margin-left:12px;font-family:
 .btn.embOff{background:#EEF4F8;color:#2C5670;border:1.5px solid #CADBE6;box-shadow:inset 0 1px 0 #fff,0 3px 0 #BCD0DE}
 .btn.embOff:hover{background:#E1EDF5;color:#2C5670}
 .btn.pagoOff[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.fatOn{background:linear-gradient(135deg,#2B7BE4,#0B3C8C);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #082B66,0 6px 10px rgba(43,123,228,.35)}
+.btn.fatOn:hover{background:linear-gradient(135deg,#2B7BE4,#0B3C8C)}
+.btn.fatOff{background:#EEF4FD;color:#1B4F9C;border:1.5px solid #C9DBF3;box-shadow:inset 0 1px 0 #fff,0 3px 0 #B7CDEB}
+.btn.fatOff:hover{background:#E2ECFA;color:#1B4F9C}
 .ac-corpo p{margin:0 0 12px;line-height:1.6;font-size:15px}
 .ac-corpo p:last-child{margin-bottom:0}
 /* Materiais */
@@ -1199,7 +1203,6 @@ table.doc-t + .doc-nota{margin-top:9pt}
     </div>
     <div class="ini-col">
     <button type="button" class="ini-b" data-tab="his"><span class="ini-i" aria-hidden="true">🗂️</span><span class="ini-t"><b>Histórico</b><small>Orçamentos e encomendas, da produção ao pagamento</small></span><span class="ini-n" id="ini-n-his" hidden></span></button>
-    <button type="button" class="ini-b" data-tab="arq"><span class="ini-i" aria-hidden="true">📁</span><span class="ini-t"><b>Arquivar</b><small>Encomendas pagas e fechadas, só de consulta</small></span></button>
     <button type="button" class="ini-b" data-tab="est"><span class="ini-i" aria-hidden="true">🔗</span><span class="ini-t"><b>Estado</b><small>Páginas online para os clientes</small></span><span class="ini-n" id="ini-n-est" hidden></span></button>
     <button type="button" class="ini-b" data-tab="fat"><span class="ini-i" aria-hidden="true">💶</span><span class="ini-t"><b>Faturação</b><small>Receitas, falhas e lucro</small></span><span class="ini-n" id="ini-n-fat" hidden></span></button>
     <button type="button" class="ini-b" data-tab="ref"><span class="ini-i" aria-hidden="true">🏷️</span><span class="ini-t"><b>Referências</b><small>Lista das referências dos produtos</small></span><span class="ini-n" id="ini-n-ref" hidden></span></button>
@@ -1644,7 +1647,7 @@ table.doc-t + .doc-nota{margin-top:9pt}
     <p class="eyebrow">Histórico de orçamentos e encomendas</p>
     <div class="seg" id="hisAno" style="margin-bottom:8px" role="group" aria-label="Ano"></div>
     <div class="fin-aviso" id="hisAnoNota" style="margin-bottom:10px" hidden></div>
-    <div class="seg" id="hisFiltro" style="margin-bottom:10px"><button type="button" data-v="orc" aria-pressed="true">Orçamentos</button><button type="button" data-v="enc" aria-pressed="false">Encomendas</button></div>
+    <div class="seg" id="hisFiltro" style="margin-bottom:10px"><button type="button" data-v="orc" aria-pressed="true">Orçamentos</button><button type="button" data-v="enc" aria-pressed="false">Encomendas</button><button type="button" data-v="arq" aria-pressed="false">Arquivo</button></div>
     <div class="hint" id="hisResumo" style="margin-bottom:10px"></div>
     <table class="his-cards"><tbody id="hisBody"></tbody></table>
     <div style="height:14px"></div>
@@ -1700,14 +1703,6 @@ table.doc-t + .doc-nota{margin-top:9pt}
   </div>
 </section>
 
-<section id="tab-arq" class="noprint" hidden>
-  <div class="card">
-    <p class="eyebrow">Encomendas arquivadas</p>
-    <div class="hint" style="margin-bottom:10px">Aqui ficam as encomendas <b>pagas</b> que arquivaste no Histórico. Estão só para consulta: <b>já não se podem editar</b>. Se for preciso mudar alguma coisa, faz-se um novo orçamento e cria-se outra encomenda. Continuam a contar na Faturação e no Balanço anual.</div>
-    <div class="hint" id="arqResumo" style="margin-bottom:10px"></div>
-    <div id="arqLista"></div>
-  </div>
-</section>
 <section id="tab-fin" class="noprint" hidden><div id="finConteudo"></div></section>
 <section id="tab-con" class="noprint" hidden><div class="card" id="conCorpo"></div></section>
 <section id="tab-forn" class="noprint" hidden><div class="card" id="fornCorpo"></div></section>
@@ -2424,7 +2419,7 @@ function avisoGravar(on){
   document.getElementById("avisoGravarBtn").onclick = ()=> descarregar("scm-orca-backup.json","application/json",JSON.stringify(S,null,2));
 }
 // Versão da aplicação: começa na 2.0 e sobe a cada atualização (2.1, 2.2, ...).
-const APP_VERSAO = "7.5";
+const APP_VERSAO = "7.6";
 // Endereços do GitHub já preenchidos (não são segredos). O token e a palavra-passe nunca vêm no ficheiro: ficam só em cada dispositivo.
 const GH_PADRAO = {site:"https://scmprojects2026.github.io/scm-or-a/", repo:"scmprojects2026/scm-or-a", pasta:""};
 (function(){ const a=document.getElementById("appVersao");
@@ -3544,7 +3539,7 @@ document.addEventListener("click", e=>{
   if(b.dataset.tab){ trocarTab(b.dataset.tab); return; }
 });
 
-const NOMES_TAB = {orc:"Orçamento", mat:"Materiais e stock", por:"Portes", par:"Parâmetros", his:"Histórico", fat:"Faturação", fin:"Balanço anual", enc:"Encargos", est:"Estado", arq:"Arquivar", ref:"Referências", con:"Fiscalização e conformidade", forn:"Fornecedores", pro:"Processos de fabrico"};
+const NOMES_TAB = {orc:"Orçamento", mat:"Materiais e stock", por:"Portes", par:"Parâmetros", his:"Histórico", fat:"Faturação", fin:"Balanço anual", enc:"Encargos", est:"Estado", ref:"Referências", con:"Fiscalização e conformidade", forn:"Fornecedores", pro:"Processos de fabrico"};
 // Orçamentos cuja validade terminou sem terem passado a encomendado nem rejeitados: ficam em alerta até serem rejeitados.
 function orcExpirados(){
   return (S.historico||[]).filter(h=>h && ehExpirado(h)).sort((a,b)=>(validadeAte(a)||0)-(validadeAte(b)||0));
@@ -3607,7 +3602,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 function trocarTab(t){
   if(t!=="ini" && !NOMES_TAB[t]) t="ini";
   $$("nav.tabs button").forEach(x=> x.setAttribute("aria-selected", String(x.dataset.tab===t)));
-  ["ini","orc","mat","por","par","his","fat","fin","enc","est","arq","ref","con","forn","pro"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
+  ["ini","orc","mat","por","par","his","fat","fin","enc","est","ref","con","forn","pro"].forEach(x=> $("#tab-"+x).hidden = (x!==t));
   $("#navVolta").hidden = (t==="ini"); $("#orcAcoes").hidden = (t!=="orc"); $("#navPag").textContent = NOMES_TAB[t]||"";
   document.body.classList.toggle("na-ini", t==="ini");
   if(t==="ini") renderIni();
@@ -3620,7 +3615,6 @@ function trocarTab(t){
   if(t==="fin") renderFin();
   if(t==="enc") renderEnc();
   if(t==="est") renderEst();
-  if(t==="arq") renderArq();
   if(t==="ref") renderRefs();
   if(t==="con") renderCon();
   if(t==="forn") renderForn();
@@ -7637,39 +7631,19 @@ function textoResumo(h){
   L.push(ehOferta(h) ? "Oferta: nada a cobrar" : `Preço ${eur(d.preco)}${d.envio>0?` + envio ${eur(d.envio)}`:""}${d.iva>0?` + IVA ${eur(d.iva)}`:""} = ${eur(d.total)}`);
   return L.join("\n");
 }
-const FIZ_URL = "https://app.fiz.co/dashboard";
 // Texto para colar no FIZ ao emitir a fatura (o FIZ não aceita dados de fora: copia-se e cola-se).
-function textoFatura(h){
-  const d=dadosResumo(h), q=Math.max(1,d.q), L=[];
-  L.push(`Cliente: ${d.cliente||"—"}`);
-  L.push(`Artigo: ${d.desc||"—"}${h.refProd?" ("+h.refProd+")":""}`);
-  L.push(`Quantidade: ${q}`);
-  L.push(`Preço unitário (sem IVA): ${eur(d.preco/q)}`);
-  if(d.envio>0) L.push(`Portes (sem IVA): ${eur(d.envio)}`);
-  L.push(`IVA: ${d.ivaPct} %`);
-  L.push(`Total sem IVA: ${eur(d.preco+d.envio)}`);
-  L.push(`Total com IVA: ${eur(d.total)}`);
-  L.push(`Referência interna: ${h.encNumero||h.numero||""}${h.encNumero&&h.numero?" · orçamento "+h.numero:""}`);
-  return L.join("\n");
+// ---- Arquivo: encomendas pagas fechadas, só de consulta (filtro «Arquivo» do Histórico) ----
+function arqCartao(h){
+  const f=h.fat||{}, cli=f.cliente||(h.form&&h.form.cliente)||"";
+  return `<tr class="hcard"><td><div class="arq-i" data-id="${esc(h.id)}" style="margin:0">
+    <div class="arq-h"><b>${esc(h.encNumero||h.numero||"—")}</b><span class="hint">· orçamento ${esc(h.numero||"—")}</span><span class="badge pago">pago ${esc(fmtISO(h.pagoEm))}</span></div>
+    <div class="hint">${esc(cli)}${cli&&h.desc?" · ":""}${esc(h.desc||"—")} · ${esc(String(h.qtd))} un.${h.forma?" · "+esc(h.forma):""}</div>
+    <div class="arq-l"><span>Total recebido (com IVA)</span><b>${eur(num(f.total))}</b></div>
+    <div class="hint">${h.faturado?"Faturado em "+esc(fmtISO(h.faturadoEm))+" · ":""}Arquivada em ${esc(fmtISO(h.arquivadoEm))} · já não pode ser editada</div>
+    <div class="arq-b"><button type="button" class="btn ghost sm" data-aq="res">Resumo</button><button type="button" class="btn ghost sm" data-aq="fenc">Ficha encomenda</button><button type="button" class="btn sm" data-aq="novo" title="Abre um orçamento novo com os mesmos dados; a encomenda arquivada não é alterada">Novo orçamento a partir deste</button></div>
+  </div></td></tr>`;
 }
-// ---- Arquivar: encomendas pagas fechadas, só de consulta ----
-function arqLista(){ return S.historico.filter(h=>h.arquivado).sort((a,b)=>String(b.arquivadoEm||"").localeCompare(String(a.arquivadoEm||""))); }
-function renderArq(){
-  const el=$("#arqLista"); if(!el) return;
-  const L=arqLista(), tot=L.reduce((a,h)=>a+num(h.fat&&h.fat.total),0);
-  $("#arqResumo").textContent = L.length ? `${L.length} encomenda${L.length!==1?"s":""} arquivada${L.length!==1?"s":""} · ${eur(tot)} recebidos (com IVA)` : "Ainda não arquivaste nenhuma encomenda. No Histórico, as encomendas pagas têm o botão «Arquivar».";
-  el.innerHTML = L.map(h=>{
-    const f=h.fat||{}, cli=f.cliente||(h.form&&h.form.cliente)||"";
-    return `<div class="arq-i" data-id="${esc(h.id)}">
-      <div class="arq-h"><b>${esc(h.encNumero||h.numero||"—")}</b><span class="hint">· orçamento ${esc(h.numero||"—")}</span><span class="badge pago">pago ${esc(fmtISO(h.pagoEm))}</span></div>
-      <div class="hint">${esc(cli)}${cli&&h.desc?" · ":""}${esc(h.desc||"—")} · ${esc(String(h.qtd))} un.${h.forma?" · "+esc(h.forma):""}</div>
-      <div class="arq-l"><span>Total recebido (com IVA)</span><b>${eur(num(f.total))}</b></div>
-      <div class="hint">Arquivada em ${esc(fmtISO(h.arquivadoEm))} · já não pode ser editada</div>
-      <div class="arq-b"><button type="button" class="btn ghost sm" data-aq="res">Resumo</button><button type="button" class="btn ghost sm" data-aq="fenc">Ficha encomenda</button><button type="button" class="btn sm" data-aq="novo" title="Abre um orçamento novo com os mesmos dados; a encomenda arquivada não é alterada">Novo orçamento a partir deste</button></div>
-    </div>`;
-  }).join("");
-}
-$("#arqLista").addEventListener("click", e=>{
+$("#hisBody").addEventListener("click", e=>{
   const b=e.target.closest("[data-aq]"); if(!b) return;
   const h=S.historico.find(x=>x.id===b.closest(".arq-i").dataset.id); if(!h) return;
   const a=b.dataset.aq;
@@ -7745,6 +7719,7 @@ function htmlEstadoCliente(o){
 }
 // ===== Estado para clientes (página online) e histórico de versões =====
 const APP_HISTORICO = [
+  {v:"7.6", t:"Arquivo: a aba «Arquivar» foi substituída por um botão «Arquivo» no Histórico, ao lado de «Encomendas». O botão «Arquivar» continua nas encomendas pagas e envia a encomenda para o Arquivo (só de consulta, com «Novo orçamento a partir deste»). O botão «Faturar no FIZ» foi retirado e passou a haver o botão «Faturado», para marcares quando já emitiste a fatura no FIZ."},
   {v:"7.5", t:"Estado: retirados os cartões «Estado para clientes · página online» e «Histórico público · página aberta a todos»; o endereço do site, «incluir concluídas», a pré-visualização e a escolha do que aparece no histórico público passaram para o cartão «Publicar no GitHub». Novo botão «Arquivar» nas encomendas pagas do Histórico e nova aba «Arquivar»: as encomendas arquivadas ficam só de consulta (não se editam; para mudar algo faz-se novo orçamento e nova encomenda) e continuam a contar na Faturação."},
   {v:"7.4", t:"Retirado o botão «Rascunho FIZ» da Faturação (e a ligação à API do FIZ). A emissão das faturas faz-se no FIZ; a app continua a preparar os dados («🧾 Faturar no FIZ») e o ficheiro de artigos."},
   {v:"7.3", t:"Faturação: botão «🧾 Rascunho FIZ» nas encomendas pagas. Cria no teu FIZ (pela API, com uma chave que pedes de cada vez e não fica guardada) o rascunho da fatura-recibo com cliente, artigo, portes, IVA e forma de pagamento. A app não emite nem comunica à AT: confirmas e emites no FIZ, que é certificado e gera o SAF-T."},
@@ -8475,7 +8450,7 @@ function renderHis(){
     const nOf = HA.filter(h=>h.ofertado).length;
     if(nOf) partes.push(`${nOf} oferta${nOf!==1?"s":""} (sem cobrança)`);
     const nArq = HA.filter(h=>h.arquivado).length;
-    if(nArq) partes.push(`${nArq} arquivada${nArq!==1?"s":""} (separador Arquivar)`);
+    if(nArq) partes.push(`${nArq} arquivada${nArq!==1?"s":""} (no filtro «Arquivo»)`);
     if(pendH.length) partes.push(`Protótipos oferecidos por recuperar: ${pendH.length} · ${eur(pendH.reduce((a,h)=>a+num(h.custoRecuperar),0))}`);
     hRes.textContent = partes.join("  |  ");
   }
@@ -8489,10 +8464,16 @@ function renderHis(){
   const HAv = HA.filter(h=>!h.arquivado), nEnc = HAv.filter(ehEncomenda).length;
   if(document.getElementById("hisFiltro")){
     $$("#hisFiltro button").forEach(b=>{ b.setAttribute("aria-pressed", String(b.dataset.v===filtro));
-      b.textContent = ({orc:`Orçamentos (${HAv.length-nEnc})`, enc:`Encomendas (${nEnc})`})[b.dataset.v]; });
+      b.textContent = ({orc:`Orçamentos (${HAv.length-nEnc})`, enc:`Encomendas (${nEnc})`, arq:`Arquivo (${HA.length-HAv.length})`})[b.dataset.v]; });
   }
   const btn=(cls,attr,id,txt,tit)=>`<button class="btn sm ${cls}" ${attr}="${esc(id)}"${tit?` title="${esc(tit)}"`:""}>${txt}</button>`;
   const _fpr = new Map(falhasPorRecuperar().map(x=>[x.h.id,x]));
+  if(filtro==="arq"){
+    const A=S.historico.filter(h=>h.arquivado && hisAnoDe(h)===hisAno).sort((a,b)=>String(b.arquivadoEm||"").localeCompare(String(a.arquivadoEm||"")));
+    if(hRes) hRes.textContent = A.length ? `${A.length} encomenda${A.length!==1?"s":""} arquivada${A.length!==1?"s":""} em ${hisAno} · ${eur(A.reduce((s,h)=>s+num(h.fat&&h.fat.total),0))} recebidos (com IVA). Só de consulta: já não se podem editar.` : "";
+    $("#hisBody").innerHTML = A.length ? A.map(arqCartao).join("") : `<tr><td class="hint" style="padding:14px 0">Ainda não há encomendas arquivadas em ${hisAno}. Na aba Encomendas, as encomendas pagas têm o botão «Arquivar».</td></tr>`;
+    return;
+  }
   const visiveis = S.historico.slice().reverse().filter(h=> !h.arquivado && hisAnoDe(h)===hisAno && (filtro==="enc" ? ehEncomenda(h) : !ehEncomenda(h)));
   if(!visiveis.length){ $("#hisBody").innerHTML = `<tr><td class="hint" style="padding:14px 0">${filtro==="enc"?`Ainda não há encomendas em ${hisAno}${S.historico.some(h=>!ehEncomenda(h)&&!h.rejeitado)?": marca um orçamento como Encomendado.":"."}`:`Sem orçamentos em ${hisAno}.`}</td></tr>`; return; }
   $("#hisBody").innerHTML = visiveis.map(h=>{
@@ -8501,7 +8482,7 @@ function renderHis(){
       : h.produzido ? `<span class="badge ok">produzido</span>`
       : h.emProducao ? `<span class="badge emp">em produção</span>` : h.encomendado ? `<span class="badge enc">encomendado</span>` : `<span class="badge">orçamentado</span>`;
     const pg = (h.produzido && !ehOferta(h))
-      ? ` <span class="badge ${h.pago?"pago":"pend"}">${h.pago?"pago "+esc(fmtISO(h.pagoEm)):"por receber"}</span>` : "";
+      ? ` <span class="badge ${h.pago?"pago":"pend"}">${h.pago?"pago "+esc(fmtISO(h.pagoEm)):"por receber"}</span>${h.faturado?` <span class="badge ok" title="Fatura emitida no FIZ">faturado ${esc(fmtISO(h.faturadoEm))}</span>`:""}` : "";
     // Fluxo da encomenda: Orçamento → Produzido → Pago (o Pago só aparece depois de produzida)
     let fluxo;
     if(h.rejeitado){
@@ -8539,8 +8520,8 @@ function renderHis(){
           fluxo += `<i class="ln"></i><span class="step ofr">🎁 Oferta · sem cobrança</span>`;
         else
           fluxo += `<i class="ln"></i><button class="btn sm ${h.pago?"pagoOn":"pagoOff"}" data-pago="${esc(h.id)}" aria-pressed="${!!h.pago}"${estaEmbalado(h)?"":" disabled"} title="${h.pago?"Pago. Clica para desativar":(estaEmbalado(h)?"Marcar como pago":"Primeiro marca como Embalado")}">${h.pago?"✔ Pago":"Não pago"}</button>`
-                 + `<i class="ln"></i><button class="btn sm ghost" data-fiz="${esc(h.id)}" title="Copia os dados da fatura e abre o FIZ">🧾 Faturar no FIZ</button>`
-                 + (h.pago ? `<i class="ln"></i><button class="btn sm" data-arq="${esc(h.id)}" title="Arquiva a encomenda paga: passa para o separador Arquivar e deixa de poder ser editada">Arquivar</button>` : "");
+                 + `<i class="ln"></i><button class="btn sm ${h.faturado?"fatOn":"fatOff"}" data-fatdo="${esc(h.id)}" aria-pressed="${!!h.faturado}" title="${h.faturado?"Faturado em "+esc(fmtISO(h.faturadoEm))+". Clica para desativar":"Marca quando já emitiste a fatura no FIZ"}">${h.faturado?"✔ Faturado":"Não faturado"}</button>`
+                 + (h.pago ? `<i class="ln"></i><button class="btn sm" data-arq="${esc(h.id)}" title="Arquiva a encomenda paga: passa para o Arquivo do Histórico e deixa de poder ser editada">Arquivar</button>` : "");
       }
     }
     const ferr = [
@@ -8609,11 +8590,13 @@ function renderHis(){
     toast(h.ofertado ? `${h.numero||"Orçamento"} marcado como oferta: conta para as amortizações, sem cobrança nem lucro.` : "Oferta retirada.");
   });
   $$("[data-prodhist]").forEach(b=> b.onclick = ()=> abrirProduto(b.dataset.prodhist));
-  $$("[data-fiz]").forEach(b=> b.onclick = ()=>{
-    const h=S.historico.find(x=>x.id===b.dataset.fiz); if(!h || !h.produzido || ehOferta(h)) return;
-    // abre primeiro (os navegadores só deixam abrir páginas logo após o clique) e copia a seguir
-    try{ window.open(FIZ_URL, "_blank", "noopener"); }catch(_){}
-    copiarTexto(textoFatura(h), "Dados da fatura copiados. Cola-os no FIZ.");
+  $$("[data-fatdo]").forEach(b=> b.onclick = async ()=>{
+    const h=S.historico.find(x=>x.id===b.dataset.fatdo); if(!h || !h.produzido || ehOferta(h) || h.arquivado) return;
+    if(h.faturado){
+      if(!(await confirmar("Passar a não faturado?", `<b>${esc(h.numero||"Esta encomenda")}</b> passa a não faturada. Isto só muda a marca na app: a fatura emitida no FIZ não é alterada.`, "Passar a não faturado"))) return;
+      h.faturado=false; delete h.faturadoEm; save(); renderHis(); toast("Marcado como não faturado."); return;
+    }
+    h.faturado=true; h.faturadoEm=hojeISO(); save(); renderHis(); toast((h.encNumero||h.numero||"Encomenda")+" marcada como faturada.");
   });
   $$("[data-resumo]").forEach(b=> b.onclick = ()=> abrirResumo(b.dataset.resumo));
   $$("[data-diag]").forEach(b=> b.onclick = async ()=>{
@@ -8753,7 +8736,7 @@ function renderHis(){
   });
   $$("[data-arq]").forEach(b=> b.onclick = async ()=>{
     const h = S.historico.find(x=>x.id===b.dataset.arq); if(!h || !h.pago || ehOferta(h) || h.arquivado) return;
-    if(!(await confirmar("Arquivar a encomenda?", `<b>${esc(h.encNumero||h.numero||"Esta encomenda")}</b> passa para o separador <b>Arquivar</b> e <b>deixa de poder ser editada</b> (preço, produção, pagamento, ficha). Se for preciso mudar algo, terás de fazer um novo orçamento e criar outra encomenda. Continua a contar na Faturação e no Balanço anual.`, "Arquivar"))) return;
+    if(!(await confirmar("Arquivar a encomenda?", `<b>${esc(h.encNumero||h.numero||"Esta encomenda")}</b> passa para o <b>Arquivo</b> do Histórico e <b>deixa de poder ser editada</b> (preço, produção, pagamento, ficha). Se for preciso mudar algo, terás de fazer um novo orçamento e criar outra encomenda. Continua a contar na Faturação e no Balanço anual.${h.faturado?"":`<div class="hint" style="margin-top:8px">⚠ Ainda não marcaste esta encomenda como <b>Faturada</b>.</div>`}`, "Arquivar"))) return;
     h.arquivado=true; h.arquivadoEm=hojeISO(); save(); renderHis(); toast((h.encNumero||h.numero||"Encomenda")+" arquivada.");
   });
   $$("[data-unpago]").forEach(b=> b.onclick = async ()=>{
